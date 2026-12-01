@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>券码管理</title>
+<style>
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: #333; background: #F5F7FA; height: 100vh; overflow: hidden; }
+
+.app-container { display: flex; height: 100vh; position: relative; }
+
+/* 顶部标注工具栏 */
+.annotation-toolbar {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+}
+.toolbar-edit-btn {
+    padding: 6px 14px;
+    border: 1px solid #DCDFE6;
+    background: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+.toolbar-edit-btn:hover { border-color: #165DFF; color: #165DFF; }
+
+.preview-area { flex: 1; min-width: 0; overflow: auto; padding: 56px 24px 24px; position: relative; }
+
+/* 右侧标注面板 */
+.annotation-panel {
+    width: 300px;
+    background: #F7F8FA;
+    border-left: 1px solid #E4E7ED;
+    overflow-y: auto;
+    flex-shrink: 0;
+    transition: width 0.3s ease;
+}
+.annotation-panel.collapsed {
+    width: 0;
+    border-left: none;
+    overflow: hidden;
+}
+.panel-header {
+    padding: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 1px solid #E4E7ED;
+    background: #F7F8FA;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.panel-toggle-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: #E8EAED;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.panel-toggle-btn:hover { background: #DCDFE6; color: #333; }
+.panel-expand-btn {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 48px;
+    background: #165DFF;
+    color: #fff;
+    border: none;
+    border-radius: 8px 0 0 8px;
+    cursor: pointer;
+    font-size: 18px;
+    z-index: 999;
+    display: none;
+    box-shadow: -2px 2px 8px rgba(0,0,0,0.15);
+}
+.panel-expand-btn.show { display: block; }
+.panel-expand-btn:hover { background: #0E42D2; }
+.annotation-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid #E4E7ED;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.annotation-item:hover { background: #EEF0F3; }
+.annotation-item.active { background: #E8F3FF; }
+.annotation-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.annotation-badge {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #165DFF;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.annotation-title { font-size: 14px; font-weight: 600; color: #333; }
+.annotation-summary { font-size: 12px; color: #666; line-height: 1.6; padding-left: 32px; }
+
+/* 数字角标 */
+.anno-marker {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #165DFF;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.5;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    z-index: 9999;
+    user-select: none;
+}
+.anno-marker.highlight,
+.anno-marker:hover {
+    opacity: 1;
+    transform: scale(1.2);
+    box-shadow: 0 2px 8px rgba(22, 93, 255, 0.4);
+}
+
+/* 弹窗 */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+    background: #fff;
+    border-radius: 8px;
+    width: 560px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    overflow: hidden;
+}
+.modal-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #E4E7ED;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.modal-title { font-size: 16px; font-weight: 600; color: #333; }
+.modal-close {
+    width: 28px; height: 28px;
+    border: none; background: transparent;
+    font-size: 20px; color: #999;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { color: #333; }
+.modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+.modal-footer {
+    padding: 14px 24px;
+    border-top: 1px solid #E4E7ED;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* 详情表格 */
+.detail-table { width: 100%; border-collapse: collapse; }
+.detail-table th {
+    background: #FAFAFA;
+    width: 100px;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+    border: 1px solid #E4E7ED;
+    vertical-align: top;
+}
+.detail-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #333;
+    border: 1px solid #E4E7ED;
+    line-height: 1.7;
+}
+.detail-table textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 8px 12px;
+    border: 1px solid #DCDFE6;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+}
+.detail-table textarea:focus { border-color: #165DFF; }
+
+/* 按钮 */
+.btn {
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-primary { background: #165DFF; color: #fff; }
+.btn-primary:hover { background: #0E42D2; }
+.btn-default { background: #fff; border-color: #DCDFE6; color: #666; }
+.btn-default:hover { border-color: #165DFF; color: #165DFF; }
+.btn-danger { background: #fff; border-color: #F53F3F; color: #F53F3F; }
+.btn-danger:hover { background: #F53F3F; color: #fff; }
+
+/* 滚动定位闪烁动画 */
+.anno-flash {
+    animation: flashHighlight 1.5s ease-out;
+}
+@keyframes flashHighlight {
+    0% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.6); }
+    100% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0); }
+}
+.page-container { position: relative; }
+.preview-area { overflow: auto; }
+
+
+.admin-app{display:flex;width:1340px;min-height:940px;background:#F5F7FA;border-radius:10px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.10);position:relative;}
+.admin-side{width:196px;background:#0E1A2B;color:#9FAEC2;flex-shrink:0;display:flex;flex-direction:column;}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 14px;}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:#2BD9A8;color:#0E1A2B;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.brand-name{color:#fff;font-size:14px;font-weight:600;line-height:1.2;}
+.brand-sub{font-size:10px;color:#7C8CA3;}
+.side-role{margin:6px 12px 10px;padding:8px 10px;background:#16263B;border-radius:6px;}
+.role-title{color:#E6EDF7;font-size:12px;font-weight:600;}
+.role-sub{color:#7C8CA3;font-size:10px;margin-top:2px;}
+.side-nav{flex:1;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:9px 16px;font-size:12px;cursor:default;}
+.nav-item .caret{margin-left:auto;font-size:9px;color:#6B7C93;}
+.nav-sub{padding:2px 0 6px;}
+.nav-sub-item{padding:7px 16px 7px 36px;font-size:12px;color:#8FA0B6;}
+.nav-sub-item.active{background:#2BD9A8;color:#08201A;font-weight:600;border-radius:4px;margin:2px 8px;padding-left:28px;}
+.admin-main{flex:1;display:flex;flex-direction:column;min-width:0;background:#F5F7FA;}
+.admin-top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:#fff;border-bottom:1px solid #E8ECF1;}
+.tt-name{font-size:16px;font-weight:600;color:#1A2233;}
+.tt-sub{font-size:11px;color:#94A0B0;margin-top:2px;}
+.top-right{display:flex;align-items:center;gap:12px;}
+.chip{padding:5px 10px;border:1px solid #E3E8EF;background:#F7FAFC;border-radius:14px;font-size:11px;color:#3D6FD6;}
+.mini-sel{padding:4px 8px;border:1px solid #E3E8EF;border-radius:4px;font-size:11px;color:#4A5768;background:#fff;}
+.user{font-size:12px;color:#4A5768;}
+.logout{font-size:12px;color:#2A9D8F;text-decoration:none;margin-left:2px;}
+.admin-body{padding:16px 20px 24px;overflow:visible;}
+.page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.page-head h2{font-size:19px;color:#1A2233;font-weight:600;}
+.btn-line{padding:6px 14px;border:1px solid #E3E8EF;background:#fff;border-radius:4px;font-size:12px;color:#4A5768;cursor:pointer;}
+.card{background:#fff;border-radius:6px;padding:18px 20px;margin-bottom:12px;position:relative;}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.card-head b{font-size:14px;color:#1A2233;}
+.card-head span{font-size:11px;color:#94A0B0;}
+.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.type-card{border:1px solid #E8ECF1;border-radius:6px;padding:14px;cursor:pointer;background:#fff;}
+.type-card b{display:block;font-size:13px;color:#1A2233;margin-bottom:8px;}
+.type-card .tag{display:inline-block;padding:2px 8px;border-radius:3px;font-size:10px;background:#E6F9F3;color:#189A76;}
+.type-card .tag.wait{background:#FFF4E6;color:#C77C1A;}
+.type-card .tag.new{background:#E8F0FF;color:#2D62D6;}
+.type-card.sel{border-color:#2BD9A8;background:#F2FDF9;box-shadow:0 0 0 1px #2BD9A8 inset;}
+.form-grid{display:flex;flex-wrap:wrap;gap:14px 24px;}
+.form-grid>.f-item{width:calc(50% - 12px);}
+.f-item{display:flex;flex-direction:column;gap:6px;position:relative;}
+.f-label{font-size:12px;color:#4A5768;}
+.f-label i{color:#F0533C;font-style:normal;margin-right:3px;}
+.f-input,.f-sel{height:34px;border:1px solid #E3E8EF;border-radius:4px;padding:0 12px;font-size:12px;color:#1A2233;background:#fff;display:flex;align-items:center;}
+.f-input.disabled,.f-sel.disabled{background:#F5F7FA;color:#98A4B3;border-color:#EDF0F4;}
+.f-tip{font-size:11px;color:#94A0B0;}
+.f-unit{font-size:12px;color:#4A5768;margin-left:8px;}
+.stepper{display:flex;align-items:center;border:1px solid #E3E8EF;border-radius:4px;overflow:hidden;height:34px;}
+.stepper button{width:38px;height:100%;border:none;background:#F7FAFC;color:#8A97A8;font-size:16px;cursor:pointer;}
+.stepper .val{flex:1;text-align:center;font-size:13px;color:#1A2233;}
+.seg{display:inline-flex;border:1px solid #E3E8EF;border-radius:4px;overflow:hidden;}
+.seg span{padding:7px 16px;font-size:12px;color:#8A97A8;background:#fff;}
+.seg span.on{background:#2BD9A8;color:#08201A;font-weight:600;}
+.seg.locked span{background:#F5F7FA;color:#98A4B3;}
+.seg.locked span.on{background:#CFE9E1;color:#5A7A72;}
+.gray-bar{background:#F5F7FA;border-radius:4px;padding:10px 14px;font-size:11px;color:#8A97A8;margin:14px 0 0;position:relative;line-height:1.7;}
+.gray-bar b{color:#4A5768;}
+.check-row{display:flex;align-items:center;gap:8px;font-size:12px;color:#2A9D8F;}
+.check-box{width:14px;height:14px;border-radius:3px;background:#2BD9A8;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;}
+.foot-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 2px;}
+.foot-tip{font-size:11px;color:#94A0B0;}
+.foot-btns{display:flex;gap:10px;}
+.btn-gray{padding:8px 22px;border:1px solid #E3E8EF;background:#fff;border-radius:4px;font-size:13px;color:#4A5768;cursor:pointer;}
+.btn-green{padding:8px 22px;border:none;background:#2BD9A8;border-radius:4px;font-size:13px;color:#08201A;font-weight:600;cursor:pointer;}
+.tabs{display:flex;gap:28px;border-bottom:1px solid #E8ECF1;padding:0 4px;margin-bottom:14px;}
+.tab{font-size:13px;color:#5A6B80;padding:10px 2px;cursor:pointer;}
+.tab.on{color:#1A2233;font-weight:600;border-bottom:2px solid #2BD9A8;}
+.filter-row{display:flex;gap:12px;margin-bottom:14px;align-items:flex-end;flex-wrap:wrap;}
+.filter-item{display:flex;flex-direction:column;gap:6px;font-size:11px;color:#7A8798;}
+.filter-item input,.filter-item select{height:32px;border:1px solid #E3E8EF;border-radius:4px;padding:0 10px;font-size:12px;color:#1A2233;width:180px;background:#fff;}
+.btn-teal{padding:8px 18px;border:none;background:#2BD9A8;border-radius:4px;font-size:12px;color:#08201A;font-weight:600;cursor:pointer;}
+.btn-white{padding:8px 18px;border:1px solid #E3E8EF;background:#fff;border-radius:4px;font-size:12px;color:#4A5768;cursor:pointer;}
+table.dt{width:100%;border-collapse:collapse;font-size:12px;}
+table.dt th{background:#F7F9FB;color:#7A8798;font-weight:500;text-align:left;padding:11px 12px;border-bottom:1px solid #EDF0F4;white-space:nowrap;}
+table.dt td{padding:12px;color:#1A2233;border-bottom:1px solid #F2F5F8;vertical-align:middle;}
+table.dt tr.hl td{background:#F4FCF9;}
+table.dt tr.hl2 td{background:#F4FCF9;}
+.op{color:#2A9D8F;margin-right:12px;cursor:pointer;}
+.op.warn{color:#F0533C;}
+.op.mute{color:#B0BAC7;}
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:14px 0 0;font-size:12px;color:#7A8798;}
+.stat-row{display:flex;gap:12px;margin-bottom:14px;}
+.stat-row>.stat{flex:1;}
+.stat{background:#fff;border-radius:6px;padding:14px 16px;border:1px solid #EDF0F4;position:relative;}
+.stat .k{font-size:11px;color:#8A97A8;margin-bottom:8px;}
+.stat .v{font-size:22px;color:#1A2233;font-weight:600;}
+.stat .v em{font-size:12px;color:#8A97A8;font-style:normal;margin-left:4px;}
+.stat.green .v{color:#189A76;}
+.stat.orange .v{color:#C77C1A;}
+.info-card{background:#fff;border-radius:6px;padding:16px 20px;margin-bottom:14px;display:flex;align-items:center;gap:36px;font-size:12px;color:#4A5768;position:relative;}
+.info-card b{color:#1A2233;font-weight:600;}
+.act-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:12px;}
+.code-cell{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:600;color:#1A2233;letter-spacing:.5px;}
+.badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;}
+.badge.on{background:#E6F9F3;color:#189A76;}
+.badge.off{background:#F2F4F7;color:#8A97A8;}
+.badge.done{background:#FFF4E6;color:#C77C1A;}
+.bar-wrap{width:90px;height:6px;border-radius:3px;background:#EDF0F4;overflow:hidden;margin-top:6px;}
+.bar-in{height:100%;background:#2BD9A8;}
+.bar-in.full{background:#F0A33C;}
+.stage-wrap{margin-top:4px;}
+.stage-title{font-size:12px;color:#8A97A8;margin:18px 0 10px;display:flex;align-items:center;gap:8px;}
+.stage-title::before{content:'';width:3px;height:12px;background:#2BD9A8;border-radius:2px;}
+.stage-grid{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;}
+.stage-grid .sim-modal{width:calc(50% - 9px);}
+.stage-grid .sim-modal.wide{width:100%;}
+.sim-modal{background:#fff;border-radius:8px;box-shadow:0 4px 18px rgba(16,24,38,.10);border:1px solid #EDF0F4;position:relative;}
+.sim-modal-head{padding:15px 18px;border-bottom:1px solid #EDF0F4;display:flex;align-items:center;justify-content:space-between;}
+.sim-modal-head b{font-size:14px;color:#1A2233;}
+.sim-modal-head span{color:#B0BAC7;font-size:16px;}
+.sim-modal-body{padding:16px 18px;font-size:12px;color:#4A5768;}
+.sim-modal-foot{padding:12px 18px;border-top:1px solid #EDF0F4;display:flex;justify-content:flex-end;gap:10px;}
+.sim-f{margin-bottom:14px;}
+.sim-f .lb{font-size:12px;color:#4A5768;margin-bottom:6px;}
+.sim-f .lb i{color:#F0533C;font-style:normal;margin-right:3px;}
+.sim-f .ipt{height:34px;border:1px solid #E3E8EF;border-radius:4px;display:flex;align-items:center;padding:0 12px;font-size:13px;color:#1A2233;font-family:ui-monospace,Menlo,Consolas,monospace;}
+.sim-f .ipt.ph{color:#B0BAC7;font-family:inherit;}
+.sim-f .tip{font-size:11px;color:#94A0B0;margin-top:6px;}
+.sim-f .tip.warn{color:#C77C1A;}
+.sim-sum{display:flex;gap:10px;background:#F7F9FB;border-radius:6px;padding:12px;margin-bottom:14px;}
+.sim-sum>div{flex:1;}
+.sim-sum .k{font-size:11px;color:#8A97A8;}
+.sim-sum .v{font-size:15px;color:#1A2233;font-weight:600;margin-top:4px;}
+.sim-tb{width:100%;border-collapse:collapse;font-size:12px;}
+.sim-tb th{text-align:left;padding:8px 10px;background:#F7F9FB;color:#7A8798;font-weight:500;font-size:11px;}
+.sim-tb td{padding:9px 10px;border-bottom:1px solid #F2F5F8;color:#1A2233;}
+.admin-top{padding:14px 20px;}
+.top-left{display:flex;align-items:center;gap:12px;}
+.hamb{width:32px;height:32px;border-radius:6px;background:#F5F7FA;display:flex;align-items:center;justify-content:center;color:#5A6B80;font-size:14px;}
+.chip{padding:5px 12px;border:1px solid #B7EBD8;background:#F2FDF9;border-radius:14px;font-size:11px;color:#189A76;}
+.chip2{padding:5px 12px;border-radius:14px;font-size:11px;color:#189A76;background:#F2FDF9;display:flex;align-items:center;gap:5px;}
+.chip2 i{width:6px;height:6px;border-radius:50%;background:#2BD9A8;display:inline-block;}
+.mini-sel{padding:5px 12px;border:1px solid #E3E8EF;border-radius:6px;font-size:11px;color:#4A5768;background:#fff;}
+.steps{background:#fff;border-radius:6px;padding:20px 26px;margin-bottom:12px;display:flex;position:relative;}
+.step{flex:1;display:flex;align-items:center;gap:10px;}
+.step .sn{width:22px;height:22px;border-radius:50%;background:#EDF0F4;color:#8A97A8;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:600;}
+.step .st{font-size:13px;color:#8A97A8;}
+.step.on .sn{background:#2BD9A8;color:#08201A;}
+.step.on .st{color:#1A2233;font-weight:600;}
+.type-grid{display:flex;flex-wrap:wrap;gap:14px;}
+.type-card{width:calc(33.333% - 9.34px);min-height:86px;box-sizing:border-box;border:1px solid #E8ECF1;border-radius:6px;padding:16px 18px;background:#fff;position:relative;cursor:pointer;}
+.type-card b{display:block;font-size:14px;color:#1A2233;margin-bottom:12px;}
+.type-card .tag{display:inline-block;padding:3px 9px;border-radius:3px;font-size:11px;background:#E6F9F3;color:#189A76;}
+.type-card .tag.wait{background:#FFF4E6;color:#C77C1A;}
+.type-card.sel{border-color:#2BD9A8;background:#F2FDF9;box-shadow:0 0 0 1px #2BD9A8 inset;}
+.nav-item::before{content:'';width:11px;height:11px;border:1.5px solid currentColor;border-radius:2px;opacity:.45;flex-shrink:0;}
+.nav-sub-item::before{content:'';width:8px;height:8px;border:1.5px solid currentColor;border-radius:50%;opacity:.4;margin-right:8px;display:inline-block;}
+
+
+</style>
+</head>
+<body>
+<div class="app-container">
+    <div class="annotation-toolbar" id="annotation-toolbar">
+        <button class="toolbar-edit-btn" onclick="openEditMode()" title="编辑标注">✏️ 编辑标注</button>
+    </div>
+    <div class="preview-area">
+        <div class="page-container" id="anno-1">
+
+<div class="admin-app">
+
+  <div class="admin-side">
+    <div class="brand"><div class="logo">S</div><div><div class="brand-name">SztBuy</div><div class="brand-sub">统一管理端</div></div></div>
+    <div class="side-role"><div class="role-title">店长后台</div><div class="role-sub">角色权限驱动菜单</div></div>
+    <div class="side-nav">
+      <div class="nav-item">工作台<span class="caret">▾</span></div>
+      <div class="nav-item">订单中心<span class="caret">▾</span></div>
+      <div class="nav-item">履约与售后<span class="caret">▾</span></div>
+      <div class="nav-item">客户中心<span class="caret">▾</span></div>
+      <div class="nav-item">资金中心<span class="caret">▾</span></div>
+      <div class="nav-item">运营中心<span class="caret">▾</span></div>
+      <div class="nav-sub">
+        <div class="nav-sub-item">用户管理</div>
+        <div class="nav-sub-item">菜单管理</div>
+        <div class="nav-sub-item">活动页配置</div>
+        <div class="nav-sub-item">消息触达列表</div>
+        <div class="nav-sub-item">自定义运营配置</div>
+        <div class="nav-sub-item active">优惠券管理</div>
+        <div class="nav-sub-item">商品库</div>
+        <div class="nav-sub-item">旧用户邮箱</div>
+        <div class="nav-sub-item">商品标签</div>
+        <div class="nav-sub-item">推广联盟</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-main">
+
+    <div class="admin-top">
+      <div class="top-left"><span class="hamb">☰</span><div><div class="tt-name">券码管理</div><div class="tt-sub">营销中心 / 券码管理</div></div></div>
+      <div class="top-right"><span class="chip">⚙ 翻译工具</span><span class="chip2"><i></i>安全会话</span><span class="mini-sel">中文 ▾</span><span class="user">admin</span><a class="logout">退出登录</a></div>
+    </div>
+
+    <div class="admin-body">
+      <div class="page-head"><h2>券码管理</h2><button class="btn-line">返回活动列表</button></div>
+
+      <div id="anno-2" style="position:relative;">
+        <div class="anno-marker" data-id="2">2</div>
+      <div class="info-card">
+        <div>活动名称 <b>双十一通用码券</b></div>
+        <div>发放时间 <b>2026-12-01 00:00 至 2026-12-15 23:59</b></div>
+        <div>每人最多兑换 <b>1 次</b></div>
+        <div>活动状态 <span class="badge on">进行中</span></div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><div class="k">可兑换份数</div><div class="v">1200<em>份</em></div></div>
+        <div class="stat green"><div class="k">已兑换份数</div><div class="v">635<em>份</em></div></div>
+        <div class="stat"><div class="k">剩余份数</div><div class="v">565<em>份</em></div></div>
+        <div class="stat"><div class="k">通用码个数</div><div class="v">3<em>个</em></div></div>
+        <div class="stat orange"><div class="k">已分配额度</div><div class="v">1000<em>份</em></div></div>
+        <div class="stat"><div class="k">未分配额度</div><div class="v">200<em>份</em></div></div>
+      </div>
+      </div>
+
+      <div class="card" id="anno-4">
+        <div class="anno-marker" data-id="4">4</div>
+        <div class="act-bar">
+          <div class="filter-row" style="margin-bottom:0;">
+            <div class="filter-item">通用码<input placeholder="请输入通用码"></div>
+            <div class="filter-item">渠道备注<input placeholder="请输入渠道备注"></div>
+            <div class="filter-item">状态<select><option>全部</option><option>启用</option><option>停用</option></select></div>
+            <button class="btn-teal">查询</button>
+            <button class="btn-white">重置</button>
+          </div>
+          <button class="btn-green" id="anno-3" style="position:relative;">+ 新增通用码<div class="anno-marker" data-id="3">3</div></button>
+        </div>
+
+        <table class="dt">
+          <thead><tr><th>通用码</th><th>渠道备注</th><th>可兑换上限</th><th>已兑换</th><th>剩余</th><th>领取进度</th><th>状态</th><th>创建人</th><th>创建时间</th><th id="anno-5" style="position:relative;">操作<div class="anno-marker" data-id="5">5</div></th></tr></thead>
+          <tbody>
+            <tr class="hl2">
+              <td><span class="code-cell">SZTNOV26</span></td>
+              <td>小红书投放</td>
+              <td>500 份</td>
+              <td>320 份</td>
+              <td>180 份</td>
+              <td><div class="bar-wrap"><div class="bar-in" style="width:64%"></div></div><span style="font-size:11px;color:#8A97A8;">64%</span></td>
+              <td><span class="badge on">启用</span></td>
+              <td>admin</td>
+              <td>2026-12-01 10:20</td>
+              <td><span class="op">编辑</span><span class="op">详情</span><span class="op warn">停用</span></td>
+            </tr>
+            <tr>
+              <td><span class="code-cell">SZTDY1126</span></td>
+              <td>抖音投放</td>
+              <td>300 份</td>
+              <td>300 份</td>
+              <td><span class="badge done">已领完</span></td>
+              <td><div class="bar-wrap"><div class="bar-in full" style="width:100%"></div></div><span style="font-size:11px;color:#C77C1A;">100%</span></td>
+              <td><span class="badge on">启用</span></td>
+              <td>admin</td>
+              <td>2026-12-01 10:24</td>
+              <td><span class="op">编辑</span><span class="op">详情</span><span class="op warn">停用</span></td>
+            </tr>
+            <tr>
+              <td><span class="code-cell">SZTMAIL</span></td>
+              <td>老客邮件</td>
+              <td>200 份</td>
+              <td>15 份</td>
+              <td>185 份</td>
+              <td><div class="bar-wrap"><div class="bar-in" style="width:8%"></div></div><span style="font-size:11px;color:#8A97A8;">8%</span></td>
+              <td><span class="badge off">停用</span></td>
+              <td>admin</td>
+              <td>2026-12-01 10:30</td>
+              <td><span class="op">编辑</span><span class="op">详情</span><span class="op">启用</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pager"><span>共 3 条</span><span>10 条/页</span><span class="op mute">‹</span><span class="op">1</span><span class="op mute">›</span></div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage-title">弹窗示意（新增 / 编辑 / 领取详情）</div>
+        <div class="stage-grid">
+
+          <div class="sim-modal" id="anno-6">
+            <div class="anno-marker" data-id="6">6</div>
+            <div class="sim-modal-head"><b>新增通用码</b><span>×</span></div>
+            <div class="sim-modal-body">
+              <div class="sim-f">
+                <div class="lb"><i>*</i>通用码</div>
+                <div class="ipt">K7M3XA</div>
+                <div class="tip">打开弹窗即随机生成 6 位字母数字组合，可手动改为其他码值；创建时校验是否已被占用</div>
+              </div>
+              <div class="sim-f">
+                <div class="lb">渠道备注</div>
+                <div class="ipt">圣诞邮件投放</div>
+                <div class="tip">选填，用于标识投放渠道，便于统计效果</div>
+              </div>
+              <div class="sim-f">
+                <div class="lb"><i>*</i>可兑换上限</div>
+                <div class="ipt">200</div>
+                <div class="tip warn">活动剩余可分配额度 200 份，该码上限不可超过此值</div>
+              </div>
+              <div class="sim-f" style="margin-bottom:0;">
+                <div class="lb">状态</div>
+                <div class="ipt">启用</div>
+              </div>
+            </div>
+            <div class="sim-modal-foot"><button class="btn-white">取消</button><button class="btn-green">确定</button></div>
+          </div>
+
+          <div class="sim-modal" id="anno-7">
+            <div class="anno-marker" data-id="7">7</div>
+            <div class="sim-modal-head"><b>编辑通用码</b><span>×</span></div>
+            <div class="sim-modal-body">
+              <div class="sim-f">
+                <div class="lb"><i>*</i>通用码</div>
+                <div class="ipt">SZTNOV26</div>
+                <div class="tip warn">修改后原通用码立即失效，已分发出去的旧码无法再兑换</div>
+              </div>
+              <div class="sim-f">
+                <div class="lb">渠道备注</div>
+                <div class="ipt">小红书投放</div>
+                <div class="tip">选填，用于标识投放渠道</div>
+              </div>
+              <div class="sim-f">
+                <div class="lb"><i>*</i>可兑换上限</div>
+                <div class="ipt">500</div>
+                <div class="tip">已兑换 320 份，上限不可低于此值；活动剩余可分配额度 200 份</div>
+              </div>
+              <div class="sim-f" style="margin-bottom:0;">
+                <div class="lb">状态</div>
+                <div class="ipt">启用</div>
+              </div>
+            </div>
+            <div class="sim-modal-foot"><button class="btn-white">取消</button><button class="btn-green">保存</button></div>
+          </div>
+
+          <div class="sim-modal wide" id="anno-8">
+            <div class="anno-marker" data-id="8">8</div>
+            <div class="sim-modal-head"><b>领取情况 · SZTNOV26</b><span>×</span></div>
+            <div class="sim-modal-body">
+              <div class="sim-sum">
+                <div><div class="k">可兑换上限</div><div class="v">500 份</div></div>
+                <div><div class="k">已兑换</div><div class="v">320 份</div></div>
+                <div><div class="k">剩余</div><div class="v">180 份</div></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <div style="font-size:12px;color:#4A5768;">渠道备注：小红书投放　状态：启用</div>
+                <button class="btn-white" style="padding:5px 12px;font-size:11px;">导出明细</button>
+              </div>
+              <table class="sim-tb">
+                <thead><tr><th>领取用户</th><th>兑换时间</th><th>发放券种</th></tr></thead>
+                <tbody>
+                  <tr><td>138****6621</td><td>2026-12-01 11:02</td><td>满 100 减 20 等 3 张</td></tr>
+                  <tr><td>159****3087</td><td>2026-12-01 11:05</td><td>满 100 减 20 等 3 张</td></tr>
+                  <tr><td>186****7712</td><td>2026-12-01 11:09</td><td>满 100 减 20 等 3 张</td></tr>
+                  <tr><td>137****4409</td><td>2026-12-01 11:14</td><td>满 100 减 20 等 3 张</td></tr>
+                  <tr><td>135****9930</td><td>2026-12-01 11:20</td><td>满 100 减 20 等 3 张</td></tr>
+                </tbody>
+              </table>
+              <div class="pager" style="padding-top:10px;"><span>共 320 条</span><span>10 条/页</span><span class="op mute">‹</span><span class="op">1</span><span class="op">2</span><span class="op mute">›</span></div>
+            </div>
+            <div class="sim-modal-foot"><button class="btn-white">关闭</button></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+        </div>
+    </div>
+    <div class="annotation-panel" id="annotation-panel">
+        <div class="panel-header">
+            <button class="panel-toggle-btn" onclick="togglePanel()" title="收起面板">◀</button>
+            <span>📌 标注说明</span>
+        </div>
+        <div id="annotation-list"></div>
+    </div>
+    <button class="panel-expand-btn" id="panel-expand-btn" onclick="togglePanel()" title="展开标注面板">📌</button>
+</div>
+
+<div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="modal-title">标注详情</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <table class="detail-table" id="detail-table"></table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-default btn-danger" id="delete-btn" style="display:none; margin-right:auto;" onclick="deleteAnnotation()">删除标注</button>
+            <button class="btn btn-default" id="reset-btn" style="display:none;" onclick="resetAnnotation()">重置</button>
+            <button class="btn btn-default" id="export-btn" onclick="exportAnnotatedHTML()">导出HTML</button>
+            <button class="btn btn-default" id="edit-btn" onclick="toggleEdit()">编辑</button>
+            <button class="btn btn-primary" id="save-btn" style="display:none;" onclick="saveAnnotation()">保存</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="manage-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">📌 标注管理</div>
+            <button class="modal-close" onclick="closeManageModal()">×</button>
+        </div>
+        <div class="modal-body" id="manage-modal-body"></div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeManageModal();addAnnotation()">+ 新增标注</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'poko-coupon-code-p3-v2';
+let currentAnnotation = null;
+let isEditing = false;
+let customAnnotations = null;
+
+const annotations = [
+    {
+        "id": 1,
+        "title": "页面总说明",
+        "summary": "券码管理页以通用码为行维度，承载通用码的新增、配额分配、领取情况查看与停用。",
+        "target": "#anno-1",
+        "showMarker": false,
+        "type": "overview",
+        "detail": {
+            "feature": "运营在这里维护某个券码活动的全部通用码，为每个码分配可兑换上限，并查看各渠道带来的领取情况。",
+            "business": "一个活动可以配多个通用码，分别投放到小红书、抖音、邮件等渠道。每个码独立配额，既控制单渠道发放量，也能横向比较渠道效果。",
+            "exception": "活动未配置任何通用码时，列表展示空状态并提供新增入口。"
+        }
+    },
+    {
+        "id": 2,
+        "title": "活动信息与额度汇总",
+        "summary": "顶部展示所属活动信息，下方六项指标汇总活动额度与通用码配额分配情况。",
+        "target": "#anno-2",
+        "showMarker": true,
+        "type": "area",
+        "detail": {
+            "feature": "固定展示活动名称、发放时间、每人最多兑换次数、活动状态；额度区展示可兑换份数、已兑换份数、剩余份数、通用码个数、已分配额度、未分配额度。",
+            "display": "已分配额度为所有通用码可兑换上限之和，未分配额度等于可兑换份数减去已分配额度，两者相加恒等于可兑换份数。",
+            "business": "未分配额度是运营还能新增通用码的空间。未分配为 0 时新增按钮置灰，需先调整已有码的配额。",
+            "exception": "活动已结束时所有操作置灰，仅可查看。"
+        }
+    },
+    {
+        "id": 3,
+        "title": "新增通用码",
+        "summary": "点击弹出新增弹窗，填写运营自定义的码值、渠道备注与可兑换上限。",
+        "target": "#anno-3",
+        "showMarker": true,
+        "type": "interaction",
+        "detail": {
+            "feature": "为当前活动新增一个兑换入口，可连续新增多个。",
+            "interaction": "点击后弹出新增通用码弹窗，保存成功后列表即时刷新，汇总区已分配额度同步增加。",
+            "business": "通用码不在活动创建页配置，统一在这里维护，因为码会随渠道投放陆续新增。",
+            "exception": "未分配额度为 0 时按钮置灰，悬浮提示活动额度已分配完。"
+        }
+    },
+    {
+        "id": 4,
+        "title": "通用码列表",
+        "summary": "按通用码逐行展示，含码值、渠道备注、配额、已兑换、剩余、进度、状态与创建信息。",
+        "target": "#anno-4",
+        "showMarker": true,
+        "type": "area",
+        "detail": {
+            "feature": "列表行维度是通用码而不是单张券，一行代表一个兑换入口。",
+            "display": "码值使用等宽字体便于核对；剩余为 0 时展示已领完标识；领取进度以进度条加百分比呈现；状态分启用与停用。",
+            "business": "已兑换份数为该码带来的兑换次数，与活动已兑换份数同步累加。停用的码仍占用活动额度，额度不回收。",
+            "exception": "无数据时展示空状态与新增入口；筛选无结果时提示未找到符合条件的通用码。"
+        }
+    },
+    {
+        "id": 5,
+        "title": "编辑、详情与停用",
+        "summary": "每行提供编辑、详情与停用三个操作，编辑调整配额与备注，详情看领取情况。",
+        "target": "#anno-5",
+        "showMarker": true,
+        "type": "interaction",
+        "detail": {
+            "feature": "操作列包含编辑、详情与停用或启用三个动作。",
+            "interaction": "点击编辑弹出编辑弹窗，可修改码值、渠道备注、可兑换上限与状态；点击详情弹出该通用码的领取情况弹窗；点击停用二次确认后立即生效，用户再输入提示该兑换码已失效。",
+            "business": "停用用于渠道失效或码泄露时止损，不影响已领取的券。启用后可继续兑换，前提是活动在发放期内且该码剩余额度大于 0。",
+            "copywriting": "停用确认文案：停用后用户将无法使用该兑换码兑换，已领取的优惠券不受影响，确认停用？"
+        }
+    },
+    {
+        "id": 6,
+        "title": "新增通用码弹窗",
+        "summary": "每次打开随机生成 6 位字母数字组合作为默认码值，创建时校验唯一性，上限受活动未分配额度约束。",
+        "target": "#anno-6",
+        "showMarker": true,
+        "type": "interaction",
+        "detail": {
+            "feature": "四个字段完成一个通用码的创建：通用码、渠道备注、可兑换上限、状态。",
+            "display": "打开弹窗即生成一个随机 6 位数字码值，运营可直接使用或手动改成有含义的码；渠道备注选填，50 字以内；可兑换上限下方实时提示活动剩余可分配额度。",
+            "business": "码值 5 至 20 位字母数字，同一租户内全局唯一。点击确定时先做唯一性校验，已被占用则不允许创建并提示重新输入。上限不得超过活动剩余可分配额度。",
+            "exception": "码值已被占用时提示该通用码已存在，请更换；长度或字符不合规提示仅支持 5 至 20 位字母与数字；上限超出额度提示超出活动剩余可分配额度并展示可用值。"
+        }
+    },
+    {
+        "id": 7,
+        "title": "编辑通用码弹窗",
+        "summary": "四个字段均可修改，弹窗内展示已兑换数量，上限不得低于已兑换数。",
+        "target": "#anno-7",
+        "showMarker": true,
+        "type": "interaction",
+        "detail": {
+            "feature": "对已创建的通用码做调整，通用码名称、渠道备注、可兑换上限、状态四项都可修改。",
+            "display": "可兑换上限下方固定展示该码的已兑换数量，作为填写下限的参照；同时提示活动剩余可分配额度。",
+            "business": "可兑换上限不得改到低于已兑换数量，保存时校验，低于时不允许提交。修改通用码名称等于替换码值，原码立即失效，已分发的旧码无法再兑换，弹窗内需明确提示。上限调高时受活动剩余可分配额度约束。",
+            "exception": "上限低于已兑换数时提示可兑换上限不可低于已兑换的份数并阻止保存；新码值已被占用时提示该通用码已存在；调高上限超出活动剩余额度时提示超出可分配额度。"
+        }
+    },
+    {
+        "id": 8,
+        "title": "领取情况弹窗",
+        "summary": "展示该通用码的配额使用情况与逐条领取明细，支持导出。",
+        "target": "#anno-8",
+        "showMarker": true,
+        "type": "interaction",
+        "detail": {
+            "feature": "从单码视角查看发放效果，包含概要三项指标与领取明细列表。",
+            "display": "概要展示可兑换上限、已兑换、剩余；明细展示领取用户、兑换时间、发放券种，按兑换时间倒序，每页 10 条。",
+            "business": "明细条数应等于该码已兑换份数，可用于核对额度扣减是否正确，也可作为渠道效果评估依据。",
+            "exception": "无领取记录时展示暂无领取记录；导出数据量过大时提示缩小时间范围后重试。"
+        }
+    }
+];
+
+const DETAIL_LABELS = {
+    feature: '功能说明',
+    display: '字段/展示规则',
+    interaction: '交互规则',
+    business: '业务规则',
+    state: '状态说明',
+    exception: '异常/边界',
+    copywriting: '文案规范'
+};
+
+function loadCustomAnnotations() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) customAnnotations = JSON.parse(saved);
+    } catch(e) {}
+}
+function getActiveAnnotations() {
+    return customAnnotations || annotations;
+}
+function renderAnnotationList() {
+    const list = document.getElementById('annotation-list');
+    const data = getActiveAnnotations();
+    list.innerHTML = data.map(item => `
+        <div class="annotation-item" data-id="${item.id}" onclick="handleAnnotationClick(${item.id})" onmouseenter="highlightMarker(${item.id})" onmouseleave="unhighlightMarker(${item.id})">
+            <div class="annotation-header">
+                <div class="annotation-badge">${item.id}</div>
+                <div class="annotation-title">${item.title}</div>
+            </div>
+            <div class="annotation-summary">${item.summary}</div>
+        </div>
+    `).join('');
+}
+function highlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.add('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.add('active');
+}
+function unhighlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.remove('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.remove('active');
+}
+document.querySelectorAll('.anno-marker').forEach(marker => {
+    marker.addEventListener('mouseenter', () => highlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('mouseleave', () => unhighlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('click', () => showDetail(parseInt(marker.dataset.id)));
+});
+
+function handleAnnotationClick(id) {
+    scrollToAnnotation(id);
+    setTimeout(() => showDetail(id), 300);
+}
+
+function scrollToAnnotation(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item) return;
+    const target = document.querySelector(item.target);
+    const previewArea = document.querySelector('.preview-area');
+    if (target && previewArea) {
+        const targetTop = target.offsetTop - 20;
+        previewArea.scrollTo({ top: targetTop, behavior: 'smooth' });
+        target.classList.remove('anno-flash');
+        void target.offsetWidth;
+        target.classList.add('anno-flash');
+        setTimeout(() => target.classList.remove('anno-flash'), 1500);
+    }
+}
+
+function showDetail(id) {
+    const item = getActiveAnnotations().find(a => a.id === id);
+    if (!item) return;
+    currentAnnotation = item;
+    isEditing = false;
+    document.getElementById('modal-title').textContent = `${item.id}. ${item.title}`;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = customAnnotations ? 'inline-flex' : 'none';
+    document.getElementById('delete-btn').style.display = (id !== 1) ? 'inline-flex' : 'none';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function renderDetailTable(item) {
+    const detail = item.detail;
+    const rows = [];
+    const moduleOrder = ['feature', 'display', 'interaction', 'business', 'state', 'exception', 'copywriting'];
+    moduleOrder.forEach(key => {
+        if (detail[key]) {
+            rows.push({ label: DETAIL_LABELS[key], value: detail[key], key: key });
+        }
+    });
+    const table = document.getElementById('detail-table');
+    if (isEditing) {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td><textarea data-key="${row.key}">${row.value}</textarea></td></tr>
+        `).join('');
+    } else {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td>${row.value.replace(/\n/g, '<br>')}</td></tr>
+        `).join('');
+    }
+}
+function toggleEdit() {
+    isEditing = !isEditing;
+    renderDetailTable(currentAnnotation);
+    document.getElementById('edit-btn').style.display = isEditing ? 'none' : 'inline-flex';
+    document.getElementById('save-btn').style.display = isEditing ? 'inline-flex' : 'none';
+}
+function saveAnnotation() {
+    const textareas = document.querySelectorAll('#detail-table textarea');
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const item = customAnnotations.find(a => a.id === currentAnnotation.id);
+    if (!item) return;
+    textareas.forEach(ta => { item.detail[ta.dataset.key] = ta.value; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    currentAnnotation = item;
+    isEditing = false;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'inline-flex';
+    renderAnnotationList();
+    const btn = document.getElementById('save-btn');
+    const original = btn.textContent;
+    btn.textContent = '已保存 ✓';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+}
+function resetAnnotation() {
+    if (!confirm('确定要重置为原始内容吗？所有自定义修改都会丢失。')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    customAnnotations = null;
+    const original = annotations.find(a => a.id === currentAnnotation.id);
+    currentAnnotation = original;
+    isEditing = false;
+    renderDetailTable(original);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'none';
+    renderAnnotationList();
+}
+function closeModal() {
+    document.getElementById('detail-modal').classList.remove('show');
+}
+document.getElementById('detail-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+});
+
+const PANEL_STATE_KEY = STORAGE_KEY + '-panel';
+function initPanelState() {
+    try {
+        const collapsed = localStorage.getItem(PANEL_STATE_KEY) === '1';
+        if (collapsed) {
+            document.getElementById('annotation-panel').classList.add('collapsed');
+            document.getElementById('panel-expand-btn').classList.add('show');
+        }
+    } catch(e) {}
+}
+function togglePanel() {
+    const panel = document.getElementById('annotation-panel');
+    const expandBtn = document.getElementById('panel-expand-btn');
+    const isCollapsed = panel.classList.toggle('collapsed');
+    expandBtn.classList.toggle('show', isCollapsed);
+    try {
+        localStorage.setItem(PANEL_STATE_KEY, isCollapsed ? '1' : '0');
+    } catch(e) {}
+}
+
+function openEditMode() {
+    const data = getActiveAnnotations();
+    let listHtml = '<div style="display:flex;flex-direction:column;gap:0;">';
+    data.forEach(item => {
+        listHtml += `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #E4E7ED;">
+            <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;" onclick="closeManageModal();showDetail(${item.id})">
+                <div class="annotation-badge">${item.id}</div>
+                <div style="font-size:14px;font-weight:600;color:#333;">${item.title}</div>
+                <div style="font-size:12px;color:#999;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.summary}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+                <button class="btn btn-default" style="padding:4px 12px;font-size:12px;" onclick="closeManageModal();showDetail(${item.id});setTimeout(()=>toggleEdit(),100)">编辑</button>
+                ${item.id !== 1 ? `<button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="deleteAnnotationById(${item.id})">删除</button>` : ''}
+            </div>
+        </div>`;
+    });
+    listHtml += '</div>';
+    document.getElementById('manage-modal-body').innerHTML = listHtml;
+    document.getElementById('manage-modal').classList.add('show');
+}
+function closeManageModal() {
+    document.getElementById('manage-modal').classList.remove('show');
+}
+function deleteAnnotationById(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item || item.id === 1) return;
+    if (!confirm(`确定要删除标注「${item.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== id);
+    customAnnotations.forEach((a, i) => { a.id = i + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    openEditMode();
+}
+function addAnnotation() {
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const newId = customAnnotations.length + 1;
+    const newItem = {
+        id: newId,
+        title: '新标注 ' + newId,
+        summary: '点击编辑修改标注内容...',
+        target: '#anno-' + newId,
+        showMarker: true,
+        type: 'area',
+        detail: {
+            feature: '请填写功能说明...',
+        }
+    };
+    customAnnotations.push(newItem);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    closeManageModal();
+    currentAnnotation = newItem;
+    isEditing = true;
+    document.getElementById('modal-title').textContent = `${newItem.id}. ${newItem.title}`;
+    renderDetailTable(newItem);
+    document.getElementById('edit-btn').style.display = 'none';
+    document.getElementById('save-btn').style.display = 'inline-flex';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'inline-flex';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function deleteAnnotation() {
+    if (!currentAnnotation || currentAnnotation.id === 1) return;
+    if (!confirm(`确定要删除标注「${currentAnnotation.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== currentAnnotation.id);
+    customAnnotations.forEach((item, index) => { item.id = index + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    closeModal();
+    renderAnnotationList();
+}
+
+function exportAnnotatedHTML() {
+    const activeData = getActiveAnnotations();
+    const originalHTML = document.documentElement.outerHTML;
+    const dataStr = JSON.stringify(activeData, null, 2);
+    const replacement = 'const annotations = ' + dataStr + ';';
+    const newHTML = originalHTML.replace(/const annotations = \[[\s\S]*?\n\];/, replacement);
+    const blob = new Blob([newHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const title = document.title || '带标注原型';
+    const date = new Date().toISOString().slice(0,10).replace(/-/g, '');
+    a.download = `${title}_${date}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    const btn = document.getElementById('export-btn');
+    const original = btn.textContent;
+    btn.textContent = '导出成功 ✓';
+    setTimeout(() => { btn.textContent = original; }, 2000);
+}
+loadCustomAnnotations();
+renderAnnotationList();
+initPanelState();
+
+</script>
+</body>
+</html>
