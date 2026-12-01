@@ -514,7 +514,6 @@ table.dt tr.hl2 td{background:#F4FCF9;}
           </div>
         </div>
         <div class="form-grid" style="margin-top:16px;">
-          <div class="f-item"><div class="f-label">周期限领</div><div class="f-sel">不限制 ▾</div></div>
           <div class="f-item"><div class="f-label">礼包到账通知</div><div class="check-row" style="height:34px;"><span class="check-box">✓</span>礼包到账后发送一条合并通知</div></div>
         </div>
         <div class="gray-bar">通用码不在本页配置。活动保存并发布后，前往「券码管理」新增通用码，并为每个码分配可兑换上限；未配置通用码的活动不可对外发放。</div>
@@ -659,7 +658,7 @@ const annotations = [
         "showMarker": true,
         "type": "area",
         "detail": {
-            "feature": "承载券码活动的发放规则，包括发放方式、总量控制、可兑换份数、每人最多兑换次数、周期限领与到账通知。",
+            "feature": "承载券码活动的发放规则，包括发放方式、总量控制、可兑换份数、每人最多兑换次数与到账通知。",
             "display": "发放方式固定为通用码兑换、总量控制固定为限量发放，两项置灰不可编辑。可兑换份数与每人最多兑换次数为数字步进器。",
             "business": "可兑换份数是活动级总量上限，一份等于一整套券，是所有通用码可兑换上限之和的天花板。每人最多兑换次数按活动维度累计，用户在不同通用码下兑换也计入同一计数。",
             "exception": "可兑换份数输入非整数或小于 1 时提示请输入大于 0 的整数；活动已有通用码后，该值不得低于各码上限之和，也不得低于已兑换份数，低于时提示先调整通用码配额。"
