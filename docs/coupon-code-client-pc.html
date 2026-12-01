@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户端 PC · 优惠券页兑换券码</title>
+<style>
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: #333; background: #F5F7FA; height: 100vh; overflow: hidden; }
+
+.app-container { display: flex; height: 100vh; position: relative; }
+
+/* 顶部标注工具栏 */
+.annotation-toolbar {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+}
+.toolbar-edit-btn {
+    padding: 6px 14px;
+    border: 1px solid #DCDFE6;
+    background: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+.toolbar-edit-btn:hover { border-color: #165DFF; color: #165DFF; }
+
+.preview-area { flex: 1; min-width: 0; overflow: auto; padding: 56px 24px 24px; position: relative; }
+
+/* 右侧标注面板 */
+.annotation-panel {
+    width: 300px;
+    background: #F7F8FA;
+    border-left: 1px solid #E4E7ED;
+    overflow-y: auto;
+    flex-shrink: 0;
+    transition: width 0.3s ease;
+}
+.annotation-panel.collapsed {
+    width: 0;
+    border-left: none;
+    overflow: hidden;
+}
+.panel-header {
+    padding: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 1px solid #E4E7ED;
+    background: #F7F8FA;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.panel-toggle-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: #E8EAED;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.panel-toggle-btn:hover { background: #DCDFE6; color: #333; }
+.panel-expand-btn {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 48px;
+    background: #165DFF;
+    color: #fff;
+    border: none;
+    border-radius: 8px 0 0 8px;
+    cursor: pointer;
+    font-size: 18px;
+    z-index: 999;
+    display: none;
+    box-shadow: -2px 2px 8px rgba(0,0,0,0.15);
+}
+.panel-expand-btn.show { display: block; }
+.panel-expand-btn:hover { background: #0E42D2; }
+.annotation-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid #E4E7ED;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.annotation-item:hover { background: #EEF0F3; }
+.annotation-item.active { background: #E8F3FF; }
+.annotation-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.annotation-badge {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #165DFF;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.annotation-title { font-size: 14px; font-weight: 600; color: #333; }
+.annotation-summary { font-size: 12px; color: #666; line-height: 1.6; padding-left: 32px; }
+
+/* 数字角标 */
+.anno-marker {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #165DFF;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.5;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    z-index: 9999;
+    user-select: none;
+}
+.anno-marker.highlight,
+.anno-marker:hover {
+    opacity: 1;
+    transform: scale(1.2);
+    box-shadow: 0 2px 8px rgba(22, 93, 255, 0.4);
+}
+
+/* 弹窗 */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+    background: #fff;
+    border-radius: 8px;
+    width: 560px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    overflow: hidden;
+}
+.modal-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #E4E7ED;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.modal-title { font-size: 16px; font-weight: 600; color: #333; }
+.modal-close {
+    width: 28px; height: 28px;
+    border: none; background: transparent;
+    font-size: 20px; color: #999;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { color: #333; }
+.modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+.modal-footer {
+    padding: 14px 24px;
+    border-top: 1px solid #E4E7ED;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* 详情表格 */
+.detail-table { width: 100%; border-collapse: collapse; }
+.detail-table th {
+    background: #FAFAFA;
+    width: 100px;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+    border: 1px solid #E4E7ED;
+    vertical-align: top;
+}
+.detail-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #333;
+    border: 1px solid #E4E7ED;
+    line-height: 1.7;
+}
+.detail-table textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 8px 12px;
+    border: 1px solid #DCDFE6;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+}
+.detail-table textarea:focus { border-color: #165DFF; }
+
+/* 按钮 */
+.btn {
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-primary { background: #165DFF; color: #fff; }
+.btn-primary:hover { background: #0E42D2; }
+.btn-default { background: #fff; border-color: #DCDFE6; color: #666; }
+.btn-default:hover { border-color: #165DFF; color: #165DFF; }
+.btn-danger { background: #fff; border-color: #F53F3F; color: #F53F3F; }
+.btn-danger:hover { background: #F53F3F; color: #fff; }
+
+/* 滚动定位闪烁动画 */
+.anno-flash {
+    animation: flashHighlight 1.5s ease-out;
+}
+@keyframes flashHighlight {
+    0% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.6); }
+    100% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0); }
+}
+.page-container { position: relative; }
+.preview-area { overflow: auto; }
+
+
+.uc-app{width:1080px;min-height:840px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.10);position:relative;display:flex;flex-direction:column;}
+.uc-top{height:62px;display:flex;align-items:center;gap:24px;padding:0 32px;border-bottom:1px solid #EEF1F5;background:#fff;}
+.uc-logo{font-size:18px;font-weight:700;color:#1A2233;letter-spacing:.5px;}
+.uc-logo span{color:#5B5BD6;}
+.uc-search{flex:1;max-width:420px;height:34px;border:1px solid #E6E9EF;border-radius:17px;padding:0 16px;display:flex;align-items:center;font-size:12px;color:#A6AFBE;background:#FAFBFD;}
+.uc-top-right{margin-left:auto;display:flex;align-items:center;gap:16px;font-size:12px;color:#5A6478;}
+.uc-avatar{width:28px;height:28px;border-radius:50%;background:#E8E7FB;color:#5B5BD6;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.uc-body{display:flex;flex:1;}
+.uc-side{width:196px;background:#FAFBFD;border-right:1px solid #F1F3F7;padding:18px 12px;flex-shrink:0;}
+.uc-side-group{font-size:12px;color:#A6AFBE;padding:8px 12px 6px;}
+.uc-side-item{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:13px;color:#5A6478;border-radius:6px;cursor:default;}
+.uc-side-item.on{background:#EEEFFC;color:#5B5BD6;font-weight:600;}
+.uc-side-sub{padding-left:24px;}
+.uc-main{flex:1;padding:26px 32px;background:#fff;}
+.uc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.uc-head h2{font-size:24px;color:#1A2233;font-weight:600;}
+.uc-acts{display:flex;gap:12px;align-items:center;position:relative;}
+.uc-acts .anno-marker{top:-9px;right:-9px;}
+.btn-outline{padding:8px 18px;border:1px solid #D9DCE6;background:#fff;border-radius:6px;font-size:13px;color:#3B4657;cursor:pointer;}
+.btn-outline:hover{border-color:#5B5BD6;color:#5B5BD6;}
+.uc-tabs{display:flex;gap:32px;background:#F7F8FB;border-radius:10px;padding:16px 24px;margin-bottom:28px;}
+.uc-tab{font-size:14px;color:#6B7688;display:flex;align-items:center;gap:6px;}
+.uc-tab.on{color:#5B5BD6;font-weight:600;}
+.uc-tab .cnt{background:#E9EAF2;color:#6B7688;border-radius:10px;padding:1px 8px;font-size:11px;}
+.uc-tab.on .cnt{background:#E8E7FB;color:#5B5BD6;}
+.uc-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 0 80px;}
+.uc-empty .box{width:150px;height:120px;background:linear-gradient(180deg,#F4F5F9,#E9EBF2);border-radius:12px;margin-bottom:22px;position:relative;}
+.uc-empty .box:after{content:"";position:absolute;left:24px;right:24px;top:38px;height:10px;background:#DFE2EC;border-radius:5px;}
+.uc-empty .txt{font-size:13px;color:#9AA3B2;}
+.uc-mask{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(16,24,38,.30);display:flex;align-items:center;justify-content:center;z-index:60;}
+.uc-dialog{width:420px;background:#fff;border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,.2);position:relative;}
+.uc-dialog-head{padding:18px 22px 8px;display:flex;align-items:center;justify-content:space-between;}
+.uc-dialog-head b{font-size:16px;color:#1A2233;}
+.uc-dialog-head span{color:#B6BDCA;cursor:pointer;font-size:16px;}
+.uc-dialog-body{padding:6px 22px 20px;}
+.uc-input{position:relative;height:44px;border:1px solid #E1E5EE;border-radius:8px;display:flex;align-items:center;padding:0 14px;font-size:14px;color:#1A2233;letter-spacing:1px;background:#FCFCFE;}
+.uc-input .ph{color:#B6BDCA;letter-spacing:0;font-size:13px;}
+.uc-hint{font-size:12px;color:#9AA3B2;margin-top:10px;line-height:1.6;}
+.uc-dialog-foot{padding:0 22px 22px;display:flex;gap:12px;}
+.uc-btn-main{position:relative;flex:1;height:42px;border:none;background:#5B5BD6;color:#fff;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;}
+.uc-btn-sub{flex:1;height:42px;border:1px solid #E1E5EE;background:#fff;color:#5A6478;border-radius:8px;font-size:14px;cursor:pointer;}
+
+</style>
+</head>
+<body>
+<div class="app-container">
+    <div class="annotation-toolbar" id="annotation-toolbar">
+        <button class="toolbar-edit-btn" onclick="openEditMode()" title="编辑标注">✏️ 编辑标注</button>
+    </div>
+    <div class="preview-area">
+        <div class="page-container" id="anno-1">
+
+<div class="uc-app">
+  <div class="uc-top">
+    <div class="uc-logo">SZT<span>BUY</span></div>
+    <div class="uc-search">搜索商品、店铺、线路</div>
+    <div class="uc-top-right"><span>简体中文</span><span>消息</span><div class="uc-avatar">karl</div></div>
+  </div>
+  <div class="uc-body">
+    <div class="uc-side">
+      <div class="uc-side-group">个人中心</div>
+      <div class="uc-side-item">◔ 用户中心</div>
+      <div class="uc-side-item">▤ 浏览记录</div>
+      <div class="uc-side-item">★ 我的收藏</div>
+      <div class="uc-side-item on">▣ 我的资产</div>
+      <div class="uc-side-sub">
+        <div class="uc-side-item">余额</div>
+        <div class="uc-side-item on">优惠券</div>
+      </div>
+      <div class="uc-side-group">业务中心</div>
+      <div class="uc-side-item">▤ 我的订单</div>
+      <div class="uc-side-item">▥ 我的仓库</div>
+      <div class="uc-side-item">▥ 我的包裹</div>
+      <div class="uc-side-item">↩ 退款/售后</div>
+      <div class="uc-side-item">? 问题反馈</div>
+      <div class="uc-side-item">◎ 收货地址</div>
+      <div class="uc-side-item">◈ 推广联盟</div>
+    </div>
+    <div class="uc-main">
+      <div class="uc-head">
+        <h2>优惠券</h2>
+        <div class="uc-acts" id="anno-2">
+          <div class="anno-marker" data-id="2">2</div>
+          <button class="btn-outline">领券中心</button>
+          <button class="btn-outline">兑换券码</button>
+        </div>
+      </div>
+      <div class="uc-tabs">
+        <div class="uc-tab on">可使用优惠券 <span class="cnt">0</span></div>
+        <div class="uc-tab">已使用优惠券 <span class="cnt">0</span></div>
+        <div class="uc-tab">已过期优惠券 <span class="cnt">0</span></div>
+      </div>
+      <div class="uc-empty">
+        <div class="box"></div>
+        <div class="txt">暂无可用优惠券</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="uc-mask" id="pc-mask">
+    <div class="uc-dialog" id="anno-3">
+      <div class="anno-marker" data-id="3">3</div>
+      <div class="uc-dialog-head"><b>兑换券码</b><span onclick="document.getElementById('pc-mask').style.display='none'">✕</span></div>
+      <div class="uc-dialog-body">
+        <div class="uc-input" id="anno-5">
+          <div class="anno-marker" data-id="5">5</div>
+          <span class="ph">请输入兑换码</span>
+        </div>
+        <div class="uc-hint">兑换码由活动方提供，不区分大小写，可直接粘贴，系统会自动去除首尾空格</div>
+      </div>
+      <div class="uc-dialog-foot">
+        <button class="uc-btn-sub" onclick="document.getElementById('pc-mask').style.display='none'">取消</button>
+        <button class="uc-btn-main" id="anno-4"><div class="anno-marker" data-id="4">4</div>立即兑换</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+        </div>
+    </div>
+    <div class="annotation-panel" id="annotation-panel">
+        <div class="panel-header">
+            <button class="panel-toggle-btn" onclick="togglePanel()" title="收起面板">◀</button>
+            <span>📌 标注说明</span>
+        </div>
+        <div id="annotation-list"></div>
+    </div>
+    <button class="panel-expand-btn" id="panel-expand-btn" onclick="togglePanel()" title="展开标注面板">📌</button>
+</div>
+
+<div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="modal-title">标注详情</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <table class="detail-table" id="detail-table"></table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-default btn-danger" id="delete-btn" style="display:none; margin-right:auto;" onclick="deleteAnnotation()">删除标注</button>
+            <button class="btn btn-default" id="reset-btn" style="display:none;" onclick="resetAnnotation()">重置</button>
+            <button class="btn btn-default" id="export-btn" onclick="exportAnnotatedHTML()">导出HTML</button>
+            <button class="btn btn-default" id="edit-btn" onclick="toggleEdit()">编辑</button>
+            <button class="btn btn-primary" id="save-btn" style="display:none;" onclick="saveAnnotation()">保存</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="manage-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">📌 标注管理</div>
+            <button class="modal-close" onclick="closeManageModal()">×</button>
+        </div>
+        <div class="modal-body" id="manage-modal-body"></div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeManageModal();addAnnotation()">+ 新增标注</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'poko-coupon-code-pc-v2';
+let currentAnnotation = null;
+let isEditing = false;
+let customAnnotations = null;
+
+const annotations = [
+    {
+        "id": 1,
+        "title": "优惠券页总览（PC）",
+        "summary": "PC 端优惠券页右上角保留领券中心与兑换券码两个入口，用户在这里输入兑换码领取优惠券。",
+        "target": "#anno-1",
+        "showMarker": false,
+        "type": "overview",
+        "detail": {
+            "feature": "用户在个人中心查看自己的优惠券，可按可使用、已使用、已过期切换。右上角提供领券中心与兑换券码两个入口。",
+            "business": "PC 端保持双入口不变。领券中心去主动领券，兑换券码用于站外拿到的兑换码。移动端本期不做领券中心，只保留兑换入口。"
+        }
+    },
+    {
+        "id": 2,
+        "title": "右上角双入口",
+        "summary": "领券中心与兑换券码并排常驻，券列表为空时也可点击。",
+        "target": "#anno-2",
+        "showMarker": true,
+        "type": "field",
+        "detail": {
+            "feature": "领券中心跳转领券活动聚合页；兑换券码弹出兑换码输入弹窗。",
+            "display": "两个按钮均为描边次要样式，并列展示，主次一致。",
+            "interaction": "点击兑换券码弹出兑换弹窗；点击领券中心跳转领券中心页。",
+            "business": "券列表为空时两个按钮依然常驻可见，避免用户无券时找不到兑换入口。"
+        }
+    },
+    {
+        "id": 3,
+        "title": "兑换券码弹窗（输入态）",
+        "summary": "居中弹窗，输入兑换码后点击立即兑换，成功后切换为成功态展示领到的券。",
+        "target": "#anno-3",
+        "showMarker": true,
+        "type": "interaction",
+        "detail": {
+            "feature": "用户输入兑换码完成兑换，一次兑换获得活动配置的全部券。",
+            "display": "弹窗包含标题、输入框、输入说明、取消与立即兑换按钮。",
+            "interaction": "点击立即兑换后按钮进入加载态并禁止重复点击；兑换成功后切换为成功态，展示本次获得的券名称、面额或折扣、有效期，并提供查看我的优惠券按钮；兑换失败时弹窗内展示提示，输入内容保留可修改。",
+            "business": "必须登录才能兑换；一个兑换码可被多人使用，但同一用户在本活动最多兑换次数受后台配置限制。",
+            "exception": "兑换码不存在或已停用时提示无效或已失效，并计入输错次数；连续输错 5 次锁定 10 分钟。"
+        }
+    },
+    {
+        "id": 4,
+        "title": "立即兑换与结果反馈",
+        "summary": "兑换成功切成功态，失败按六类场景给出对应文案，只有码无效与码停用计入输错次数。",
+        "target": "#anno-4",
+        "showMarker": true,
+        "type": "interaction",
+        "detail": {
+            "feature": "触发兑换校验并反馈结果，一次兑换获得活动配置的全部券。",
+            "interaction": "点击后按输入校验、码值校验、活动校验、用户校验的顺序依次判断，命中任一异常立即停止并展示对应文案；全部通过则发券并切换成功态，展示本次获得的券名称、面额或折扣、有效期，并提供查看我的优惠券按钮。",
+            "copywriting": "所有失败提示都在弹窗内输入框下方展示，不使用系统对话框；提示出现后输入内容保留、按钮恢复可点，用户改完可直接再次提交。成功提示停留 1.5 秒后自动关闭弹窗并刷新券列表。",
+            "exception": "① 输入校验\n· 未输入 → 请输入兑换券码\n· 长度不符，少于 5 位或多于 20 位 → 兑换码为 5 至 20 位字母或数字，请检查后重新输入\n· 含中文或特殊字符 → 兑换码仅支持字母和数字，请检查后重新输入\n② 码值校验\n· 兑换码不存在 → 兑换码无效，请检查后重新输入\n· 兑换码已停用 → 该兑换码已失效，无法兑换\n· 该码额度已领完 → 该兑换码已领完，下次早点来\n③ 活动校验\n· 活动未开始 → 活动尚未开始，请稍后再试\n· 活动已结束 → 活动已结束，无法兑换\n· 活动券总量已领完 → 优惠券已领完，下次早点来\n④ 用户校验\n· 已达每人兑换上限 → 你已兑换过该活动，每人限兑换 N 次，N 取后台配置\n· 账号被限制兑换 → 当前账号暂不支持兑换优惠券，请联系客服\n· 连续输错 5 次锁定 → 尝试次数过多，请 10 分钟后再试\n⑤ 系统异常\n· 网络异常或超时 → 网络异常，请稍后重试\n· 服务端异常 → 系统繁忙，请稍后重试\n⑥ 兑换成功\n· 校验全部通过 → 兑换成功，优惠券已放入你的账户",
+            "business": "输错次数只统计兑换码不存在与兑换码已停用两类，个人超限、活动未开始、活动已结束、活动券领完、该码领完、网络异常均不计入，避免用户被误锁。连续输错 5 次锁定 10 分钟，锁定期间点击立即兑换直接提示剩余时间，不再发起校验。"
+        }
+    },
+    {
+        "id": 5,
+        "title": "兑换码输入框",
+        "summary": "输入框支持粘贴，自动去首尾空格并转大写，最长 20 位。",
+        "target": "#anno-5",
+        "showMarker": true,
+        "type": "field",
+        "detail": {
+            "feature": "接收用户输入的兑换码。",
+            "display": "占位文案为请输入兑换码，输入内容左对齐展示。",
+            "interaction": "输入为空时立即兑换按钮置灰；输入后按钮可点；支持直接粘贴。",
+            "business": "兑换码为 5 至 20 位字母数字，用户输入不区分大小写，提交前统一转大写并去除首尾空格。",
+            "exception": "含中文或特殊字符时提示兑换码无效。"
+        }
+    }
+];
+
+const DETAIL_LABELS = {
+    feature: '功能说明',
+    display: '字段/展示规则',
+    interaction: '交互规则',
+    business: '业务规则',
+    state: '状态说明',
+    exception: '异常/边界',
+    copywriting: '文案规范'
+};
+
+function loadCustomAnnotations() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) customAnnotations = JSON.parse(saved);
+    } catch(e) {}
+}
+function getActiveAnnotations() {
+    return customAnnotations || annotations;
+}
+function renderAnnotationList() {
+    const list = document.getElementById('annotation-list');
+    const data = getActiveAnnotations();
+    list.innerHTML = data.map(item => `
+        <div class="annotation-item" data-id="${item.id}" onclick="handleAnnotationClick(${item.id})" onmouseenter="highlightMarker(${item.id})" onmouseleave="unhighlightMarker(${item.id})">
+            <div class="annotation-header">
+                <div class="annotation-badge">${item.id}</div>
+                <div class="annotation-title">${item.title}</div>
+            </div>
+            <div class="annotation-summary">${item.summary}</div>
+        </div>
+    `).join('');
+}
+function highlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.add('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.add('active');
+}
+function unhighlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.remove('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.remove('active');
+}
+document.querySelectorAll('.anno-marker').forEach(marker => {
+    marker.addEventListener('mouseenter', () => highlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('mouseleave', () => unhighlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('click', () => showDetail(parseInt(marker.dataset.id)));
+});
+
+function handleAnnotationClick(id) {
+    scrollToAnnotation(id);
+    setTimeout(() => showDetail(id), 300);
+}
+
+function scrollToAnnotation(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item) return;
+    const target = document.querySelector(item.target);
+    const previewArea = document.querySelector('.preview-area');
+    if (target && previewArea) {
+        const targetTop = target.offsetTop - 20;
+        previewArea.scrollTo({ top: targetTop, behavior: 'smooth' });
+        target.classList.remove('anno-flash');
+        void target.offsetWidth;
+        target.classList.add('anno-flash');
+        setTimeout(() => target.classList.remove('anno-flash'), 1500);
+    }
+}
+
+function showDetail(id) {
+    const item = getActiveAnnotations().find(a => a.id === id);
+    if (!item) return;
+    currentAnnotation = item;
+    isEditing = false;
+    document.getElementById('modal-title').textContent = `${item.id}. ${item.title}`;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = customAnnotations ? 'inline-flex' : 'none';
+    document.getElementById('delete-btn').style.display = (id !== 1) ? 'inline-flex' : 'none';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function renderDetailTable(item) {
+    const detail = item.detail;
+    const rows = [];
+    const moduleOrder = ['feature', 'display', 'interaction', 'business', 'state', 'exception', 'copywriting'];
+    moduleOrder.forEach(key => {
+        if (detail[key]) {
+            rows.push({ label: DETAIL_LABELS[key], value: detail[key], key: key });
+        }
+    });
+    const table = document.getElementById('detail-table');
+    if (isEditing) {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td><textarea data-key="${row.key}">${row.value}</textarea></td></tr>
+        `).join('');
+    } else {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td>${row.value.replace(/\n/g, '<br>')}</td></tr>
+        `).join('');
+    }
+}
+function toggleEdit() {
+    isEditing = !isEditing;
+    renderDetailTable(currentAnnotation);
+    document.getElementById('edit-btn').style.display = isEditing ? 'none' : 'inline-flex';
+    document.getElementById('save-btn').style.display = isEditing ? 'inline-flex' : 'none';
+}
+function saveAnnotation() {
+    const textareas = document.querySelectorAll('#detail-table textarea');
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const item = customAnnotations.find(a => a.id === currentAnnotation.id);
+    if (!item) return;
+    textareas.forEach(ta => { item.detail[ta.dataset.key] = ta.value; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    currentAnnotation = item;
+    isEditing = false;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'inline-flex';
+    renderAnnotationList();
+    const btn = document.getElementById('save-btn');
+    const original = btn.textContent;
+    btn.textContent = '已保存 ✓';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+}
+function resetAnnotation() {
+    if (!confirm('确定要重置为原始内容吗？所有自定义修改都会丢失。')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    customAnnotations = null;
+    const original = annotations.find(a => a.id === currentAnnotation.id);
+    currentAnnotation = original;
+    isEditing = false;
+    renderDetailTable(original);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'none';
+    renderAnnotationList();
+}
+function closeModal() {
+    document.getElementById('detail-modal').classList.remove('show');
+}
+document.getElementById('detail-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+});
+
+const PANEL_STATE_KEY = STORAGE_KEY + '-panel';
+function initPanelState() {
+    try {
+        const collapsed = localStorage.getItem(PANEL_STATE_KEY) === '1';
+        if (collapsed) {
+            document.getElementById('annotation-panel').classList.add('collapsed');
+            document.getElementById('panel-expand-btn').classList.add('show');
+        }
+    } catch(e) {}
+}
+function togglePanel() {
+    const panel = document.getElementById('annotation-panel');
+    const expandBtn = document.getElementById('panel-expand-btn');
+    const isCollapsed = panel.classList.toggle('collapsed');
+    expandBtn.classList.toggle('show', isCollapsed);
+    try {
+        localStorage.setItem(PANEL_STATE_KEY, isCollapsed ? '1' : '0');
+    } catch(e) {}
+}
+
+function openEditMode() {
+    const data = getActiveAnnotations();
+    let listHtml = '<div style="display:flex;flex-direction:column;gap:0;">';
+    data.forEach(item => {
+        listHtml += `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #E4E7ED;">
+            <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;" onclick="closeManageModal();showDetail(${item.id})">
+                <div class="annotation-badge">${item.id}</div>
+                <div style="font-size:14px;font-weight:600;color:#333;">${item.title}</div>
+                <div style="font-size:12px;color:#999;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.summary}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+                <button class="btn btn-default" style="padding:4px 12px;font-size:12px;" onclick="closeManageModal();showDetail(${item.id});setTimeout(()=>toggleEdit(),100)">编辑</button>
+                ${item.id !== 1 ? `<button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="deleteAnnotationById(${item.id})">删除</button>` : ''}
+            </div>
+        </div>`;
+    });
+    listHtml += '</div>';
+    document.getElementById('manage-modal-body').innerHTML = listHtml;
+    document.getElementById('manage-modal').classList.add('show');
+}
+function closeManageModal() {
+    document.getElementById('manage-modal').classList.remove('show');
+}
+function deleteAnnotationById(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item || item.id === 1) return;
+    if (!confirm(`确定要删除标注「${item.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== id);
+    customAnnotations.forEach((a, i) => { a.id = i + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    openEditMode();
+}
+function addAnnotation() {
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const newId = customAnnotations.length + 1;
+    const newItem = {
+        id: newId,
+        title: '新标注 ' + newId,
+        summary: '点击编辑修改标注内容...',
+        target: '#anno-' + newId,
+        showMarker: true,
+        type: 'area',
+        detail: {
+            feature: '请填写功能说明...',
+        }
+    };
+    customAnnotations.push(newItem);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    closeManageModal();
+    currentAnnotation = newItem;
+    isEditing = true;
+    document.getElementById('modal-title').textContent = `${newItem.id}. ${newItem.title}`;
+    renderDetailTable(newItem);
+    document.getElementById('edit-btn').style.display = 'none';
+    document.getElementById('save-btn').style.display = 'inline-flex';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'inline-flex';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function deleteAnnotation() {
+    if (!currentAnnotation || currentAnnotation.id === 1) return;
+    if (!confirm(`确定要删除标注「${currentAnnotation.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== currentAnnotation.id);
+    customAnnotations.forEach((item, index) => { item.id = index + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    closeModal();
+    renderAnnotationList();
+}
+
+function exportAnnotatedHTML() {
+    const activeData = getActiveAnnotations();
+    const originalHTML = document.documentElement.outerHTML;
+    const dataStr = JSON.stringify(activeData, null, 2);
+    const replacement = 'const annotations = ' + dataStr + ';';
+    const newHTML = originalHTML.replace(/const annotations = \[[\s\S]*?\n\];/, replacement);
+    const blob = new Blob([newHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const title = document.title || '带标注原型';
+    const date = new Date().toISOString().slice(0,10).replace(/-/g, '');
+    a.download = `${title}_${date}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    const btn = document.getElementById('export-btn');
+    const original = btn.textContent;
+    btn.textContent = '导出成功 ✓';
+    setTimeout(() => { btn.textContent = original; }, 2000);
+}
+loadCustomAnnotations();
+renderAnnotationList();
+initPanelState();
+
+</script>
+</body>
+</html>
