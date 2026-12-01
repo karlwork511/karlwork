@@ -309,6 +309,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helv
 .f-input,.f-sel{height:34px;border:1px solid #E3E8EF;border-radius:4px;padding:0 12px;font-size:12px;color:#1A2233;background:#fff;display:flex;align-items:center;}
 .f-input.disabled,.f-sel.disabled{background:#F5F7FA;color:#98A4B3;border-color:#EDF0F4;}
 .f-tip{font-size:11px;color:#94A0B0;}
+.f-count{position:absolute;right:12px;top:0;height:34px;line-height:34px;font-size:11px;color:#98A4B3;}
 .f-unit{font-size:12px;color:#4A5768;margin-left:8px;}
 .stepper{display:flex;align-items:center;border:1px solid #E3E8EF;border-radius:4px;overflow:hidden;height:34px;}
 .stepper button{width:38px;height:100%;border:none;background:#F7FAFC;color:#8A97A8;font-size:16px;cursor:pointer;}
@@ -496,18 +497,33 @@ table.dt tr.hl2 td{background:#F4FCF9;}
         </div>
       </div>
 
-      <div class="card" id="anno-6">
+      <div class="card" id="anno-base">
         <div class="anno-marker" data-id="6">6</div>
-        <div class="card-head"><b>券码发放规则</b><span>选中券码活动后出现，其他活动类型不展示本区块</span></div>
+        <div class="card-head"><b>活动基本信息</b><span>与其他活动类型共用，选中券码活动后发放方式固定为券码兑换</span></div>
         <div class="form-grid">
-          <div class="f-item"><div class="f-label"><i>*</i>发放方式</div><div class="f-sel disabled">通用码兑换</div></div>
-          <div class="f-item"><div class="f-label"><i>*</i>总量控制</div><div class="f-sel disabled">限量发放</div></div>
+          <div class="f-item"><div class="f-label"><i>*</i>活动名称</div>
+            <div class="f-input" style="position:relative;padding-right:52px;">双十一渠道券码活动<span class="f-count">12/50</span></div>
+          </div>
+          <div class="f-item"><div class="f-label"><i>*</i>发放开始时间</div><div class="f-input">2026-12-01 00:00:00</div></div>
         </div>
         <div class="form-grid" style="margin-top:16px;">
+          <div class="f-item"><div class="f-label"><i>*</i>发放结束时间</div><div class="f-input">2026-12-31 23:59:59</div></div>
+          <div class="f-item"><div class="f-label"><i>*</i>发放方式</div><div class="f-sel disabled">券码兑换</div></div>
+        </div>
+        <div class="f-tip" style="margin-top:8px;">发放时间为活动有效期，用户仅在该时段内可凭码兑换；发放方式由活动类型决定，不可修改。</div>
+      </div>
+
+      <div class="card" id="anno-7">
+        <div class="anno-marker" data-id="7">7</div>
+        <div class="card-head"><b>券码发放规则</b><span>选中券码活动后出现，其他活动类型不展示本区块</span></div>
+        <div class="form-grid">
+          <div class="f-item"><div class="f-label"><i>*</i>总量控制</div><div class="f-sel disabled">限量发放</div></div>
           <div class="f-item"><div class="f-label"><i>*</i>可兑换份数</div>
             <div style="display:flex;align-items:center;"><div class="stepper" style="flex:1;"><button>−</button><div class="val">1200</div><button>+</button></div><span class="f-unit">份</span></div>
             <div class="f-tip">该活动最多可发放的份数，一份即一整套券</div>
           </div>
+        </div>
+        <div class="form-grid" style="margin-top:16px;">
           <div class="f-item"><div class="f-label"><i>*</i>每人最多兑换次数</div>
             <div style="display:flex;align-items:center;"><div class="stepper" style="flex:1;"><button>−</button><div class="val">1</div><button>+</button></div><span class="f-unit">次</span></div>
             <div class="f-tip">同一用户在本活动最多兑换的次数</div>
@@ -624,13 +640,13 @@ const annotations = [
     {
         "id": 4,
         "title": "券码活动类型卡片",
-        "summary": "本期新增的活动类型，选中后走通用码兑换发券，与其他活动共用券种配置。",
+        "summary": "本期新增的活动类型，选中后走券码兑换发券，与其他活动共用券种配置。",
         "target": "#anno-4",
         "showMarker": true,
         "type": "field",
         "detail": {
             "feature": "券码活动为本期新增类型，用于站外投放场景，用户凭通用码在用户端兑换券包。",
-            "interaction": "选中后页面下方追加券码发放规则区块，发放方式固定为通用码兑换、总量控制固定为限量发放，两项置灰不可编辑。",
+            "interaction": "选中后页面下方追加券码发放规则区块，发放方式固定为券码兑换、总量控制固定为限量发放，两项置灰不可编辑。",
             "business": "券码活动必须限量，因为每一份都要占用活动额度，不设上限会超发。",
             "exception": "切换到其他活动类型时，发放方式与总量控制恢复可编辑，券码发放规则区块隐藏。"
         }
@@ -652,14 +668,29 @@ const annotations = [
     },
     {
         "id": 6,
-        "title": "券码发放规则",
-        "summary": "券码活动专属区块，配置可兑换份数与每人兑换次数；通用码不在本页配置。",
-        "target": "#anno-6",
+        "title": "活动基本信息",
+        "summary": "活动名称与发放起止时间；发放方式由活动类型决定，选中券码活动后固定为券码兑换。",
+        "target": "#anno-base",
         "showMarker": true,
         "type": "area",
         "detail": {
-            "feature": "承载券码活动的发放规则，包括发放方式、总量控制、可兑换份数、每人最多兑换次数与到账通知。",
-            "display": "发放方式固定为通用码兑换、总量控制固定为限量发放，两项置灰不可编辑。可兑换份数与每人最多兑换次数为数字步进器。",
+            "feature": "配置活动名称、发放开始时间、发放结束时间与发放方式，与其他活动类型共用同一套字段。",
+            "display": "活动名称为输入框，限 50 字，右下角实时显示已输入字数。发放开始时间与发放结束时间为日期时间选择器，精确到秒。发放方式为只读项，选中券码活动后固定显示券码兑换并置灰。",
+            "interaction": "活动名称失焦时校验非空与字数上限。发放起止时间可选，结束时间不得早于开始时间。",
+            "business": "发放起止时间即活动有效期，用户只能在该时段内凭码兑换，超出时段提示活动未开始或活动已结束。发放方式由活动类型决定，运营不可改。",
+            "exception": "结束时间早于开始时间时提示发放结束时间需晚于开始时间，并阻断下一步。活动名称留空时提示请输入活动名称。"
+        }
+    },
+    {
+        "id": 7,
+        "title": "券码发放规则",
+        "summary": "券码活动专属区块，配置可兑换份数与每人兑换次数；通用码不在本页配置。",
+        "target": "#anno-7",
+        "showMarker": true,
+        "type": "area",
+        "detail": {
+            "feature": "承载券码活动的发放规则，包括总量控制、可兑换份数、每人最多兑换次数与到账通知。",
+            "display": "总量控制固定为限量发放，置灰不可编辑。可兑换份数与每人最多兑换次数为数字步进器。",
             "business": "可兑换份数是活动级总量上限，一份等于一整套券，是所有通用码可兑换上限之和的天花板。每人最多兑换次数按活动维度累计，用户在不同通用码下兑换也计入同一计数。",
             "exception": "可兑换份数输入非整数或小于 1 时提示请输入大于 0 的整数；活动已有通用码后，该值不得低于各码上限之和，也不得低于已兑换份数，低于时提示先调整通用码配额。"
         }
