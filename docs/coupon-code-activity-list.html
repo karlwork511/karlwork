@@ -309,6 +309,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helv
 .f-input,.f-sel{height:34px;border:1px solid #E3E8EF;border-radius:4px;padding:0 12px;font-size:12px;color:#1A2233;background:#fff;display:flex;align-items:center;}
 .f-input.disabled,.f-sel.disabled{background:#F5F7FA;color:#98A4B3;border-color:#EDF0F4;}
 .f-tip{font-size:11px;color:#94A0B0;}
+.f-count{position:absolute;right:12px;top:0;height:34px;line-height:34px;font-size:11px;color:#98A4B3;}
 .f-unit{font-size:12px;color:#4A5768;margin-left:8px;}
 .stepper{display:flex;align-items:center;border:1px solid #E3E8EF;border-radius:4px;overflow:hidden;height:34px;}
 .stepper button{width:38px;height:100%;border:none;background:#F7FAFC;color:#8A97A8;font-size:16px;cursor:pointer;}
@@ -465,7 +466,7 @@ table.dt tr.hl2 td{background:#F4FCF9;}
         <div class="filter-row">
           <div class="filter-item">活动名称<input placeholder="请输入活动名称"></div>
           <div class="filter-item">活动场景<select><option>全部</option><option>券码活动</option></select></div>
-          <div class="filter-item">发放方式<select><option>全部</option><option>自动发放</option><option>手动发放</option><option>通用码兑换</option></select></div>
+          <div class="filter-item">发放方式<select><option>全部</option><option>自动发放</option><option>手动发放</option><option>券码兑换</option></select></div>
           <div class="filter-item">状态<select><option>全部</option><option>进行中</option><option>未开始</option></select></div>
           <button class="btn-teal">查询</button>
           <button class="btn-white">重置</button>
@@ -476,7 +477,7 @@ table.dt tr.hl2 td{background:#F4FCF9;}
         <div class="anno-marker" data-id="3">3</div>
         <table class="dt">
           <thead><tr><th>活动场景</th><th>活动名称</th><th>发放方式</th><th>领取单位</th><th>每人累计上限</th><th id="anno-5" style="position:relative;">发放总量<div class="anno-marker" data-id="5">5</div></th><th>有效期</th><th>状态</th><th>操作</th></tr></thead>
-          <tbody><tr class="hl"><td>注册礼包</td><td><b>新用户注册礼包</b></td><td>自动发放</td><td>整套领取</td><td>1 次</td><td>不限量</td><td>长期有效</td><td><span class="badge on">进行中</span></td><td><span class="op">编辑</span><span class="op">暂停</span><span class="op">数据</span></td></tr><tr class=""><td>旧用户注册礼包</td><td><b>老用户回归礼包</b></td><td>自动发放</td><td>整套领取</td><td>1 次</td><td>不限量</td><td>长期有效</td><td><span class="badge on">进行中</span></td><td><span class="op">编辑</span><span class="op">暂停</span><span class="op">数据</span></td></tr><tr class="hl2"><td>券码活动</td><td><b>双十一通用码券</b></td><td>通用码兑换</td><td>整套领取</td><td>1 次</td><td>1200 份（已兑换 635）</td><td>12-01 至 12-15</td><td><span class="badge on">进行中</span></td><td><span class="op">编辑</span><span class="op">暂停</span><span class="op" id="anno-4" style="position:relative;">通用码管理<div class="anno-marker" data-id="4">4</div></span></td></tr><tr class=""><td>自定义活动</td><td><b>双十二满减活动</b></td><td>手动发放</td><td>按张领取</td><td>3 次</td><td>5000 张（已发放 1200）</td><td>12-05 至 12-12</td><td><span class="badge on">未开始</span></td><td><span class="op">编辑</span><span class="op">暂停</span><span class="op">数据</span></td></tr><tr class="hl2"><td>券码活动</td><td><b>圣诞邮件专享码</b></td><td>通用码兑换</td><td>整套领取</td><td>1 次</td><td>300 份（已兑换 15）</td><td>12-20 至 12-26</td><td><span class="badge on">未开始</span></td><td><span class="op">编辑</span><span class="op">暂停</span><span class="op">通用码管理</span></td></tr></tbody>
+          <tbody><tr class="hl"><td>注册礼包</td><td><b>新用户注册礼包</b></td><td>自动发放</td><td>整套领取</td><td>1 次</td><td>不限量</td><td>长期有效</td><td><span class="badge on">进行中</span></td><td><span class="op">编辑</span><span class="op">暂停</span><span class="op">数据</span></td></tr><tr class=""><td>旧用户注册礼包</td><td><b>老用户回归礼包</b></td><td>自动发放</td><td>整套领取</td><td>1 次</td><td>不限量</td><td>长期有效</td><td><span class="badge on">进行中</span></td><td><span class="op">编辑</span><span class="op">暂停</span><span class="op">数据</span></td></tr><tr class="hl2"><td>券码活动</td><td><b>双十一通用码券</b></td><td>券码兑换</td><td>整套领取</td><td>1 次</td><td>1200 份（已兑换 635）</td><td>12-01 至 12-15</td><td><span class="badge on">进行中</span></td><td><span class="op">编辑</span><span class="op">暂停</span><span class="op" id="anno-4" style="position:relative;">通用码管理<div class="anno-marker" data-id="4">4</div></span></td></tr><tr class=""><td>自定义活动</td><td><b>双十二满减活动</b></td><td>手动发放</td><td>按张领取</td><td>3 次</td><td>5000 张（已发放 1200）</td><td>12-05 至 12-12</td><td><span class="badge on">未开始</span></td><td><span class="op">编辑</span><span class="op">暂停</span><span class="op">数据</span></td></tr><tr class="hl2"><td>券码活动</td><td><b>圣诞邮件专享码</b></td><td>券码兑换</td><td>整套领取</td><td>1 次</td><td>300 份（已兑换 15）</td><td>12-20 至 12-26</td><td><span class="badge on">未开始</span></td><td><span class="op">编辑</span><span class="op">暂停</span><span class="op">通用码管理</span></td></tr></tbody>
         </table>
         <div class="pager"><span>共 5 条</span><span>10 条/页</span><span class="op mute">‹</span><span class="op">1</span><span class="op mute">›</span></div>
       </div>
@@ -550,27 +551,27 @@ const annotations = [
     {
         "id": 2,
         "title": "筛选与分类",
-        "summary": "新增券码活动分类页签，发放方式下拉新增通用码兑换选项。",
+        "summary": "新增券码活动分类页签，发放方式下拉新增券码兑换选项。",
         "target": "#anno-2",
         "showMarker": true,
         "type": "area",
         "detail": {
             "feature": "顶部页签可按活动类型快速切换，筛选区支持活动名称、活动场景、发放方式、状态组合查询。",
-            "interaction": "点击券码活动页签，列表只展示券码活动；发放方式选择通用码兑换，等价于筛选券码活动。",
+            "interaction": "点击券码活动页签，列表只展示券码活动；发放方式选择券码兑换，等价于筛选券码活动。",
             "business": "运营常按渠道管理券码活动，需要快速定位到券码类活动。"
         }
     },
     {
         "id": 3,
         "title": "券码活动行",
-        "summary": "券码活动行展示发放方式为通用码兑换、领取单位固定整套领取、每人累计上限为兑换次数。",
+        "summary": "券码活动行展示发放方式为券码兑换、领取单位固定整套领取、每人累计上限为兑换次数。",
         "target": "#anno-3",
         "showMarker": true,
         "type": "area",
         "detail": {
             "feature": "表格承载所有活动的关键字段，券码活动行以浅绿底标识，与自动发放类活动区分。",
             "display": "券码活动的领取单位固定展示整套领取，每人累计上限展示为兑换次数，不展示张数。",
-            "state": "活动状态包含未开始、进行中、已暂停、已结束，暂停后所有通用码兑换均提示活动暂不可用。"
+            "state": "活动状态包含未开始、进行中、已暂停、已结束，暂停后所有券码兑换均提示活动暂不可用。"
         }
     },
     {
