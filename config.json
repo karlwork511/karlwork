@@ -1,5 +1,59 @@
 [
   {
+    "id": "coupon-code",
+    "name": "优惠券券码",
+    "desc": "站外发券场景：运营自定义通用码并为每个码分配独立配额，用户输入通用码领取整套优惠券。含新增券包活动三步流程接入券码活动、券码管理、用户端兑换入口与六类异常提示。",
+    "docs": [
+      {
+        "name": "优惠券券码需求 PRD v2.2",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/DycEdNJA5o43cDxHwvGc5V2fnd1",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "🏪 店长后台",
+        "pages": [
+          {
+            "name": "新增券包活动（券码活动）",
+            "file": "docs/coupon-code-create-activity.html",
+            "icon": "📋"
+          },
+          {
+            "name": "券包活动列表",
+            "file": "docs/coupon-code-activity-list.html",
+            "icon": "📋"
+          },
+          {
+            "name": "券码管理",
+            "file": "docs/coupon-code-manage.html",
+            "icon": "🔑"
+          }
+        ]
+      },
+      {
+        "title": "💻 PC用户端",
+        "pages": [
+          {
+            "name": "优惠券页（兑换券码）",
+            "file": "docs/coupon-code-client-pc.html",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "📱 APP用户端",
+        "pages": [
+          {
+            "name": "我的优惠券（兑换券码）",
+            "file": "docs/coupon-code-client-mobile.html",
+            "icon": "📋"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "message-reach-opt",
     "name": "消息触达优化",
     "desc": "运营中心消息触达模块重构：43 个业务场景的模板统一管理，站内信、邮件双渠道独立开关，五种语言自动翻译；运营主动发送支持渠道单选、会员群三选一（全部客户/指定编码列表/Excel 导入）、发送前二次确认。",
