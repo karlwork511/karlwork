@@ -18,6 +18,11 @@
             "name": "商品分类列表",
             "file": "docs/goods-category-v13-admin-list.html",
             "icon": "🗂️"
+          },
+          {
+            "name": "分类新增／编辑",
+            "file": "docs/goods-category-v13-admin-edit.html",
+            "icon": "➕"
           }
         ]
       }
