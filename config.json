@@ -27,8 +27,7 @@
           {
             "name": "一级分类新增弹窗",
             "file": "docs/02A_admin_add_level1.html",
-            "icon": "➕",
-            "anchor": "page-2"
+            "icon": "➕"
           },
           {
             "name": "商品库列表",
@@ -72,7 +71,7 @@
     ],
     "groups": [
       {
-        "title": "🏪 店长后台",
+        "title": "店长后台",
         "pages": [
           {
             "name": "新增券包活动（券码活动）",
@@ -92,7 +91,7 @@
         ]
       },
       {
-        "title": "💻 PC用户端",
+        "title": "PC用户端",
         "pages": [
           {
             "name": "优惠券页（兑换券码）",
@@ -102,7 +101,7 @@
         ]
       },
       {
-        "title": "📱 APP用户端",
+        "title": "APP用户端",
         "pages": [
           {
             "name": "我的优惠券（兑换券码）",
@@ -180,13 +179,7 @@
     "id": "message-reach",
     "name": "消息触达",
     "desc": "运营中心消息触达模块重构：消息模板覆盖 43 个业务场景，站内信/邮件/PUSH 三渠道独立开关，支持五种语言；消息发送支持渠道单选、客户群三选一（全部客户/指定编码列表/Excel 导入）。PUSH 渠道待开放",
-    "docs": [
-      {
-        "name": "测试条目",
-        "file": "docs/nonexistent.html",
-        "icon": "📄"
-      }
-    ],
+    "docs": [],
     "groups": [
       {
         "title": "原型",
@@ -316,7 +309,7 @@
     ],
     "groups": [
       {
-        "title": "💻 PC用户端",
+        "title": "PC用户端",
         "pages": [
           {
             "name": "订单详情页（质检照片）",
@@ -331,7 +324,7 @@
         ]
       },
       {
-        "title": "📱 APP用户端",
+        "title": "APP用户端",
         "pages": [
           {
             "name": "订单详情页（质检照片）",
@@ -346,7 +339,7 @@
         ]
       },
       {
-        "title": "🔗 分享落地页",
+        "title": "分享落地页",
         "pages": [
           {
             "name": "移动端H5",
@@ -409,7 +402,7 @@
     ],
     "groups": [
       {
-        "title": "🏪 店长后台",
+        "title": "店长后台",
         "pages": [
           {
             "name": "目的国规则（新增默认语言/币种）",
@@ -537,44 +530,37 @@
           {
             "name": "运营后台首页",
             "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
-            "icon": "📋",
-            "anchor": "page-1"
+            "icon": "📋"
           },
           {
             "name": "租户管理",
             "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
-            "icon": "👥",
-            "anchor": "page-2"
+            "icon": "👥"
           },
           {
             "name": "订阅套餐配置",
             "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
-            "icon": "💰",
-            "anchor": "page-3"
+            "icon": "💰"
           },
           {
             "name": "物流供应商管理",
             "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
-            "icon": "🚚",
-            "anchor": "page-4"
+            "icon": "🚚"
           },
           {
             "name": "线路报价管理",
             "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
-            "icon": "",
-            "anchor": "page-5"
+            "icon": ""
           },
           {
             "name": "充值与支付配置",
             "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
-            "icon": "💳",
-            "anchor": "page-6"
+            "icon": "💳"
           },
           {
             "name": "增值服务配置",
             "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
-            "icon": "🔧",
-            "anchor": "page-7"
+            "icon": "🔧"
           }
         ]
       },
@@ -584,20 +570,17 @@
           {
             "name": "租户后台首页",
             "file": "POKO%20SaaS%20租户后台%20-%20原型分享版.html",
-            "icon": "🏠",
-            "anchor": "page-1"
+            "icon": "🏠"
           },
           {
             "name": "线路管理",
             "file": "POKO%20SaaS%20租户后台%20-%20原型分享版.html",
-            "icon": "🗺️",
-            "anchor": "page-2"
+            "icon": "🗺️"
           },
           {
             "name": "财务管理",
             "file": "POKO%20SaaS%20租户后台%20-%20原型分享版.html",
-            "icon": "💵",
-            "anchor": "page-3"
+            "icon": "💵"
           }
         ]
       }
@@ -616,7 +599,7 @@
     ],
     "groups": [
       {
-        "title": "🏢 平台侧",
+        "title": "平台侧",
         "pages": [
           {
             "name": "提包单列表",
@@ -636,7 +619,7 @@
         ]
       },
       {
-        "title": "🏪 租户侧",
+        "title": "租户侧",
         "pages": [
           {
             "name": "租户线路管理",
@@ -651,7 +634,7 @@
         ]
       },
       {
-        "title": "💻 PC用户端",
+        "title": "PC用户端",
         "pages": [
           {
             "name": "提交包裹",
@@ -671,7 +654,7 @@
         ]
       },
       {
-        "title": "📱 APP用户端",
+        "title": "APP用户端",
         "pages": [
           {
             "name": "提交包裹",
@@ -720,7 +703,7 @@
         ]
       },
       {
-        "title": "💻 PC用户端",
+        "title": "PC用户端",
         "pages": [
           {
             "name": "登录注册（网页版标注）",
@@ -730,7 +713,7 @@
         ]
       },
       {
-        "title": " APP用户端",
+        "title": "APP用户端",
         "pages": [
           {
             "name": "登录注册（APP标注）",
@@ -778,7 +761,7 @@
     ],
     "groups": [
       {
-        "title": "🏢 平台侧",
+        "title": "平台侧",
         "pages": [
           {
             "name": "增值服务列表页",
@@ -798,7 +781,7 @@
         ]
       },
       {
-        "title": "🏪 租户侧",
+        "title": "租户侧",
         "pages": [
           {
             "name": "我的增值服务页",
@@ -823,7 +806,7 @@
         ]
       },
       {
-        "title": "💻 PC用户端",
+        "title": "PC用户端",
         "pages": [
           {
             "name": "购买增值服务页",
