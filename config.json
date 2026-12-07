@@ -28,6 +28,11 @@
             "name": "商品库列表",
             "file": "docs/goods-category-v13-goods-list.html",
             "icon": "📦"
+          },
+          {
+            "name": "商品新增／编辑",
+            "file": "docs/goods-category-v13-goods-edit.html",
+            "icon": "📝"
           }
         ]
       }
