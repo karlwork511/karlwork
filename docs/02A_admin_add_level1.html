@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>后台 · 新增一级分类弹窗</title>
+<style>
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: #333; background: #F5F7FA; height: 100vh; overflow: hidden; }
+.app-container { display: flex; flex-direction: column; height: 100vh; }
+.annotation-toolbar {
+    display: flex; align-items: center; justify-content: flex-end;
+    padding: 8px 16px; background: #fff; border-bottom: 1px solid #E4E7ED;
+    flex-shrink: 0; z-index: 100;
+}
+.toolbar-edit-btn {
+    padding: 6px 14px; border: 1px solid #DCDFE6; background: #fff; border-radius: 4px;
+    cursor: pointer; font-size: 13px; color: #333; display: flex; align-items: center; gap: 4px; transition: all 0.2s;
+}
+.toolbar-edit-btn:hover { border-color: #165DFF; color: #165DFF; }
+.preview-area { flex: 1; min-width: 0; overflow-y: auto; padding: 24px; position: relative; }
+.annotation-panel {
+    width: 300px; background: #F7F8FA; border-left: 1px solid #E4E7ED;
+    overflow-y: auto; flex-shrink: 0; transition: width 0.3s ease;
+}
+.annotation-panel.collapsed { width: 0; border-left: none; overflow: hidden; }
+.panel-header {
+    padding: 16px; font-size: 15px; font-weight: 600; color: #333;
+    border-bottom: 1px solid #E4E7ED; background: #F7F8FA; position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 8px;
+}
+.panel-toggle-btn {
+    width: 24px; height: 24px; border: none; background: #E8EAED; border-radius: 4px;
+    cursor: pointer; font-size: 12px; color: #666; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.panel-toggle-btn:hover { background: #DCDFE6; color: #333; }
+.panel-expand-btn {
+    position: fixed; top: 50%; right: 0; transform: translateY(-50%);
+    width: 36px; height: 48px; background: #165DFF; color: #fff; border: none;
+    border-radius: 8px 0 0 8px; cursor: pointer; font-size: 18px; z-index: 999; display: none;
+    box-shadow: -2px 2px 8px rgba(0,0,0,0.15);
+}
+.panel-expand-btn.show { display: block; }
+.panel-expand-btn:hover { background: #0E42D2; }
+.annotation-item { padding: 14px 16px; border-bottom: 1px solid #E4E7ED; cursor: pointer; transition: background 0.2s; }
+.annotation-item:hover { background: #EEF0F3; }
+.annotation-item.active { background: #E8F3FF; }
+.annotation-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.annotation-badge {
+    width: 22px; height: 22px; border-radius: 50%; background: #165DFF; color: #fff;
+    font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.annotation-title { font-size: 14px; font-weight: 600; color: #333; }
+.annotation-summary { font-size: 12px; color: #666; line-height: 1.6; padding-left: 32px; }
+.anno-marker {
+    position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%;
+    background: #165DFF; color: #fff; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0.5; transition: all 0.2s ease; cursor: pointer; z-index: 9999; user-select: none;
+}
+.anno-marker.highlight, .anno-marker:hover { opacity: 1; transform: scale(1.2); box-shadow: 0 2px 8px rgba(22, 93, 255, 0.4); }
+.modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5);
+    display: none; align-items: center; justify-content: center; z-index: 1000;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+    background: #fff; border-radius: 8px; width: 560px; max-height: 80vh;
+    display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;
+}
+.modal-header {
+    padding: 18px 24px; border-bottom: 1px solid #E4E7ED;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.modal-title { font-size: 16px; font-weight: 600; color: #333; }
+.modal-close { width: 28px; height: 28px; border: none; background: transparent; font-size: 20px; color: #999; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.modal-close:hover { color: #333; }
+.modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+.modal-footer { padding: 14px 24px; border-top: 1px solid #E4E7ED; display: flex; justify-content: flex-end; gap: 10px; }
+.detail-table { width: 100%; border-collapse: collapse; }
+.detail-table th {
+    background: #FAFAFA; width: 100px; padding: 12px 16px; text-align: left;
+    font-size: 13px; font-weight: 600; color: #666; border: 1px solid #E4E7ED; vertical-align: top;
+}
+.detail-table td { padding: 12px 16px; font-size: 13px; color: #333; border: 1px solid #E4E7ED; line-height: 1.7; }
+.detail-table textarea {
+    width: 100%; min-height: 80px; padding: 8px 12px; border: 1px solid #DCDFE6; border-radius: 4px;
+    font-size: 13px; font-family: inherit; line-height: 1.6; resize: vertical; outline: none;
+}
+.detail-table textarea:focus { border-color: #165DFF; }
+.btn {
+    padding: 8px 16px; border-radius: 4px; font-size: 13px; cursor: pointer;
+    border: 1px solid transparent; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: #165DFF; color: #fff; }
+.btn-primary:hover { background: #0E42D2; }
+.btn-default { background: #fff; border-color: #DCDFE6; color: #666; }
+.btn-default:hover { border-color: #165DFF; color: #165DFF; }
+.btn-danger { background: #fff; border-color: #F53F3F; color: #F53F3F; }
+.btn-danger:hover { background: #F53F3F; color: #fff; }
+.anno-flash { animation: flashHighlight 1.5s ease-out; }
+@keyframes flashHighlight {
+    0% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.6); }
+    100% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0); }
+}
+/* ===== 布局补全：工具栏独占一行，左侧原型与右侧面板左右分栏 ===== */
+.app-container { flex-direction: row; flex-wrap: wrap; }
+.annotation-toolbar { flex: 0 0 100%; }
+.preview-area { height: calc(100vh - 49px); }
+.annotation-panel { height: calc(100vh - 49px); }
+[id^="anno-"] { position: relative; }
+
+
+:root{
+  --ab:#0fa98a; --ab-d:#0b8a70; --ab-soft:#e8f7f3;
+  --side:#101828; --side-2:#1b2638;
+  --ink:#1f2937; --ink2:#667085; --ink3:#98a2b3;
+  --line:#e5e7eb; --bg:#f3f5f8;
+}
+.page-container{min-height:calc(100vh - 49px);background:var(--bg);}
+.admin{display:flex;min-height:calc(100vh - 49px);}
+.side{width:198px;flex:none;background:var(--side);color:#cbd5e1;padding-bottom:24px;}
+.side-logo{height:58px;display:flex;align-items:center;gap:9px;padding:0 18px;color:#fff;border-bottom:1px solid rgba(255,255,255,.07);}
+.side-logo .lg{width:28px;height:28px;border-radius:8px;background:var(--ab);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;}
+.side-logo b{font-size:15px;letter-spacing:.2px;}
+.side-logo span{font-size:11px;color:#8b98ab;display:block;font-weight:400;}
+.side-shop{margin:14px 12px 8px;padding:9px 10px;background:var(--side-2);border-radius:6px;font-size:12px;color:#e5e7eb;display:flex;justify-content:space-between;align-items:center;}
+.side-shop small{color:#7f8ea3;}
+.nav-group{padding:0 10px;}
+.nav-item{height:36px;display:flex;align-items:center;gap:9px;padding:0 10px;border-radius:6px;font-size:13px;color:#b6c2d2;margin:2px 0;white-space:nowrap;}
+.nav-item .ico{width:15px;text-align:center;opacity:.8;}
+.nav-item.sub{padding-left:34px;height:32px;font-size:12.5px;}
+.nav-item.active{background:var(--ab);color:#fff;font-weight:600;}
+.nav-item.parent{color:#e5e7eb;font-weight:600;}
+.nav-caret{margin-left:auto;font-size:10px;color:#7f8ea3;}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex:none;}
+.topbar h1{font-size:16px;font-weight:600;}
+.topbar h1 small{font-size:12px;color:var(--ink3);font-weight:400;margin-left:10px;}
+.top-right{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--ink2);}
+.top-right .lang{border:1px solid var(--line);padding:3px 8px;border-radius:4px;}
+.avatar{width:26px;height:26px;border-radius:50%;background:#dff3ee;color:var(--ab-d);display:inline-flex;align-items:center;justify-content:center;font-weight:700;margin-right:6px;}
+.tabs-bar{background:#fff;padding:0 20px;border-bottom:1px solid var(--line);display:flex;gap:26px;flex:none;}
+.tab{height:44px;display:flex;align-items:center;font-size:13.5px;color:var(--ink2);border-bottom:2px solid transparent;}
+.tab.active{color:var(--ab-d);border-bottom-color:var(--ab);font-weight:600;}
+.content{padding:16px 20px 48px;flex:1;}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;}
+.card-pad{padding:16px;}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+.metric{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.15s;}
+.metric:hover{border-color:var(--ab);box-shadow:0 2px 10px rgba(15,169,138,.08);}
+.metric .mi{width:38px;height:38px;border-radius:9px;background:var(--ab-soft);color:var(--ab-d);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;}
+.metric.warn .mi{background:#fff4e5;color:#d97706;}
+.metric .mv{font-size:22px;font-weight:700;line-height:1.2;}
+.metric .ml{font-size:12px;color:var(--ink2);margin-top:2px;}
+.metric .go{margin-left:auto;color:var(--ink3);font-size:12px;}
+.filter-card{padding:14px 16px 6px;margin-bottom:14px;}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:150px;}
+.fld label{font-size:12px;color:var(--ink2);}
+.inp,.sel{height:32px;border:1px solid #d7dce3;border-radius:5px;padding:0 10px;font-size:12.5px;color:var(--ink);background:#fff;outline:none;min-width:0;}
+.inp::placeholder{color:#aab2bd;}
+.inp:focus,.sel:focus{border-color:var(--ab);}
+.fld.wide{min-width:210px;}
+.filter-actions{display:flex;gap:8px;padding-bottom:8px;}
+.btn-a{height:32px;padding:0 14px;border-radius:5px;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;white-space:nowrap;}
+.btn-a.primary{background:var(--ab);color:#fff;}
+.btn-a.primary:hover{background:var(--ab-d);}
+.btn-a.ghost{background:#fff;border-color:#d7dce3;color:#475467;}
+.btn-a.ghost:hover{border-color:var(--ab);color:var(--ab-d);}
+.btn-a.danger-ghost{background:#fff;border-color:#f3c2c2;color:#d92d20;}
+.btn-a.sm{height:26px;padding:0 9px;font-size:12px;}
+.toolbar-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.toolbar-row .spacer{flex:1;}
+.panel-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.panel-title small{font-weight:400;color:var(--ink3);font-size:12px;}
+.table-wrap{overflow-x:auto;}
+table.tb{width:100%;border-collapse:collapse;font-size:12.5px;}
+.tb th{background:#fafbfc;color:#667085;font-weight:600;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;}
+.tb td{padding:10px 8px;border-bottom:1px solid #eef0f3;vertical-align:middle;color:#344054;}
+.tb tr:last-child td{border-bottom:none;}
+.tb tr:hover td{background:#fcfdfd;}
+.tb tr.level1 td{background:#f8fafb;font-weight:600;}
+.tb tr.level1:hover td{background:#f3f8f7;}
+.expand{display:inline-block;width:16px;color:#667085;cursor:pointer;transition:.15s;}
+.expand.collapsed{transform:rotate(-90deg);}
+.cat-name{display:inline-flex;align-items:center;gap:7px;}
+.cat-name .thumb{width:34px;height:34px;border-radius:6px;object-fit:cover;background:linear-gradient(135deg,#dff3ee,#eef7ff);display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none;border:1px solid #edf0f2;}
+.cat-name .no-img{border:1px dashed #f0b429;background:#fffbeb;}
+.sub-indent{padding-left:42px !important;}
+.tag-a{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:#f2f4f7;color:#475467;font-size:11.5px;margin:1px 4px 1px 0;white-space:nowrap;}
+.tag-a.green{background:var(--ab-soft);color:var(--ab-d);}
+.tag-a.orange{background:#fff4e5;color:#b54708;}
+.tag-a.red{background:#fef3f2;color:#b42318;}
+.tag-a.blue{background:#eff4ff;color:#3538cd;}
+.tag-a.purple{background:#f4f3ff;color:#5925dc;}
+.status{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap;}
+.status .dot{width:6px;height:6px;border-radius:50%;background:#12b76a;}
+.status.off{color:#98a2b3;}.status.off .dot{background:#c0c6cf;}
+.status.warn{color:#b54708;}.status.warn .dot{background:#f79009;}
+.row-actions{display:flex;gap:8px;white-space:nowrap;}
+.link{color:var(--ab-d);cursor:pointer;font-size:12px;}
+.link.muted{color:#98a2b3;cursor:not-allowed;}
+.link.red{color:#d92d20;}
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px;font-size:12px;color:var(--ink2);}
+.pager .pg{min-width:26px;height:26px;border:1px solid var(--line);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:#fff;}
+.pager .pg.on{border-color:var(--ab);color:var(--ab-d);}
+.notice{display:flex;gap:9px;align-items:flex-start;padding:10px 14px;border-radius:7px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12px;line-height:1.7;margin-top:12px;}
+.notice.info{background:#eff8ff;border-color:#b2ddff;color:#175cd3;}
+.notice .ni{flex:none;}
+.product-cell{display:flex;gap:10px;align-items:center;min-width:250px;}
+.product-cell .pimg{width:44px;height:44px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,#eef2f6,#f8fafc);border:1px solid #eef0f3;}
+.product-cell .pt{font-size:12.5px;line-height:1.45;max-width:250px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#1d2939;}
+.product-cell .pm{font-size:11px;color:#98a2b3;margin-top:3px;}
+.price{color:#d92d20;font-weight:600;white-space:nowrap;}
+.mini-switch{width:34px;height:19px;border-radius:99px;background:#12b76a;position:relative;display:inline-block;vertical-align:middle;}
+.mini-switch:after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:2px;right:2px;}
+.mini-switch.off{background:#d0d5dd;}
+.mini-switch.off:after{right:auto;left:2px;}
+.check{width:14px;height:14px;border:1px solid #d0d5dd;border-radius:3px;display:inline-block;vertical-align:middle;background:#fff;}
+.check.on{background:var(--ab);border-color:var(--ab);position:relative;}
+.check.on:after{content:"✓";color:#fff;font-size:10px;position:absolute;top:-2px;left:2px;}
+/* 原型内弹窗：只覆盖左侧产品区 */
+.mask{position:absolute;inset:0;background:rgba(16,24,40,.48);z-index:400;display:flex;justify-content:center;align-items:flex-start;padding:34px 24px 60px;}
+.proto-modal{background:#fff;border-radius:10px;width:760px;max-width:100%;box-shadow:0 18px 48px rgba(16,24,40,.22);max-height:calc(100vh - 120px);display:flex;flex-direction:column;}
+.proto-modal.wide{width:900px;}
+.pm-head{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex:none;}
+.pm-head h3{font-size:15px;font-weight:600;}
+.pm-head .x{color:#98a2b3;font-size:20px;line-height:1;}
+.pm-body{padding:20px 22px;overflow-y:auto;}
+.pm-foot{padding:13px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;flex:none;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 18px;}
+.form-item{display:flex;flex-direction:column;gap:6px;}
+.form-item.full{grid-column:1/-1;}
+.form-item > label{font-size:12.5px;color:#475467;}
+.form-item > label .req{color:#f04438;margin-right:3px;}
+.form-item .inp,.form-item .sel{height:35px;}
+.form-item textarea.inp{height:auto;padding:8px 10px;resize:vertical;min-height:64px;}
+.hint{font-size:11.5px;color:#98a2b3;line-height:1.6;}
+.char-count{text-align:right;font-size:11px;color:#98a2b3;}
+.lang-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;}
+.lang-tab{padding:7px 14px;font-size:12.5px;color:#667085;border-bottom:2px solid transparent;}
+.lang-tab.on{color:var(--ab-d);border-color:var(--ab);font-weight:600;}
+.lang-tab .dot-req{color:#f04438;margin-left:3px;}
+.upload-box{width:120px;height:120px;border:1px dashed #cbd2dc;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#98a2b3;font-size:11.5px;background:#fafbfc;}
+.upload-box .plus{font-size:24px;color:#98a2b3;line-height:1;}
+.upload-preview{width:120px;height:120px;border-radius:8px;background:linear-gradient(135deg,#dff3ee,#eaf2ff);display:flex;align-items:center;justify-content:center;font-size:46px;border:1px solid #e5e7eb;}
+.steps{display:flex;align-items:center;margin-bottom:20px;}
+.step{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#98a2b3;}
+.step .num{width:22px;height:22px;border-radius:50%;background:#f2f4f7;color:#98a2b3;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.step.on{color:var(--ab-d);font-weight:600;}.step.on .num{background:var(--ab);color:#fff;}
+.step.done{color:var(--ab-d);}.step.done .num{background:var(--ab-soft);color:var(--ab-d);}
+.step-line{width:54px;height:1px;background:#e5e7eb;margin:0 12px;}
+.upload-drop{border:1.5px dashed #b8c2cf;border-radius:8px;padding:26px;text-align:center;background:#fafbfc;}
+.upload-drop .big{font-size:30px;margin-bottom:8px;}
+.result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0;}
+.rs{border:1px solid var(--line);border-radius:7px;padding:10px 8px;background:#fff;}
+.rs b{font-size:20px;display:block;line-height:1.3;}
+.rs span{font-size:11.5px;color:var(--ink2);}
+.rs.ok b{color:#079455;}.rs.err b{color:#d92d20;}
+.cascader{display:flex;gap:8px;}
+.cascader .sel{flex:1;}
+.link-recognize{display:flex;gap:10px;align-items:flex-end;background:#f8fafb;border:1px solid #edf0f3;border-radius:7px;padding:12px;margin-bottom:16px;}
+.link-recognize .fld{flex:1;}
+
+.sort-hint{display:inline-flex;align-items:center;gap:5px;color:#667085;font-size:12px;margin-left:4px;}
+.sort-hint b{color:#0b8a70;font-weight:600;}
+.drag-col{width:34px;padding-right:0!important;}
+.drag-cell{width:34px;text-align:center;padding-right:0!important;}
+.drag-handle{display:inline-flex;align-items:center;justify-content:center;width:24px;height:28px;cursor:grab;color:#98a2b3;font-size:18px;line-height:1;user-select:none;touch-action:none;border-radius:4px;}
+.drag-handle:hover{color:#0b8a70;background:#e8f7f3;}
+.cat-row.dragging{opacity:.42;}
+.cat-row.sort-before>td{border-top:2px solid #0fa98a!important;}
+.cat-row.sort-after>td{border-bottom:2px solid #0fa98a!important;}
+.cat-row.sort-invalid>td{background:#fef3f2!important;}
+.sort-saving .cat-row{pointer-events:none;}
+.sort-saving .drag-handle{cursor:wait;opacity:.35;}
+.sort-filtered .drag-handle{cursor:not-allowed;opacity:.32;}
+.sort-toast{position:fixed;left:calc((100vw - 300px)/2);bottom:26px;z-index:1100;max-width:520px;padding:10px 16px;border-radius:7px;background:#101828;color:#fff;font-size:12.5px;box-shadow:0 8px 28px rgba(16,24,40,.24);opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:.18s;}
+.sort-toast.show{opacity:1;transform:translate(-50%,0);}
+.sort-toast.success{background:#087a64;}
+.sort-toast.error{background:#b42318;}
+.list-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;color:#667085;font-size:12px;border-top:1px solid #eef0f3;}
+.list-footer .order-note{color:#98a2b3;}
+.order-readonly{display:flex;align-items:center;gap:8px;min-height:35px;padding:0 10px;border:1px dashed #d7dce3;border-radius:5px;background:#fafbfc;color:#667085;font-size:12.5px;}
+.order-readonly .drag-handle{width:20px;height:24px;cursor:default;}
+
+.proto-modal.wide{width:900px;}
+.lang-tabs{flex-wrap:wrap;row-gap:6px;}
+.lang-tab{border:0;background:none;cursor:pointer;font-family:inherit;}
+.lang-tab .dot-req{color:#f04438;margin-left:3px;}
+.lang-tab.has-error{color:#b42318;}
+.lang-tab.has-error .dot-req{color:#b42318;}
+.translate-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;border:1px solid #d9eee8;border-radius:6px;background:#f5fbf9;}
+.translate-label{color:#475467;font-size:12.5px;}
+.translate-btn{height:32px;padding:0 14px;border:1px solid #8bd8c7;border-radius:5px;background:#e7f8f3;color:#087a64;font-size:12.5px;font-weight:600;cursor:pointer;}
+.translate-btn:hover{background:#d9f3ec;}
+.translate-btn:disabled{cursor:wait;opacity:.6;}
+.translate-tip{color:#667085;font-size:11.5px;line-height:1.6;}
+.name-lang-label{display:flex;align-items:center;gap:8px;}
+.name-lang-label span{color:#98a2b3;font-size:11.5px;font-weight:400;}
+.lang-error{min-height:17px;color:#b42318;font-size:11.5px;line-height:17px;}
+.name-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+.name-meta .hint{line-height:1.6;}
+#category-name-input.invalid{border-color:#f04438;box-shadow:0 0 0 2px rgba(240,68,56,.08);}
+
+#anno-2 .pm-head{padding-right:46px}
+#anno-4 .lang-tabs{padding-right:32px}
+#anno-3{padding-right:26px}
+
+</style>
+</head>
+<body>
+<div class="app-container">
+    <div class="annotation-toolbar" id="annotation-toolbar">
+        <button class="toolbar-edit-btn" onclick="openEditMode()" title="编辑标注">✏️ 编辑标注</button>
+    </div>
+    <div class="preview-area">
+<div class="page-container" id="anno-1">
+<div class="admin">
+  <aside class="side">
+    <div class="side-logo"><span class="lg">S</span><div><b>SztBuy</b><span>统一管理端</span></div></div>
+    <div class="side-shop"><span>🏪 店长后台</span><small>主账号</small></div>
+    <div class="nav-group">
+      <div class="nav-item "><span class="ico">▦</span>工作台</div>
+      <div class="nav-item parent"><span class="ico">▤</span>订单中心</div>
+      <div class="nav-item "><span class="ico">📦</span>包裹管理</div>
+      <div class="nav-item "><span class="ico">👥</span>客户中心</div>
+      <div class="nav-item "><span class="ico">¥</span>资金中心</div>
+      <div class="nav-item parent"><span class="ico">⚙</span>运营中心</div>
+      <div class="nav-item sub">用户管理</div><div class="nav-item sub">菜单管理</div><div class="nav-item sub">活动页配置</div><div class="nav-item sub">消息触达列表</div><div class="nav-item sub">自定义运营配置</div><div class="nav-item sub">优惠券管理</div><div class="nav-item sub active">商品库</div><div class="nav-item sub">旧用户邮箱</div><div class="nav-item sub">商品标签</div><div class="nav-item sub">推广联盟</div><div class="nav-item sub">店铺公告</div><div class="nav-item sub">文章管理</div>
+      <div class="nav-item "><span class="ico">🛠</span>系统设置</div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <h1>商品库 <small>商品与分类配置</small></h1>
+      <div class="top-right">
+        <span>🧰 翻译工具</span><span>🛡 安全会话</span><span class="lang">中文 ⌄</span>
+        <span><i class="avatar">A</i>admin</span><span>退出登录</span>
+      </div>
+    </header>
+    <div class="tabs-bar">
+      <div class="tab">商品库</div>
+      <div class="tab active">商品分类</div>
+      <div class="tab">商品标签</div>
+    </div>
+    <div class="content">
+<div id="category-list-background" style="filter:blur(.4px);pointer-events:none;opacity:.72;">
+  <div class="card"><table class="tb"><tbody>
+
+<tr class="level1 cat-row" data-id="1001" data-level="1" data-parent="0" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整一级顺序" aria-label="拖动调整一级顺序">⠿</span></td>
+  <td><span class="cat-name"><span class="expand">▾</span><span class="thumb" style="background:#f2f4f7;color:#98a2b3;font-size:10px;">无图</span><b>男装</b></span></td>
+  <td><span class="tag-a">一级</span></td><td>1001</td><td>—</td><td>326</td>
+  <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-12-02 14:20</td>
+  <td><div class="row-actions"><span class="link">编辑</span><span class="link">新增二级</span><span class="link">停用</span><span class="link muted" title="该分类下有商品，不可删除">删除</span></div></td>
+</tr>
+<tr class="cat-row level2" data-id="1101" data-level="2" data-parent="1001" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整男装下的二级顺序" aria-label="拖动调整同级顺序">⠿</span></td>
+  <td class="sub-indent"><span class="cat-name"><span class="thumb">👕</span>T恤</span></td>
+  <td><span class="tag-a blue">二级</span></td><td>1101</td><td>短袖T恤 纯棉</td><td>86</td>
+  <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-12-03 09:42</td>
+  <td><div class="row-actions"><span class="link">编辑</span><span class="link">停用</span><span class="link muted">删除</span></div></td>
+</tr>
+<tr class="cat-row level2" data-id="1102" data-level="2" data-parent="1001" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整男装下的二级顺序" aria-label="拖动调整同级顺序">⠿</span></td>
+  <td class="sub-indent"><span class="cat-name"><span class="thumb">👔</span>衬衫</span></td>
+  <td><span class="tag-a blue">二级</span></td><td>1102</td><td>男士衬衫 商务</td><td>54</td>
+  <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-12-02 18:05</td>
+  <td><div class="row-actions"><span class="link">编辑</span><span class="link">停用</span><span class="link muted">删除</span></div></td>
+</tr>
+<tr class="cat-row level2" data-id="1103" data-level="2" data-parent="1001" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整男装下的二级顺序" aria-label="拖动调整同级顺序">⠿</span></td>
+  <td class="sub-indent"><span class="cat-name"><span class="thumb">👖</span>裤装</span></td>
+  <td><span class="tag-a blue">二级</span></td><td>1103</td><td>男士休闲裤</td><td>128</td>
+  <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-12-01 11:26</td>
+  <td><div class="row-actions"><span class="link">编辑</span><span class="link">停用</span><span class="link muted">删除</span></div></td>
+</tr>
+<tr class="cat-row level2" data-id="1104" data-level="2" data-parent="1001" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整男装下的二级顺序" aria-label="拖动调整同级顺序">⠿</span></td>
+  <td class="sub-indent"><span class="cat-name"><span class="thumb">🧥</span>卫衣</span></td>
+  <td><span class="tag-a blue">二级</span></td><td>1104</td><td>—</td><td>58</td>
+  <td><span class="status off"><i class="dot"></i>停用</span></td><td>2026-11-28 16:40</td>
+  <td><div class="row-actions"><span class="link">编辑</span><span class="link">启用</span><span class="link muted">删除</span></div></td>
+</tr>
+<tr class="level1 cat-row" data-id="1002" data-level="1" data-parent="0" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整一级顺序" aria-label="拖动调整一级顺序">⠿</span></td>
+  <td><span class="cat-name"><span class="expand collapsed">▾</span><span class="thumb" style="background:#f2f4f7;color:#98a2b3;font-size:10px;">无图</span><b>女装</b></span></td>
+  <td><span class="tag-a">一级</span></td><td>1002</td><td>—</td><td>412</td>
+  <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-12-01 10:02</td>
+  <td><div class="row-actions"><span class="link">编辑</span><span class="link">新增二级</span><span class="link">停用</span><span class="link muted">删除</span></div></td>
+</tr>
+<tr class="level1 cat-row" data-id="1003" data-level="1" data-parent="0" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整一级顺序" aria-label="拖动调整一级顺序">⠿</span></td>
+  <td><span class="cat-name"><span class="expand">▾</span><span class="thumb" style="background:#f2f4f7;color:#98a2b3;font-size:10px;">无图</span><b>运动户外</b></span></td>
+  <td><span class="tag-a">一级</span></td><td>1003</td><td>—</td><td>37</td>
+  <td><span class="status off"><i class="dot"></i>停用</span></td><td>2026-11-25 15:18</td>
+  <td><div class="row-actions"><span class="link">编辑</span><span class="link">新增二级</span><span class="link">启用</span><span class="link muted">删除</span></div></td>
+</tr>
+<tr class="cat-row level2" data-id="1301" data-level="2" data-parent="1003" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整运动户外下的二级顺序" aria-label="拖动调整同级顺序">⠿</span></td>
+  <td class="sub-indent"><span class="cat-name"><span class="thumb">⛺</span>露营装备 <span class="tag-a orange">随上级隐藏</span></span></td>
+  <td><span class="tag-a blue">二级</span></td><td>1301</td><td>户外露营装备</td><td>37</td>
+  <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-11-25 15:18</td>
+  <td><div class="row-actions"><span class="link">编辑</span><span class="link">停用</span><span class="link muted">删除</span></div></td>
+</tr>
+
+  </tbody></table></div>
+</div>
+<div class="mask">
+  <div class="proto-modal wide" id="anno-2">
+    <div class="anno-marker" data-id="2">2</div>
+    <div class="pm-head"><h3>新增一级分类 <span style="color:#98a2b3;font-weight:400;font-size:12px;margin-left:8px;">层级固定为一级</span></h3><span class="x">×</span></div>
+    <div class="pm-body">
+      <div class="form-grid">
+        <div class="form-item" id="anno-3">
+          <div class="anno-marker" data-id="3">3</div>
+          <label>分类层级</label>
+          <input class="inp" value="一级分类（顶级导航）" readonly>
+          <span class="hint">一级用于导航聚合，不直接挂商品，也不能再归属其他分类</span>
+        </div>
+        <div class="form-item">
+          <label>展示顺序</label>
+          <div class="order-readonly"><span class="drag-handle">⠿</span><span>无需填写，保存后追加到同级末尾</span></div>
+          <span class="hint">已有分类可在分类列表中拖动调整顺序</span>
+        </div>
+
+        <div class="form-item full" id="anno-4">
+          <div class="anno-marker" data-id="4">4</div>
+          <div class="lang-tabs" role="tablist" aria-label="分类名称语言">
+            <button type="button" class="lang-tab on" data-lang="zh-CN" data-label="中文简体">中文简体<span class="dot-req">*</span></button>
+            <button type="button" class="lang-tab" data-lang="zh-TW" data-label="中文繁体">中文繁体<span class="dot-req">*</span></button>
+            <button type="button" class="lang-tab" data-lang="en" data-label="English">English<span class="dot-req">*</span></button>
+            <button type="button" class="lang-tab" data-lang="ja" data-label="日本語">日本語<span class="dot-req">*</span></button>
+            <button type="button" class="lang-tab" data-lang="ru" data-label="Русский">Русский<span class="dot-req">*</span></button>
+          </div>
+          <div class="translate-row">
+            <span class="translate-label">翻译</span>
+            <button type="button" class="translate-btn" id="translate-all">一键翻译所有语言</button>
+            <span class="translate-tip">调用 CMS 外部翻译接口，并保存返回的语言模板；结果回填后可人工修改。</span>
+          </div>
+          <label class="name-lang-label"><span class="req">*</span>分类名称<span id="current-lang-name">中文简体</span></label>
+          <input class="inp" id="category-name-input" value="T恤" maxlength="20" autocomplete="off">
+          <div class="lang-error" id="category-name-error" aria-live="polite"></div>
+          <div class="name-meta"><span class="hint">五种语言均需配置；同一层级、同一语言下不可重名，保存时进行敏感词校验</span><span class="char-count" id="category-name-count">2 / 20</span></div>
+        </div>
+
+        <div class="form-item" id="anno-5">
+          <div class="anno-marker" data-id="5">5</div>
+          <label>分类图（选填）</label>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div class="upload-preview">＋</div>
+            <div><button class="btn-a ghost sm">上传图片</button><div class="hint" style="margin-top:7px;">选填，仅落库备用，本期用户端不展示<br>上传后自动压缩并生成两档尺寸</div></div>
+          </div>
+        </div>
+
+        <div class="form-item">
+          <label><span class="req">*</span>状态</label>
+          <select class="sel"><option>启用</option><option>停用</option></select>
+          <span class="hint">停用后其下二级与商品在用户端一并隐藏，二级自身状态不变</span>
+        </div>
+      </div>
+    </div>
+    <div class="pm-foot">
+      <button class="btn-a ghost">取消</button>
+      <button class="btn-a primary" id="save-category">保存</button>
+    </div>
+  </div>
+</div>
+</div>
+  </main>
+</div></div>
+    </div>
+    <div class="annotation-panel" id="annotation-panel">
+        <div class="panel-header">
+            <button class="panel-toggle-btn" onclick="togglePanel()" title="收起面板">◀</button>
+            <span>📌 标注说明</span>
+        </div>
+        <div id="annotation-list"></div>
+    </div>
+    <button class="panel-expand-btn" id="panel-expand-btn" onclick="togglePanel()" title="展开标注面板">📌</button>
+</div>
+
+<div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="modal-title">标注详情</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <table class="detail-table" id="detail-table"></table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-default btn-danger" id="delete-btn" style="display:none; margin-right:auto;" onclick="deleteAnnotation()">删除标注</button>
+            <button class="btn btn-default" id="reset-btn" style="display:none;" onclick="resetAnnotation()">重置</button>
+            <button class="btn btn-default" id="export-btn" onclick="exportAnnotatedHTML()">导出HTML</button>
+            <button class="btn btn-default" id="edit-btn" onclick="toggleEdit()">编辑</button>
+            <button class="btn btn-primary" id="save-btn" style="display:none;" onclick="saveAnnotation()">保存</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="manage-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">📌 标注管理</div>
+            <button class="modal-close" onclick="closeManageModal()">×</button>
+        </div>
+        <div class="modal-body" id="manage-modal-body"></div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeManageModal();addAnnotation()">+ 新增标注</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+const STORAGE_KEY = 'annotated-prototype-goods-category-level1-add';
+let currentAnnotation = null;
+let isEditing = false;
+let customAnnotations = null;
+
+const annotations = [
+  {
+    "id": 1,
+    "title": "页面总说明",
+    "summary": "新增 / 编辑一级分类共用一个弹窗；本页以新增一级分类为例。",
+    "target": "#anno-1",
+    "showMarker": false,
+    "type": "overview",
+    "detail": {
+      "feature": "维护一级分类的五语言名称、可选图片和状态，建立商城顶级导航入口。",
+      "business": "一级是顶级导航聚合项，不直接挂商品；没有所属一级和补充关键词。二级才是商品唯一叶子归属。",
+      "state": "新增时状态默认为启用，保存后自动追加到全部一级末尾；编辑时回填现有内容。保存中禁止重复提交，失败时保留已填内容。"
+    }
+  },
+  {
+    "id": 2,
+    "title": "分类编辑弹窗",
+    "summary": "弹窗承载新增与编辑，保存后刷新列表；校验失败定位到首个错误字段。",
+    "target": "#anno-2",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "在不离开分类列表的情况下完成分类资料维护。",
+      "interaction": "点击保存先执行校验，通过后关闭弹窗并刷新列表；点击取消或右上角关闭不保留已填内容。",
+      "exception": "图片上传中时保存按钮置灰；保存失败在弹窗顶部提示原因并保留已填内容；名称命中敏感词或重名时在对应字段下红字提示。",
+      "business": "分类标识由系统生成，编辑过程中不可修改；新增保存后生成。"
+    }
+  },
+  {
+    "id": 3,
+    "title": "分类层级与展示顺序",
+    "summary": "一级为顶级分类，无需选择所属上级；顺序无需填写，保存后追加到全部一级末尾。",
+    "target": "#anno-3",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "明确当前维护的是一级分类，并说明其展示顺序的生成与调整方式。",
+      "display": "层级固定为一级分类，不提供所属一级选择，也不提供数字排序输入框；已有一级可在分类列表直接拖动。",
+      "business": "新一级保存后追加到全部一级末尾；一级拖动时其下二级整组移动，二级内部顺序不变。",
+      "exception": "保存失败时保留已填内容；若其他管理员同时修改一级顺序，按列表冲突提示刷新后再操作。"
+    }
+  },
+  {
+    "id": 4,
+    "title": "五语言名称与一键翻译",
+    "summary": "中文简体、中文繁体、English、日本語、Русский 均需配置；可一键翻译并回填，保存时逐语言校验。",
+    "target": "#anno-4",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "让不同语言站点展示对应语言的分类名称，并复用系统后台通用翻译能力减少重复录入。",
+      "display": "语言区固定展示五种语言页签，每种语言独立保存名称；下方提供「一键翻译所有语言」按钮，以及调用外部翻译接口、保存返回语言模板的说明。",
+      "interaction": "切换页签编辑对应名称；点击翻译后以中文简体为源文生成其余四种语言并回填，翻译结果可继续人工修改。保存时检查全部五种语言，而不只检查当前页签。",
+      "business": "五种语言名称均必填且不超过二十个字符；重名和敏感词按每种语言分别校验，任一语言不通过都不能保存。翻译只生成并回填表单内容，不代表分类已保存；是否可使用翻译能力沿用后台通用权限和调用额度。",
+      "state": "翻译过程中禁止重复提交，成功后提示确认并保存；翻译失败保留已填内容并允许重试。保存校验发现空名称、超长、重名或敏感词时，自动切换到首个错误语言页签，在对应字段下提示并标红。"
+    }
+  },
+  {
+    "id": 5,
+    "title": "分类图片",
+    "summary": "一级分类图为选填；上传后自动压缩并生成两档尺寸，本期用户端不展示。",
+    "target": "#anno-5",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "保存一级分类的图片资料，供后续业务使用。",
+      "display": "分类图为选填；建议使用正方形图片，支持常见图片格式，压缩后单张不超过限定大小，系统生成两档缩略图。",
+      "business": "一级图片仅落库备用，本期用户端不展示，不上传图片也可以保存。",
+      "interaction": "上传后可预览、替换或删除；上传中展示进度且不可保存。",
+      "exception": "格式或体积不符合要求时，在上传区提示并拒绝该文件。"
+    }
+  }
+];
+
+const DETAIL_LABELS = {
+    feature: '功能说明',
+    display: '字段/展示规则',
+    interaction: '交互规则',
+    business: '业务规则',
+    state: '状态说明',
+    exception: '异常/边界',
+    copywriting: '文案规范'
+};
+
+function loadCustomAnnotations() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) customAnnotations = JSON.parse(saved);
+    } catch(e) {}
+}
+function getActiveAnnotations() { return customAnnotations || annotations; }
+function renderAnnotationList() {
+    const list = document.getElementById('annotation-list');
+    const data = getActiveAnnotations();
+    list.innerHTML = data.map(item => `
+        <div class="annotation-item" data-id="${item.id}" onclick="handleAnnotationClick(${item.id})" onmouseenter="highlightMarker(${item.id})" onmouseleave="unhighlightMarker(${item.id})">
+            <div class="annotation-header">
+                <div class="annotation-badge">${item.id}</div>
+                <div class="annotation-title">${item.title}</div>
+            </div>
+            <div class="annotation-summary">${item.summary}</div>
+        </div>
+    `).join('');
+}
+function highlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.add('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.add('active');
+}
+function unhighlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.remove('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.remove('active');
+}
+document.querySelectorAll('.anno-marker').forEach(marker => {
+    marker.addEventListener('mouseenter', () => highlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('mouseleave', () => unhighlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('click', (e) => { e.stopPropagation(); showDetail(parseInt(marker.dataset.id)); });
+});
+function handleAnnotationClick(id) {
+    scrollToAnnotation(id);
+    setTimeout(() => showDetail(id), 300);
+}
+function scrollToAnnotation(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item) return;
+    const target = document.querySelector(item.target);
+    const previewArea = document.querySelector('.preview-area');
+    if (target && previewArea) {
+        const targetTop = target.offsetTop - 20;
+        previewArea.scrollTo({ top: targetTop, behavior: 'smooth' });
+        target.classList.remove('anno-flash');
+        void target.offsetWidth;
+        target.classList.add('anno-flash');
+        setTimeout(() => target.classList.remove('anno-flash'), 1500);
+    }
+}
+function showDetail(id) {
+    const item = getActiveAnnotations().find(a => a.id === id);
+    if (!item) return;
+    currentAnnotation = item;
+    isEditing = false;
+    document.getElementById('modal-title').textContent = `${item.id}. ${item.title}`;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = customAnnotations ? 'inline-flex' : 'none';
+    document.getElementById('delete-btn').style.display = (id !== 1) ? 'inline-flex' : 'none';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function renderDetailTable(item) {
+    const detail = item.detail;
+    const rows = [];
+    const moduleOrder = ['feature', 'display', 'interaction', 'business', 'state', 'exception', 'copywriting'];
+    moduleOrder.forEach(key => {
+        if (detail[key]) rows.push({ label: DETAIL_LABELS[key], value: detail[key], key: key });
+    });
+    const table = document.getElementById('detail-table');
+    if (isEditing) {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td><textarea data-key="${row.key}">${row.value}</textarea></td></tr>
+        `).join('');
+    } else {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td>${row.value.replace(/\n/g, '<br>')}</td></tr>
+        `).join('');
+    }
+}
+function toggleEdit() {
+    isEditing = !isEditing;
+    renderDetailTable(currentAnnotation);
+    document.getElementById('edit-btn').style.display = isEditing ? 'none' : 'inline-flex';
+    document.getElementById('save-btn').style.display = isEditing ? 'inline-flex' : 'none';
+}
+function saveAnnotation() {
+    const textareas = document.querySelectorAll('#detail-table textarea');
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const item = customAnnotations.find(a => a.id === currentAnnotation.id);
+    if (!item) return;
+    textareas.forEach(ta => { item.detail[ta.dataset.key] = ta.value; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    currentAnnotation = item;
+    isEditing = false;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'inline-flex';
+    renderAnnotationList();
+    const btn = document.getElementById('save-btn');
+    const original = btn.textContent;
+    btn.textContent = '已保存 ✓';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+}
+function resetAnnotation() {
+    if (!confirm('确定要重置为原始内容吗？所有自定义修改都会丢失。')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    customAnnotations = null;
+    const original = annotations.find(a => a.id === currentAnnotation.id);
+    currentAnnotation = original;
+    isEditing = false;
+    renderDetailTable(original);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'none';
+    renderAnnotationList();
+}
+function closeModal() { document.getElementById('detail-modal').classList.remove('show'); }
+document.getElementById('detail-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeModal(); closeManageModal(); } });
+const PANEL_STATE_KEY = STORAGE_KEY + '-panel';
+function initPanelState() {
+    try {
+        const collapsed = localStorage.getItem(PANEL_STATE_KEY) === '1';
+        if (collapsed) {
+            document.getElementById('annotation-panel').classList.add('collapsed');
+            document.getElementById('panel-expand-btn').classList.add('show');
+        }
+    } catch(e) {}
+}
+function togglePanel() {
+    const panel = document.getElementById('annotation-panel');
+    const expandBtn = document.getElementById('panel-expand-btn');
+    const isCollapsed = panel.classList.toggle('collapsed');
+    expandBtn.classList.toggle('show', isCollapsed);
+    try { localStorage.setItem(PANEL_STATE_KEY, isCollapsed ? '1' : '0'); } catch(e) {}
+}
+function openEditMode() {
+    const data = getActiveAnnotations();
+    let listHtml = '<div style="display:flex;flex-direction:column;gap:0;">';
+    data.forEach(item => {
+        listHtml += `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #E4E7ED;">
+            <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;" onclick="closeManageModal();showDetail(${item.id})">
+                <div class="annotation-badge">${item.id}</div>
+                <div style="font-size:14px;font-weight:600;color:#333;">${item.title}</div>
+                <div style="font-size:12px;color:#999;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.summary}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+                <button class="btn btn-default" style="padding:4px 12px;font-size:12px;" onclick="closeManageModal();showDetail(${item.id});setTimeout(()=>toggleEdit(),100)">编辑</button>
+                ${item.id !== 1 ? `<button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="deleteAnnotationById(${item.id})">删除</button>` : ''}
+            </div>
+        </div>`;
+    });
+    listHtml += '</div>';
+    document.getElementById('manage-modal-body').innerHTML = listHtml;
+    document.getElementById('manage-modal').classList.add('show');
+}
+function closeManageModal() { document.getElementById('manage-modal').classList.remove('show'); }
+function deleteAnnotationById(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item || item.id === 1) return;
+    if (!confirm(`确定要删除标注「${item.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== id);
+    customAnnotations.forEach((a, i) => { a.id = i + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    openEditMode();
+}
+function addAnnotation() {
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const newId = customAnnotations.length + 1;
+    const newItem = {
+        id: newId, title: '新标注 ' + newId, summary: '点击编辑修改标注内容...',
+        target: '#anno-' + newId, showMarker: true, type: 'area',
+        detail: { feature: '请填写功能说明...' }
+    };
+    customAnnotations.push(newItem);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    closeManageModal();
+    currentAnnotation = newItem;
+    isEditing = true;
+    document.getElementById('modal-title').textContent = `${newItem.id}. ${newItem.title}`;
+    renderDetailTable(newItem);
+    document.getElementById('edit-btn').style.display = 'none';
+    document.getElementById('save-btn').style.display = 'inline-flex';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'inline-flex';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function deleteAnnotation() {
+    if (!currentAnnotation || currentAnnotation.id === 1) return;
+    if (!confirm(`确定要删除标注「${currentAnnotation.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== currentAnnotation.id);
+    customAnnotations.forEach((item, index) => { item.id = index + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    closeModal();
+    renderAnnotationList();
+}
+function exportAnnotatedHTML() {
+    const activeData = getActiveAnnotations();
+    const originalHTML = document.documentElement.outerHTML;
+    const dataStr = JSON.stringify(activeData, null, 2);
+    const replacement = 'const annotations = ' + dataStr + ';';
+    const newHTML = originalHTML.replace(/const annotations = \[[\s\S]*?\n\];/, replacement);
+    const blob = new Blob([newHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const title = document.title || '带标注原型';
+    const date = new Date().toISOString().slice(0,10).replace(/-/g, '');
+    a.download = `${title}_${date}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    const btn = document.getElementById('export-btn');
+    const original = btn.textContent;
+    btn.textContent = '导出成功 ✓';
+    setTimeout(() => { btn.textContent = original; }, 2000);
+}
+loadCustomAnnotations();
+renderAnnotationList();
+initPanelState();
+
+</script>
+<script>
+
+(function () {
+  const modal = document.querySelector('.proto-modal');
+  if (!modal) return;
+  const mask = modal.closest('.mask');
+  const listBackground = document.getElementById('category-list-background');
+  const tabs = Array.from(modal.querySelectorAll('.lang-tab'));
+  const input = document.getElementById('category-name-input');
+  const count = document.getElementById('category-name-count');
+  const errorBox = document.getElementById('category-name-error');
+  const currentLang = document.getElementById('current-lang-name');
+  const translateBtn = document.getElementById('translate-all');
+  const saveBtn = document.getElementById('save-category');
+  const cancelBtn = modal.querySelector('.pm-foot .ghost');
+  const closeBtn = modal.querySelector('.pm-head .x');
+  if (!tabs.length || !input || !translateBtn || !saveBtn) return;
+
+  const defaultNames = {
+    'zh-CN': '男装',
+    'zh-TW': '',
+    'en': '',
+    'ja': '',
+    'ru': ''
+  };
+  const names = Object.assign({}, defaultNames);
+  const labels = {};
+  const errors = {};
+  let active = 'zh-CN';
+  let busy = false;
+  let toastTimer = null;
+  tabs.forEach(tab => { labels[tab.dataset.lang] = tab.dataset.label; });
+
+  function charLength(value) {
+    return Array.from(value || '').length;
+  }
+
+  function showToast(message, type) {
+    let toast = document.getElementById('sort-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'sort-toast';
+      toast.className = 'sort-toast';
+      document.body.appendChild(toast);
+    }
+    clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.className = 'sort-toast show ' + (type || '');
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  function render() {
+    tabs.forEach(tab => {
+      tab.classList.toggle('on', tab.dataset.lang === active);
+      tab.classList.toggle('has-error', !!errors[tab.dataset.lang]);
+    });
+    input.value = names[active] || '';
+    input.classList.toggle('invalid', !!errors[active]);
+    if (currentLang) currentLang.textContent = labels[active] || '';
+    if (count) count.textContent = charLength(names[active]) + ' / 20';
+    if (errorBox) errorBox.textContent = errors[active] || '';
+  }
+
+  function switchLang(code) {
+    if (!names.hasOwnProperty(code)) return;
+    names[active] = input.value;
+    active = code;
+    render();
+  }
+
+  function setListBlurred(blurred) {
+    if (!listBackground) return;
+    listBackground.style.filter = blurred ? 'blur(.4px)' : '';
+    listBackground.style.pointerEvents = blurred ? 'none' : '';
+    listBackground.style.opacity = blurred ? '.72' : '';
+  }
+
+  function openModal() {
+    if (mask) mask.style.display = 'flex';
+    setListBlurred(true);
+    render();
+  }
+
+  function closeModal(reset) {
+    if (reset) {
+      Object.keys(defaultNames).forEach(code => {
+        names[code] = defaultNames[code];
+        delete errors[code];
+      });
+      active = 'zh-CN';
+      render();
+    }
+    if (mask) mask.style.display = 'none';
+    setListBlurred(false);
+  }
+
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    if (busy) return;
+    switchLang(tab.dataset.lang);
+    input.focus();
+  }));
+
+  input.addEventListener('input', () => {
+    names[active] = input.value;
+    delete errors[active];
+    const activeTab = tabs.find(tab => tab.dataset.lang === active);
+    if (activeTab) activeTab.classList.remove('has-error');
+    input.classList.remove('invalid');
+    if (errorBox) errorBox.textContent = '';
+    if (count) count.textContent = charLength(input.value) + ' / 20';
+  });
+
+  function validateAll() {
+    Object.keys(errors).forEach(key => delete errors[key]);
+    let firstInvalid = null;
+    tabs.forEach(tab => {
+      const code = tab.dataset.lang;
+      const value = (names[code] || '').trim();
+      if (!value) {
+        errors[code] = '请填写' + labels[code] + '分类名称，五种语言均需配置';
+        firstInvalid = firstInvalid || code;
+      } else if (charLength(value) > 20) {
+        errors[code] = labels[code] + '分类名称不能超过 20 个字符';
+        firstInvalid = firstInvalid || code;
+      }
+    });
+    if (firstInvalid) {
+      active = firstInvalid;
+      render();
+      input.focus();
+      showToast('请先完善五种语言分类名称后再保存', 'error');
+      return false;
+    }
+    render();
+    return true;
+  }
+
+  saveBtn.addEventListener('click', () => {
+    if (busy) return;
+    names[active] = input.value;
+    if (!validateAll()) return;
+    busy = true;
+    saveBtn.disabled = true;
+    const oldText = saveBtn.textContent;
+    saveBtn.textContent = '保存中…';
+    setTimeout(() => {
+      busy = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = oldText;
+      showToast('五种语言名称校验通过，分类已保存（原型演示）', 'success');
+      closeModal(false);
+    }, 450);
+  });
+
+  translateBtn.addEventListener('click', () => {
+    if (busy) return;
+    names[active] = input.value;
+    const source = (names['zh-CN'] || '').trim();
+    if (!source) {
+      active = 'zh-CN';
+      errors['zh-CN'] = '请先填写中文简体分类名称，再一键翻译';
+      render();
+      input.focus();
+      return;
+    }
+    busy = true;
+    translateBtn.disabled = true;
+    saveBtn.disabled = true;
+    const oldText = translateBtn.textContent;
+    translateBtn.textContent = '翻译中…';
+    render();
+
+    // 原型仅模拟通用翻译服务返回；正式环境由后台调用 CMS 外部翻译接口。
+    setTimeout(() => {
+      const samples = {
+        '男装': {
+          'zh-TW': '男裝',
+          'en': 'Men',
+          'ja': 'メンズ',
+          'ru': 'Мужская одежда'
+        },
+        'T恤': {
+          'zh-TW': 'T恤',
+          'en': 'T-shirt',
+          'ja': 'Tシャツ',
+          'ru': 'Футболка'
+        },
+        '衬衫': {
+          'zh-TW': '襯衫',
+          'en': 'Shirt',
+          'ja': 'シャツ',
+          'ru': 'Рубашка'
+        },
+        '裤装': {
+          'zh-TW': '褲裝',
+          'en': 'Pants',
+          'ja': 'パンツ',
+          'ru': 'Брюки'
+        }
+      };
+      const result = samples[source] || {
+        'zh-TW': source,
+        'en': source,
+        'ja': source,
+        'ru': source
+      };
+      Object.keys(result).forEach(code => {
+        names[code] = result[code];
+        delete errors[code];
+      });
+      busy = false;
+      translateBtn.disabled = false;
+      saveBtn.disabled = false;
+      translateBtn.textContent = oldText;
+      render();
+      showToast('翻译结果已回填，请确认各语言名称后保存', 'success');
+    }, 650);
+  });
+
+  if (cancelBtn) cancelBtn.addEventListener('click', () => {
+    if (!busy) closeModal(true);
+  });
+  if (closeBtn) closeBtn.addEventListener('click', () => {
+    if (!busy) closeModal(true);
+  });
+  if (listBackground) {
+    listBackground.querySelectorAll('.row-actions .link').forEach(link => {
+      if (link.textContent.trim() === '编辑') link.addEventListener('click', openModal);
+    });
+  }
+
+  window.__categoryI18n = {
+    getData: () => Object.assign({}, names),
+    getActive: () => active,
+    validate: validateAll,
+    reopen: openModal
+  };
+  render();
+})();
+
+</script>
+</body>
+</html>
