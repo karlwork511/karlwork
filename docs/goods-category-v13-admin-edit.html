@@ -264,6 +264,47 @@ table.tb{width:100%;border-collapse:collapse;font-size:12.5px;}
 .link-recognize{display:flex;gap:10px;align-items:flex-end;background:#f8fafb;border:1px solid #edf0f3;border-radius:7px;padding:12px;margin-bottom:16px;}
 .link-recognize .fld{flex:1;}
 
+.sort-hint{display:inline-flex;align-items:center;gap:5px;color:#667085;font-size:12px;margin-left:4px;}
+.sort-hint b{color:#0b8a70;font-weight:600;}
+.drag-col{width:34px;padding-right:0!important;}
+.drag-cell{width:34px;text-align:center;padding-right:0!important;}
+.drag-handle{display:inline-flex;align-items:center;justify-content:center;width:24px;height:28px;cursor:grab;color:#98a2b3;font-size:18px;line-height:1;user-select:none;touch-action:none;border-radius:4px;}
+.drag-handle:hover{color:#0b8a70;background:#e8f7f3;}
+.cat-row.dragging{opacity:.42;}
+.cat-row.sort-before>td{border-top:2px solid #0fa98a!important;}
+.cat-row.sort-after>td{border-bottom:2px solid #0fa98a!important;}
+.cat-row.sort-invalid>td{background:#fef3f2!important;}
+.sort-saving .cat-row{pointer-events:none;}
+.sort-saving .drag-handle{cursor:wait;opacity:.35;}
+.sort-filtered .drag-handle{cursor:not-allowed;opacity:.32;}
+.sort-toast{position:fixed;left:calc((100vw - 300px)/2);bottom:26px;z-index:1100;max-width:520px;padding:10px 16px;border-radius:7px;background:#101828;color:#fff;font-size:12.5px;box-shadow:0 8px 28px rgba(16,24,40,.24);opacity:0;transform:translate(-50%,10px);pointer-events:none;transition:.18s;}
+.sort-toast.show{opacity:1;transform:translate(-50%,0);}
+.sort-toast.success{background:#087a64;}
+.sort-toast.error{background:#b42318;}
+.list-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;color:#667085;font-size:12px;border-top:1px solid #eef0f3;}
+.list-footer .order-note{color:#98a2b3;}
+.order-readonly{display:flex;align-items:center;gap:8px;min-height:35px;padding:0 10px;border:1px dashed #d7dce3;border-radius:5px;background:#fafbfc;color:#667085;font-size:12.5px;}
+.order-readonly .drag-handle{width:20px;height:24px;cursor:default;}
+
+.proto-modal.wide{width:900px;}
+.lang-tabs{flex-wrap:wrap;row-gap:6px;}
+.lang-tab{border:0;background:none;cursor:pointer;font-family:inherit;}
+.lang-tab .dot-req{color:#f04438;margin-left:3px;}
+.lang-tab.has-error{color:#b42318;}
+.lang-tab.has-error .dot-req{color:#b42318;}
+.translate-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 12px;border:1px solid #d9eee8;border-radius:6px;background:#f5fbf9;}
+.translate-label{color:#475467;font-size:12.5px;}
+.translate-btn{height:32px;padding:0 14px;border:1px solid #8bd8c7;border-radius:5px;background:#e7f8f3;color:#087a64;font-size:12.5px;font-weight:600;cursor:pointer;}
+.translate-btn:hover{background:#d9f3ec;}
+.translate-btn:disabled{cursor:wait;opacity:.6;}
+.translate-tip{color:#667085;font-size:11.5px;line-height:1.6;}
+.name-lang-label{display:flex;align-items:center;gap:8px;}
+.name-lang-label span{color:#98a2b3;font-size:11.5px;font-weight:400;}
+.lang-error{min-height:17px;color:#b42318;font-size:11.5px;line-height:17px;}
+.name-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+.name-meta .hint{line-height:1.6;}
+#category-name-input.invalid{border-color:#f04438;box-shadow:0 0 0 2px rgba(240,68,56,.08);}
+
 #anno-2 .pm-head{padding-right:46px}
 #anno-4 .lang-tabs{padding-right:32px}
 #anno-3{padding-right:26px}
@@ -306,60 +347,70 @@ table.tb{width:100%;border-collapse:collapse;font-size:12.5px;}
       <div class="tab">商品标签</div>
     </div>
     <div class="content">
-<div style="filter:blur(.4px);pointer-events:none;opacity:.72;">
+<div id="category-list-background" style="filter:blur(.4px);pointer-events:none;opacity:.72;">
+  <div class="card"><table class="tb"><tbody>
 
-<tr class="level1">
+<tr class="level1 cat-row" data-id="1001" data-level="1" data-parent="0" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整一级顺序" aria-label="拖动调整一级顺序">⠿</span></td>
   <td><span class="cat-name"><span class="expand">▾</span><span class="thumb" style="background:#f2f4f7;color:#98a2b3;font-size:10px;">无图</span><b>男装</b></span></td>
-  <td><span class="tag-a">一级</span></td><td>1001</td><td>—</td><td>326</td><td>10</td>
+  <td><span class="tag-a">一级</span></td><td>1001</td><td>—</td><td>326</td>
   <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-12-02 14:20</td>
   <td><div class="row-actions"><span class="link">编辑</span><span class="link">新增二级</span><span class="link">停用</span><span class="link muted" title="该分类下有商品，不可删除">删除</span></div></td>
 </tr>
-<tr>
+<tr class="cat-row level2" data-id="1101" data-level="2" data-parent="1001" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整男装下的二级顺序" aria-label="拖动调整同级顺序">⠿</span></td>
   <td class="sub-indent"><span class="cat-name"><span class="thumb">👕</span>T恤</span></td>
-  <td><span class="tag-a blue">二级</span></td><td>1101</td><td>短袖T恤 纯棉</td><td>86</td><td>10</td>
+  <td><span class="tag-a blue">二级</span></td><td>1101</td><td>短袖T恤 纯棉</td><td>86</td>
   <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-12-03 09:42</td>
   <td><div class="row-actions"><span class="link">编辑</span><span class="link">停用</span><span class="link muted">删除</span></div></td>
 </tr>
-<tr>
-  <td class="sub-indent"><span class="cat-name"><span class="thumb">👔</span>衬衫 <span class="tag-a orange">缺语言</span></span></td>
-  <td><span class="tag-a blue">二级</span></td><td>1102</td><td>男士衬衫 商务</td><td>54</td><td>20</td>
+<tr class="cat-row level2" data-id="1102" data-level="2" data-parent="1001" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整男装下的二级顺序" aria-label="拖动调整同级顺序">⠿</span></td>
+  <td class="sub-indent"><span class="cat-name"><span class="thumb">👔</span>衬衫</span></td>
+  <td><span class="tag-a blue">二级</span></td><td>1102</td><td>男士衬衫 商务</td><td>54</td>
   <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-12-02 18:05</td>
   <td><div class="row-actions"><span class="link">编辑</span><span class="link">停用</span><span class="link muted">删除</span></div></td>
 </tr>
-<tr>
+<tr class="cat-row level2" data-id="1103" data-level="2" data-parent="1001" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整男装下的二级顺序" aria-label="拖动调整同级顺序">⠿</span></td>
   <td class="sub-indent"><span class="cat-name"><span class="thumb">👖</span>裤装</span></td>
-  <td><span class="tag-a blue">二级</span></td><td>1103</td><td>男士休闲裤</td><td>128</td><td>30</td>
+  <td><span class="tag-a blue">二级</span></td><td>1103</td><td>男士休闲裤</td><td>128</td>
   <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-12-01 11:26</td>
   <td><div class="row-actions"><span class="link">编辑</span><span class="link">停用</span><span class="link muted">删除</span></div></td>
 </tr>
-<tr>
+<tr class="cat-row level2" data-id="1104" data-level="2" data-parent="1001" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整男装下的二级顺序" aria-label="拖动调整同级顺序">⠿</span></td>
   <td class="sub-indent"><span class="cat-name"><span class="thumb">🧥</span>卫衣</span></td>
-  <td><span class="tag-a blue">二级</span></td><td>1104</td><td>—</td><td>58</td><td>40</td>
+  <td><span class="tag-a blue">二级</span></td><td>1104</td><td>—</td><td>58</td>
   <td><span class="status off"><i class="dot"></i>停用</span></td><td>2026-11-28 16:40</td>
   <td><div class="row-actions"><span class="link">编辑</span><span class="link">启用</span><span class="link muted">删除</span></div></td>
 </tr>
-<tr class="level1">
+<tr class="level1 cat-row" data-id="1002" data-level="1" data-parent="0" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整一级顺序" aria-label="拖动调整一级顺序">⠿</span></td>
   <td><span class="cat-name"><span class="expand collapsed">▾</span><span class="thumb" style="background:#f2f4f7;color:#98a2b3;font-size:10px;">无图</span><b>女装</b></span></td>
-  <td><span class="tag-a">一级</span></td><td>1002</td><td>—</td><td>412</td><td>20</td>
+  <td><span class="tag-a">一级</span></td><td>1002</td><td>—</td><td>412</td>
   <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-12-01 10:02</td>
   <td><div class="row-actions"><span class="link">编辑</span><span class="link">新增二级</span><span class="link">停用</span><span class="link muted">删除</span></div></td>
 </tr>
-<tr class="level1">
+<tr class="level1 cat-row" data-id="1003" data-level="1" data-parent="0" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整一级顺序" aria-label="拖动调整一级顺序">⠿</span></td>
   <td><span class="cat-name"><span class="expand">▾</span><span class="thumb" style="background:#f2f4f7;color:#98a2b3;font-size:10px;">无图</span><b>运动户外</b></span></td>
-  <td><span class="tag-a">一级</span></td><td>1003</td><td>—</td><td>37</td><td>30</td>
+  <td><span class="tag-a">一级</span></td><td>1003</td><td>—</td><td>37</td>
   <td><span class="status off"><i class="dot"></i>停用</span></td><td>2026-11-25 15:18</td>
   <td><div class="row-actions"><span class="link">编辑</span><span class="link">新增二级</span><span class="link">启用</span><span class="link muted">删除</span></div></td>
 </tr>
-<tr>
+<tr class="cat-row level2" data-id="1301" data-level="2" data-parent="1003" draggable="true">
+  <td class="drag-cell"><span class="drag-handle" title="拖动调整运动户外下的二级顺序" aria-label="拖动调整同级顺序">⠿</span></td>
   <td class="sub-indent"><span class="cat-name"><span class="thumb">⛺</span>露营装备 <span class="tag-a orange">随上级隐藏</span></span></td>
-  <td><span class="tag-a blue">二级</span></td><td>1301</td><td>户外露营装备</td><td>37</td><td>10</td>
+  <td><span class="tag-a blue">二级</span></td><td>1301</td><td>户外露营装备</td><td>37</td>
   <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-11-25 15:18</td>
   <td><div class="row-actions"><span class="link">编辑</span><span class="link">停用</span><span class="link muted">删除</span></div></td>
 </tr>
 
+  </tbody></table></div>
 </div>
 <div class="mask">
-  <div class="proto-modal" id="anno-2">
+  <div class="proto-modal wide" id="anno-2">
     <div class="anno-marker" data-id="2">2</div>
     <div class="pm-head"><h3>编辑二级分类 <span style="color:#98a2b3;font-weight:400;font-size:12px;margin-left:8px;">编号 1101</span></h3><span class="x">×</span></div>
     <div class="pm-body">
@@ -371,22 +422,29 @@ table.tb{width:100%;border-collapse:collapse;font-size:12.5px;}
           <span class="hint">只列启用中的一级；更换上级需二次确认</span>
         </div>
         <div class="form-item">
-          <label><span class="req">*</span>排序</label>
-          <input class="inp" value="10">
-          <span class="hint">数值越小越靠前，相同按分类标识排序</span>
+          <label>展示顺序</label>
+          <div class="order-readonly"><span class="drag-handle">⠿</span><span>无需填写，保存后追加到同级末尾</span></div>
+          <span class="hint">已有分类可在分类列表中拖动调整顺序</span>
         </div>
 
         <div class="form-item full" id="anno-4">
           <div class="anno-marker" data-id="4">4</div>
-          <div class="lang-tabs">
-            <span class="lang-tab on">中文<span class="dot-req">*</span></span>
-            <span class="lang-tab">English</span>
-            <span class="lang-tab">日本語</span>
-            <span style="margin-left:auto;font-size:11.5px;color:#98a2b3;align-self:center;">其他语言留空时，前台回落中文</span>
+          <div class="lang-tabs" role="tablist" aria-label="分类名称语言">
+            <button type="button" class="lang-tab on" data-lang="zh-CN" data-label="中文简体">中文简体<span class="dot-req">*</span></button>
+            <button type="button" class="lang-tab" data-lang="zh-TW" data-label="中文繁体">中文繁体<span class="dot-req">*</span></button>
+            <button type="button" class="lang-tab" data-lang="en" data-label="English">English<span class="dot-req">*</span></button>
+            <button type="button" class="lang-tab" data-lang="ja" data-label="日本語">日本語<span class="dot-req">*</span></button>
+            <button type="button" class="lang-tab" data-lang="ru" data-label="Русский">Русский<span class="dot-req">*</span></button>
           </div>
-          <label><span class="req">*</span>分类名称</label>
-          <input class="inp" value="T恤" maxlength="20">
-          <div style="display:flex;justify-content:space-between;"><span class="hint">同一上级、同一语言下不可重名；保存时进行敏感词校验</span><span class="char-count">2 / 20</span></div>
+          <div class="translate-row">
+            <span class="translate-label">翻译</span>
+            <button type="button" class="translate-btn" id="translate-all">一键翻译所有语言</button>
+            <span class="translate-tip">调用 CMS 外部翻译接口，并保存返回的语言模板；结果回填后可人工修改。</span>
+          </div>
+          <label class="name-lang-label"><span class="req">*</span>分类名称<span id="current-lang-name">中文简体</span></label>
+          <input class="inp" id="category-name-input" value="T恤" maxlength="20" autocomplete="off">
+          <div class="lang-error" id="category-name-error" aria-live="polite"></div>
+          <div class="name-meta"><span class="hint">五种语言均需配置；同一上级、同一语言下不可重名，保存时进行敏感词校验</span><span class="char-count" id="category-name-count">2 / 20</span></div>
         </div>
 
         <div class="form-item" id="anno-5">
@@ -413,7 +471,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12.5px;}
     </div>
     <div class="pm-foot">
       <button class="btn-a ghost">取消</button>
-      <button class="btn-a primary">保存</button>
+      <button class="btn-a primary" id="save-category">保存</button>
     </div>
   </div>
 </div>
@@ -479,9 +537,9 @@ const annotations = [
     "showMarker": false,
     "type": "overview",
     "detail": {
-      "feature": "维护分类的名称、上级、图片、关键词、排序和状态。",
+      "feature": "维护分类的名称、上级、图片、关键词和状态；展示顺序不在表单中填写，统一在分类列表拖拽调整。",
       "business": "一级与二级共用弹窗：一级没有所属一级和补充关键词，分类图为可选；二级必须选择所属一级并上传分类图。",
-      "state": "新增时默认排序为零、状态为启用；编辑时回填现有内容。保存中禁止重复提交，失败时保留已填内容。"
+      "state": "新增时状态默认为启用，保存后自动排在同级末尾；编辑时回填现有内容。保存中禁止重复提交，失败时保留已填内容。"
     }
   },
   {
@@ -500,30 +558,31 @@ const annotations = [
   },
   {
     "id": 3,
-    "title": "所属一级与排序",
-    "summary": "二级必须归属一个启用中的一级；更换上级后商品自动跟随。",
+    "title": "所属一级与展示顺序",
+    "summary": "二级必须归属一个启用中的一级；顺序无需填写，保存后追加到目标一级末尾。",
     "target": "#anno-3",
     "showMarker": true,
     "type": "area",
     "detail": {
-      "feature": "决定二级在分类树中的位置，以及用户端面包屑归属。",
+      "feature": "决定二级在分类树中的归属；展示顺序统一在分类列表通过拖拽调整。",
       "business": "所属一级只列启用中的分类；编辑时更换上级需二次确认，确认后分类标识不变、仅上级变化，其下商品无需重新挂接并自动跟随。",
-      "display": "排序为必填数字，默认零；数值越小越靠前，相同时按分类标识升序，保证前台顺序稳定。",
+      "display": "新增或更换上级后，该分类自动排在目标同级末尾；新增和编辑弹窗均不提供数字排序输入框，已有分类可在列表中直接拖动。",
       "exception": "若当前上级已停用，编辑时保留原值并提示；更换动作不改变商品本身的分类编号。"
     }
   },
   {
     "id": 4,
-    "title": "多语言分类名称",
-    "summary": "按语言分页签维护名称，中文必填；同一上级、同一语言下不可重名。",
+    "title": "五语言名称与一键翻译",
+    "summary": "中文简体、中文繁体、English、日本語、Русский 均需配置；可一键翻译并回填，保存时逐语言校验。",
     "target": "#anno-4",
     "showMarker": true,
     "type": "area",
     "detail": {
-      "feature": "让不同语言站点展示对应语言的分类名称。",
-      "display": "默认中文必填，名称不超过二十个字符；其他语言可分别填写，未填写时前台回落中文。列表中以缺语言标记提示运营补全。",
-      "business": "重名按语言分别判断，中文重名不影响英文名称相同；分类名称保存前进行敏感词校验，命中即拦截并标红。",
-      "interaction": "切换语言页签编辑对应名称；保存时统一校验所有已填写语言，而不只校验当前页签。"
+      "feature": "让不同语言站点展示对应语言的分类名称，并复用系统后台通用翻译能力减少重复录入。",
+      "display": "语言区固定展示五种语言页签，每种语言独立保存名称；下方提供「一键翻译所有语言」按钮，以及调用外部翻译接口、保存返回语言模板的说明。",
+      "interaction": "切换页签编辑对应名称；点击翻译后以中文简体为源文生成其余四种语言并回填，翻译结果可继续人工修改。保存时检查全部五种语言，而不只检查当前页签。",
+      "business": "五种语言名称均必填且不超过二十个字符；重名和敏感词按每种语言分别校验，任一语言不通过都不能保存。翻译只生成并回填表单内容，不代表分类已保存；是否可使用翻译能力沿用后台通用权限和调用额度。",
+      "state": "翻译过程中禁止重复提交，成功后提示确认并保存；翻译失败保留已填内容并允许重试。保存校验发现空名称、超长、重名或敏感词时，自动切换到首个错误语言页签，在对应字段下提示并标红。"
     }
   },
   {
@@ -807,6 +866,238 @@ initPanelState();
 
 </script>
 <script>
+
+(function () {
+  const modal = document.querySelector('.proto-modal');
+  if (!modal) return;
+  const mask = modal.closest('.mask');
+  const listBackground = document.getElementById('category-list-background');
+  const tabs = Array.from(modal.querySelectorAll('.lang-tab'));
+  const input = document.getElementById('category-name-input');
+  const count = document.getElementById('category-name-count');
+  const errorBox = document.getElementById('category-name-error');
+  const currentLang = document.getElementById('current-lang-name');
+  const translateBtn = document.getElementById('translate-all');
+  const saveBtn = document.getElementById('save-category');
+  const cancelBtn = modal.querySelector('.pm-foot .ghost');
+  const closeBtn = modal.querySelector('.pm-head .x');
+  if (!tabs.length || !input || !translateBtn || !saveBtn) return;
+
+  const defaultNames = {
+    'zh-CN': 'T恤',
+    'zh-TW': 'T恤',
+    'en': 'T-shirt',
+    'ja': 'Tシャツ',
+    'ru': 'Футболка'
+  };
+  const names = Object.assign({}, defaultNames);
+  const labels = {};
+  const errors = {};
+  let active = 'zh-CN';
+  let busy = false;
+  let toastTimer = null;
+  tabs.forEach(tab => { labels[tab.dataset.lang] = tab.dataset.label; });
+
+  function charLength(value) {
+    return Array.from(value || '').length;
+  }
+
+  function showToast(message, type) {
+    let toast = document.getElementById('sort-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'sort-toast';
+      toast.className = 'sort-toast';
+      document.body.appendChild(toast);
+    }
+    clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.className = 'sort-toast show ' + (type || '');
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  function render() {
+    tabs.forEach(tab => {
+      tab.classList.toggle('on', tab.dataset.lang === active);
+      tab.classList.toggle('has-error', !!errors[tab.dataset.lang]);
+    });
+    input.value = names[active] || '';
+    input.classList.toggle('invalid', !!errors[active]);
+    if (currentLang) currentLang.textContent = labels[active] || '';
+    if (count) count.textContent = charLength(names[active]) + ' / 20';
+    if (errorBox) errorBox.textContent = errors[active] || '';
+  }
+
+  function switchLang(code) {
+    if (!names.hasOwnProperty(code)) return;
+    names[active] = input.value;
+    active = code;
+    render();
+  }
+
+  function setListBlurred(blurred) {
+    if (!listBackground) return;
+    listBackground.style.filter = blurred ? 'blur(.4px)' : '';
+    listBackground.style.pointerEvents = blurred ? 'none' : '';
+    listBackground.style.opacity = blurred ? '.72' : '';
+  }
+
+  function openModal() {
+    if (mask) mask.style.display = 'flex';
+    setListBlurred(true);
+    render();
+  }
+
+  function closeModal(reset) {
+    if (reset) {
+      Object.keys(defaultNames).forEach(code => {
+        names[code] = defaultNames[code];
+        delete errors[code];
+      });
+      active = 'zh-CN';
+      render();
+    }
+    if (mask) mask.style.display = 'none';
+    setListBlurred(false);
+  }
+
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    if (busy) return;
+    switchLang(tab.dataset.lang);
+    input.focus();
+  }));
+
+  input.addEventListener('input', () => {
+    names[active] = input.value;
+    delete errors[active];
+    const activeTab = tabs.find(tab => tab.dataset.lang === active);
+    if (activeTab) activeTab.classList.remove('has-error');
+    input.classList.remove('invalid');
+    if (errorBox) errorBox.textContent = '';
+    if (count) count.textContent = charLength(input.value) + ' / 20';
+  });
+
+  function validateAll() {
+    Object.keys(errors).forEach(key => delete errors[key]);
+    let firstInvalid = null;
+    tabs.forEach(tab => {
+      const code = tab.dataset.lang;
+      const value = (names[code] || '').trim();
+      if (!value) {
+        errors[code] = '请填写' + labels[code] + '分类名称，五种语言均需配置';
+        firstInvalid = firstInvalid || code;
+      } else if (charLength(value) > 20) {
+        errors[code] = labels[code] + '分类名称不能超过 20 个字符';
+        firstInvalid = firstInvalid || code;
+      }
+    });
+    if (firstInvalid) {
+      active = firstInvalid;
+      render();
+      input.focus();
+      showToast('请先完善五种语言分类名称后再保存', 'error');
+      return false;
+    }
+    render();
+    return true;
+  }
+
+  saveBtn.addEventListener('click', () => {
+    if (busy) return;
+    names[active] = input.value;
+    if (!validateAll()) return;
+    busy = true;
+    saveBtn.disabled = true;
+    const oldText = saveBtn.textContent;
+    saveBtn.textContent = '保存中…';
+    setTimeout(() => {
+      busy = false;
+      saveBtn.disabled = false;
+      saveBtn.textContent = oldText;
+      showToast('五种语言名称校验通过，分类已保存（原型演示）', 'success');
+      closeModal(false);
+    }, 450);
+  });
+
+  translateBtn.addEventListener('click', () => {
+    if (busy) return;
+    names[active] = input.value;
+    const source = (names['zh-CN'] || '').trim();
+    if (!source) {
+      active = 'zh-CN';
+      errors['zh-CN'] = '请先填写中文简体分类名称，再一键翻译';
+      render();
+      input.focus();
+      return;
+    }
+    busy = true;
+    translateBtn.disabled = true;
+    saveBtn.disabled = true;
+    const oldText = translateBtn.textContent;
+    translateBtn.textContent = '翻译中…';
+    render();
+
+    // 原型仅模拟通用翻译服务返回；正式环境由后台调用 CMS 外部翻译接口。
+    setTimeout(() => {
+      const samples = {
+        'T恤': {
+          'zh-TW': 'T恤',
+          'en': 'T-shirt',
+          'ja': 'Tシャツ',
+          'ru': 'Футболка'
+        },
+        '衬衫': {
+          'zh-TW': '襯衫',
+          'en': 'Shirt',
+          'ja': 'シャツ',
+          'ru': 'Рубашка'
+        },
+        '裤装': {
+          'zh-TW': '褲裝',
+          'en': 'Pants',
+          'ja': 'パンツ',
+          'ru': 'Брюки'
+        }
+      };
+      const result = samples[source] || {
+        'zh-TW': source,
+        'en': source,
+        'ja': source,
+        'ru': source
+      };
+      Object.keys(result).forEach(code => {
+        names[code] = result[code];
+        delete errors[code];
+      });
+      busy = false;
+      translateBtn.disabled = false;
+      saveBtn.disabled = false;
+      translateBtn.textContent = oldText;
+      render();
+      showToast('翻译结果已回填，请确认各语言名称后保存', 'success');
+    }, 650);
+  });
+
+  if (cancelBtn) cancelBtn.addEventListener('click', () => {
+    if (!busy) closeModal(true);
+  });
+  if (closeBtn) closeBtn.addEventListener('click', () => {
+    if (!busy) closeModal(true);
+  });
+  if (listBackground) {
+    listBackground.querySelectorAll('.row-actions .link').forEach(link => {
+      if (link.textContent.trim() === '编辑') link.addEventListener('click', openModal);
+    });
+  }
+
+  window.__categoryI18n = {
+    getData: () => Object.assign({}, names),
+    getActive: () => active,
+    validate: validateAll,
+    reopen: openModal
+  };
+  render();
+})();
 
 </script>
 </body>
