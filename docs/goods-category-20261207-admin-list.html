@@ -335,7 +335,6 @@ table.tb{width:100%;border-collapse:collapse;font-size:12.5px;}
     <div class="fld"><label>分类名称</label><input class="inp" placeholder="输入一级 / 二级名称"></div>
     <div class="fld"><label>层级</label><select class="sel"><option>全部层级</option><option>一级</option><option>二级</option></select></div>
     <div class="fld"><label>状态</label><select class="sel"><option>全部状态</option><option>启用</option><option>停用</option></select></div>
-    <div class="fld"><label>缺图 / 多语言</label><select class="sel"><option>全部</option><option>仅看缺图二级</option><option>仅看缺语言</option></select></div>
     <div class="filter-actions"><button class="btn-a primary">查询</button><button class="btn-a ghost">重置</button></div>
   </div>
 </div>
@@ -374,7 +373,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12.5px;}
 </tr>
 <tr class="cat-row level2" data-id="1102" data-level="2" data-parent="1001" draggable="true">
   <td class="drag-cell"><span class="drag-handle" title="拖动调整男装下的二级顺序" aria-label="拖动调整同级顺序">⠿</span></td>
-  <td class="sub-indent"><span class="cat-name"><span class="thumb">👔</span>衬衫 <span class="tag-a orange">缺语言</span></span></td>
+  <td class="sub-indent"><span class="cat-name"><span class="thumb">👔</span>衬衫</span></td>
   <td><span class="tag-a blue">二级</span></td><td>1102</td><td>男士衬衫 商务</td><td>54</td>
   <td><span class="status"><i class="dot"></i>启用</span></td><td>2026-12-02 18:05</td>
   <td><div class="row-actions"><span class="link">编辑</span><span class="link">停用</span><span class="link muted">删除</span></div></td>
@@ -491,13 +490,13 @@ const annotations = [
   {
     "id": 2,
     "title": "分类筛选区",
-    "summary": "按名称、层级、状态以及缺图或缺语言快速定位分类。",
+    "summary": "按分类名称、层级和状态快速定位分类。",
     "target": "#anno-2",
     "showMarker": true,
     "type": "area",
     "detail": {
-      "feature": "在分类较多时定位目标分类，并集中处理资料不完整的分类。",
-      "display": "支持分类名称、层级、状态，以及缺图二级、缺语言标记等筛选条件。",
+      "feature": "在分类较多时定位目标分类。",
+      "display": "仅提供分类名称、层级、状态三类筛选条件，不提供缺图、多语言或缺语言筛选。",
       "interaction": "查询按当前条件刷新列表；重置清空全部条件并恢复默认列表。",
       "business": "筛选只影响当前列表，不改变分类状态和商品归属。"
     }
@@ -523,8 +522,8 @@ const annotations = [
     "showMarker": true,
     "type": "area",
     "detail": {
-      "feature": "一屏看清分类树结构、分类资料完整性和挂货规模，并直接调整一级之间、同一一级下二级之间的展示顺序。",
-      "display": "一级展示其下二级商品数合计，二级展示自身商品数，均含上架与下架；关键词仅二级有值，为空展示横线；多语言缺失时展示缺语言标记；一级无图展示未配置占位。行首提供拖拽手柄，不展示排序数字列。",
+      "feature": "一屏看清分类树结构、补充关键词和挂货规模，并直接调整一级之间、同一一级下二级之间的展示顺序。",
+      "display": "一级展示其下二级商品数合计，二级展示自身商品数，均含上架与下架；关键词仅二级有值，为空展示横线；分类名称旁不展示缺语言标签；一级无图展示未配置占位。行首提供拖拽手柄，不展示排序数字列。",
       "interaction": "按住手柄拖动，目标位置出现插入提示，松手后立即保存并提示结果。一级可在一级之间整组换位，二级只能在同一一级下的二级之间换位；点击箭头可展开或收起二级，点击编辑、新增二级、停用、启用或删除执行对应操作。",
       "business": "新增分类默认排在同级末尾；更换二级所属一级并确认后，该二级追加到新一级末尾。有搜索或筛选条件时禁止拖拽，需清空条件后操作；调整二级顺序前需展开所属一级。无分类编辑权限时不显示可用手柄。",
       "state": "保存中暂时锁定本次拖拽；成功后展示已保存提示。若其他管理员同时修改了同一上级顺序，提示顺序已被更新并刷新，不直接覆盖他人结果。",
