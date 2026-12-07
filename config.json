@@ -20,9 +20,15 @@
             "icon": "🗂️"
           },
           {
-            "name": "分类新增／编辑",
+            "name": "二级分类新增／编辑",
             "file": "docs/goods-category-v13-admin-edit.html",
             "icon": "➕"
+          },
+          {
+            "name": "一级分类新增弹窗",
+            "file": "docs/02A_admin_add_level1.html",
+            "icon": "➕",
+            "anchor": "page-2"
           },
           {
             "name": "商品库列表",
