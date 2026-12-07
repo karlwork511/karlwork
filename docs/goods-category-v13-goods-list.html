@@ -415,7 +415,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:12.5px;}
   </div>
   <div class="pager"><span>共 1,506 条</span><span class="pg">‹</span><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg">…</span><span class="pg">76</span><span class="pg">›</span><select class="sel" style="height:26px;"><option>20 条/页</option></select></div>
 </div>
-<div class="notice info"><span class="ni">💡</span><div>商品库不新增统计列，避免继续加宽现有表格；分类健康度统一放在「商品分类」页，点击未挂分类商品数可直接回到本页并套用「只看分类缺失」。</div></div>
+<div class="notice info"><span class="ni">💡</span><div>商品库不新增统计列，避免继续加宽现有表格；未归类商品可直接通过本页「只看分类缺失」筛选集中处理。</div></div>
 </div>
   </main>
 </div></div>
@@ -494,7 +494,7 @@ const annotations = [
       "feature": "按类目核查商品，并集中处理历史未归类数据。",
       "interaction": "选择一级后，二级选项收敛为该一级下的分类；只选一级时展示其下全部商品，选择二级后精确到该二级。勾选只看分类缺失后，其他条件继续生效。",
       "business": "商品分类筛选与商品标签筛选相互独立，两者同时设置时取交集；分类缺失指商品分类为空，包含上架与下架商品。",
-      "display": "从分类页点击未挂分类商品数进入时，自动勾选分类缺失并执行查询。"
+      "display": "勾选只看分类缺失并查询后，列表仅展示分类为空的商品，可逐件编辑或批量改分类。"
     }
   },
   {
@@ -521,7 +521,7 @@ const annotations = [
     "detail": {
       "feature": "让运营在浏览商品时直接看到归属类目，并识别已停用的原分类。",
       "display": "已归类商品展示一级与二级名称；商品很多时表格横向滚动，不压缩商品主信息。分类列不增加转化率等统计数据。",
-      "business": "商品数、缺图数等分类健康度指标放在商品分类页；本期不在商品库列表增加统计列，分类转化分析放到后续独立看板评估。",
+      "business": "本期不在商品库列表增加商品数、缺图数等分类统计列，分类转化分析放到后续独立看板评估。",
       "state": "商品原分类被停用或其上级被停用时，后台仍展示原归属，并以停用标记提示；前台是否可见按一级、二级启用状态共同判断。"
     }
   },
