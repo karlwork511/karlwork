@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户端 · PC 商城页</title>
+<style>
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: #333; background: #F5F7FA; height: 100vh; overflow: hidden; }
+.app-container { display: flex; flex-direction: column; height: 100vh; }
+.annotation-toolbar {
+    display: flex; align-items: center; justify-content: flex-end;
+    padding: 8px 16px; background: #fff; border-bottom: 1px solid #E4E7ED;
+    flex-shrink: 0; z-index: 100;
+}
+.toolbar-edit-btn {
+    padding: 6px 14px; border: 1px solid #DCDFE6; background: #fff; border-radius: 4px;
+    cursor: pointer; font-size: 13px; color: #333; display: flex; align-items: center; gap: 4px; transition: all 0.2s;
+}
+.toolbar-edit-btn:hover { border-color: #165DFF; color: #165DFF; }
+.preview-area { flex: 1; min-width: 0; overflow-y: auto; padding: 24px; position: relative; }
+.annotation-panel {
+    width: 300px; background: #F7F8FA; border-left: 1px solid #E4E7ED;
+    overflow-y: auto; flex-shrink: 0; transition: width 0.3s ease;
+}
+.annotation-panel.collapsed { width: 0; border-left: none; overflow: hidden; }
+.panel-header {
+    padding: 16px; font-size: 15px; font-weight: 600; color: #333;
+    border-bottom: 1px solid #E4E7ED; background: #F7F8FA; position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 8px;
+}
+.panel-toggle-btn {
+    width: 24px; height: 24px; border: none; background: #E8EAED; border-radius: 4px;
+    cursor: pointer; font-size: 12px; color: #666; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.panel-toggle-btn:hover { background: #DCDFE6; color: #333; }
+.panel-expand-btn {
+    position: fixed; top: 50%; right: 0; transform: translateY(-50%);
+    width: 36px; height: 48px; background: #165DFF; color: #fff; border: none;
+    border-radius: 8px 0 0 8px; cursor: pointer; font-size: 18px; z-index: 999; display: none;
+    box-shadow: -2px 2px 8px rgba(0,0,0,0.15);
+}
+.panel-expand-btn.show { display: block; }
+.panel-expand-btn:hover { background: #0E42D2; }
+.annotation-item { padding: 14px 16px; border-bottom: 1px solid #E4E7ED; cursor: pointer; transition: background 0.2s; }
+.annotation-item:hover { background: #EEF0F3; }
+.annotation-item.active { background: #E8F3FF; }
+.annotation-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.annotation-badge {
+    width: 22px; height: 22px; border-radius: 50%; background: #165DFF; color: #fff;
+    font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.annotation-title { font-size: 14px; font-weight: 600; color: #333; }
+.annotation-summary { font-size: 12px; color: #666; line-height: 1.6; padding-left: 32px; }
+.anno-marker {
+    position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%;
+    background: #165DFF; color: #fff; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0.5; transition: all 0.2s ease; cursor: pointer; z-index: 9999; user-select: none;
+}
+.anno-marker.highlight, .anno-marker:hover { opacity: 1; transform: scale(1.2); box-shadow: 0 2px 8px rgba(22, 93, 255, 0.4); }
+.modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5);
+    display: none; align-items: center; justify-content: center; z-index: 1000;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+    background: #fff; border-radius: 8px; width: 560px; max-height: 80vh;
+    display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;
+}
+.modal-header {
+    padding: 18px 24px; border-bottom: 1px solid #E4E7ED;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.modal-title { font-size: 16px; font-weight: 600; color: #333; }
+.modal-close { width: 28px; height: 28px; border: none; background: transparent; font-size: 20px; color: #999; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.modal-close:hover { color: #333; }
+.modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+.modal-footer { padding: 14px 24px; border-top: 1px solid #E4E7ED; display: flex; justify-content: flex-end; gap: 10px; }
+.detail-table { width: 100%; border-collapse: collapse; }
+.detail-table th {
+    background: #FAFAFA; width: 100px; padding: 12px 16px; text-align: left;
+    font-size: 13px; font-weight: 600; color: #666; border: 1px solid #E4E7ED; vertical-align: top;
+}
+.detail-table td { padding: 12px 16px; font-size: 13px; color: #333; border: 1px solid #E4E7ED; line-height: 1.7; }
+.detail-table textarea {
+    width: 100%; min-height: 80px; padding: 8px 12px; border: 1px solid #DCDFE6; border-radius: 4px;
+    font-size: 13px; font-family: inherit; line-height: 1.6; resize: vertical; outline: none;
+}
+.detail-table textarea:focus { border-color: #165DFF; }
+.btn {
+    padding: 8px 16px; border-radius: 4px; font-size: 13px; cursor: pointer;
+    border: 1px solid transparent; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: #165DFF; color: #fff; }
+.btn-primary:hover { background: #0E42D2; }
+.btn-default { background: #fff; border-color: #DCDFE6; color: #666; }
+.btn-default:hover { border-color: #165DFF; color: #165DFF; }
+.btn-danger { background: #fff; border-color: #F53F3F; color: #F53F3F; }
+.btn-danger:hover { background: #F53F3F; color: #fff; }
+.anno-flash { animation: flashHighlight 1.5s ease-out; }
+@keyframes flashHighlight {
+    0% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.6); }
+    100% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0); }
+}
+/* ===== 布局补全：工具栏独占一行，左侧原型与右侧面板左右分栏 ===== */
+.app-container { flex-direction: row; flex-wrap: wrap; }
+.annotation-toolbar { flex: 0 0 100%; }
+.preview-area { height: calc(100vh - 49px); }
+.annotation-panel { height: calc(100vh - 49px); }
+[id^="anno-"] { position: relative; }
+
+
+:root{--brand:#4b2ff0;--brand-d:#3a20d4;--brand-soft:#f0ecff;--ink:#17191f;--ink2:#565c66;--ink3:#9aa0a8;--line:#eceef2;--bg:#f6f7f9;}
+.page-container.shop{background:var(--bg);min-height:calc(100vh - 49px);color:var(--ink);}
+.container{max-width:1280px;margin:0 auto;padding:0 24px;}
+.site-top{background:#fff;border-bottom:1px solid var(--line);}
+.bar-main{height:70px;display:flex;align-items:center;gap:26px;}
+.brand{display:flex;align-items:center;gap:9px;flex:none;}
+.brand .logo{width:36px;height:36px;border-radius:11px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;}
+.brand b{font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--brand);font-style:italic;}
+.brand b span{display:block;font-size:9px;color:var(--ink3);font-weight:500;letter-spacing:.08em;font-style:normal;}
+.searchbox{flex:1;max-width:700px;height:44px;border:1px solid #e4e7ee;border-radius:999px;display:flex;align-items:center;padding:0 5px 0 18px;gap:9px;color:#8b919b;background:#f7f8fa;}
+.searchbox input{flex:1;border:0;outline:0;font-size:13px;background:transparent;min-width:0;}
+.searchbox .cam{color:#737985;font-size:17px;}
+.searchbox .sbtn{height:34px;padding:0 23px;border-radius:999px;background:var(--brand);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;}
+.top-actions{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--ink2);flex:none;}
+.top-actions .act{display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.mainnav{border-top:1px solid #f4f5f7;}
+.mainnav .container{display:flex;gap:32px;height:42px;align-items:center;}
+.mainnav a{font-size:13px;color:var(--ink2);height:42px;display:flex;align-items:center;border-bottom:2px solid transparent;}
+.mainnav a.on{color:var(--brand);font-weight:700;border-bottom-color:var(--brand);}
+.hero-grid{display:grid;grid-template-columns:2.05fr 1fr;gap:16px;margin:18px 0 14px;}
+.hero-main{min-height:190px;border-radius:16px;padding:30px 34px;color:#fff;background:linear-gradient(115deg,#35106f 0%,#7620a4 48%,#df1f55 100%);position:relative;overflow:hidden;}
+.hero-main:after{content:"";position:absolute;width:210px;height:210px;border:26px solid rgba(255,255,255,.09);border-radius:50%;right:70px;top:18px;}
+.hero-main h1{font-size:31px;letter-spacing:.02em;margin:0 0 10px;position:relative;z-index:1;}
+.hero-main p{font-size:14px;opacity:.86;margin:0 0 22px;position:relative;z-index:1;}
+.hero-main .hero-btn{display:inline-block;background:#ffb000;color:#271500;font-weight:800;font-size:12px;padding:9px 18px;border-radius:999px;position:relative;z-index:1;}
+.hero-side{display:grid;grid-template-rows:1fr 1fr;gap:14px;}
+.hero-mini{border-radius:15px;padding:20px 22px;color:#fff;overflow:hidden;position:relative;}
+.hero-mini.brown{background:linear-gradient(120deg,#8d3300,#b84800);}
+.hero-mini.pink{background:linear-gradient(120deg,#8e073c,#c31355);}
+.hero-mini h3{font-size:19px;margin:0 0 5px;}
+.hero-mini p{font-size:11.5px;opacity:.82;margin:0 0 10px;}
+.hero-mini span{font-size:11px;font-weight:700;background:#fff;color:#333;border-radius:999px;padding:4px 10px;}
+.service-bar{background:#fff;border-radius:13px;padding:13px 18px;display:flex;align-items:center;gap:22px;}
+.steps{display:flex;align-items:center;gap:16px;flex:1;min-width:0;}
+.step{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#606672;white-space:nowrap;}
+.step b{width:20px;height:20px;border-radius:50%;background:#f0edff;color:var(--brand);display:inline-flex;align-items:center;justify-content:center;font-size:10px;}
+.step-line{width:18px;height:1px;background:#e3e6eb;}
+.platforms{display:flex;align-items:center;gap:6px;flex:none;}
+.plat-logo{min-width:25px;height:25px;padding:0 5px;border-radius:6px;background:#f4f5f7;color:#555d68;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+.platforms .all{font-size:11px;color:var(--ink2);margin-left:4px;}
+.mall-layout{display:grid;grid-template-columns:174px minmax(0,1fr);gap:18px;padding:16px 0 44px;align-items:start;}
+.cat-side{background:#fff;border-radius:14px;padding:9px;position:relative;}
+.cat-nav-item{height:43px;padding:0 12px;display:flex;align-items:center;gap:9px;border-radius:9px;font-size:13.5px;color:var(--ink2);margin-bottom:2px;cursor:pointer;position:relative;}
+.cat-nav-item:hover{background:#f7f6fb;color:var(--ink);}
+.cat-nav-item.on{background:var(--brand-soft);color:var(--brand);font-weight:700;}
+.cat-ico{width:17px;text-align:center;font-size:15px;color:#7b828d;}
+.cat-nav-item.on .cat-ico{color:var(--brand);}
+.mall-main{min-width:0;}
+.sub-section{position:relative;background:#fff;border-radius:14px;padding:15px 38px 11px;min-height:91px;}
+.sub-track{display:flex;align-items:flex-start;gap:17px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;}
+.sub-track::-webkit-scrollbar{display:none;}
+.sub-item{flex:0 0 62px;text-align:center;cursor:pointer;}
+.sub-circle{width:48px;height:48px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f5f6f8;color:#626a76;font-size:19px;font-weight:700;transition:.16s;}
+.sub-name{font-size:11.5px;color:#4d5561;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sub-item:hover .sub-circle{background:#ece8ff;color:var(--brand);}
+.sub-item.on .sub-circle{background:var(--brand);color:#fff;box-shadow:0 5px 12px rgba(75,47,240,.22);}
+.sub-item.on .sub-name{color:var(--brand);font-weight:700;}
+.sub-arrow{position:absolute;top:31px;width:27px;height:27px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px rgba(20,22,27,.08);display:flex;align-items:center;justify-content:center;color:#626a76;font-size:16px;z-index:2;}
+.sub-arrow.left{left:8px;}.sub-arrow.right{right:8px;}
+.recommend-note{display:none;height:62px;align-items:center;justify-content:center;color:var(--ink3);font-size:12px;}
+.sort-row{display:flex;align-items:center;justify-content:space-between;padding:15px 3px 12px;gap:14px;position:relative;}
+.sorts{display:flex;align-items:center;gap:24px;font-size:13px;color:var(--ink2);}
+.sort-item{cursor:pointer;white-space:nowrap;position:relative;}
+.sort-item.on{color:var(--ink);font-weight:800;}
+.sort-item.on:after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:2px;background:var(--brand);border-radius:2px;}
+.source-switch{display:flex;align-items:center;gap:4px;background:#fff;border-radius:9px;padding:3px;}
+.source-item{font-size:12px;color:var(--ink2);padding:5px 15px;border-radius:7px;cursor:pointer;}
+.source-item.on{background:var(--brand-soft);color:var(--brand);font-weight:700;box-shadow:0 1px 4px rgba(20,22,27,.05);}
+.goods-section{position:relative;min-height:160px;}
+.goods-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;}
+.g-card{background:#fff;border-radius:13px;overflow:hidden;cursor:pointer;transition:.18s;}
+.g-card:hover{box-shadow:0 10px 26px rgba(20,22,27,.09);transform:translateY(-2px);}
+.g-img{aspect-ratio:1/1.04;position:relative;background:linear-gradient(145deg,#dfe4fb,#eef1ff);padding:17px;}
+.g-card:nth-child(4n+2) .g-img{background:linear-gradient(145deg,#d8e9fb,#edf6ff);}
+.g-card:nth-child(4n+3) .g-img{background:linear-gradient(145deg,#e3f2d8,#f2fae9);}
+.g-card:nth-child(4n) .g-img{background:linear-gradient(145deg,#f7dfea,#fff0f5);}
+.new-label{font-size:12px;letter-spacing:.04em;color:#6f7786;}
+.plat-badge{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.94);border-radius:6px;padding:3px 9px;font-size:10.5px;color:#3f4650;}
+.g-info{padding:12px 13px 13px;}
+.g-title{font-size:12.5px;line-height:1.55;height:39px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#2b2f36;}
+.g-meta{display:flex;align-items:center;justify-content:space-between;margin-top:10px;}
+.g-price{color:var(--brand);font-weight:800;font-size:18px;}
+.g-price small{font-size:11px;font-weight:700;margin-right:1px;}
+.g-plus{width:27px;height:27px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:17px;}
+.empty-state{display:none;background:#fff;border-radius:13px;padding:48px 20px;text-align:center;color:var(--ink3);font-size:13px;}
+.site-foot{border-top:1px solid var(--line);padding:20px 0 28px;color:var(--ink3);font-size:11px;text-align:center;}
+/* 移动端 */
+.mobile-stage{display:flex;justify-content:center;padding:8px 0 34px;}
+.phone{width:400px;height:820px;max-width:100%;background:#f6f7f9;border:9px solid #15181f;border-radius:38px;overflow:hidden;box-shadow:0 18px 50px rgba(20,22,27,.18);position:relative;display:flex;flex-direction:column;}
+.m-scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;}
+.m-scroll::-webkit-scrollbar{display:none;}
+.m-status{height:29px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:11px;font-weight:700;color:#111;background:#fff;}
+.m-search{display:flex;align-items:center;gap:8px;padding:4px 14px 10px;background:#fff;}
+.m-search .box{flex:1;height:40px;background:#f3f4f6;border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 15px;color:#9aa0a8;font-size:12px;}
+.m-search .go{height:36px;padding:0 20px;border-radius:999px;background:var(--brand);color:#fff;font-weight:800;font-size:13px;}
+.m-banner{margin:4px 12px 12px;height:132px;border-radius:16px;background:linear-gradient(120deg,#5420a0,#8b35b5 55%,#e16b32);color:#fff;padding:22px 24px;position:relative;overflow:hidden;}
+.m-banner:after{content:"🎁";position:absolute;right:20px;top:24px;font-size:64px;transform:rotate(8deg);}
+.m-banner h2{font-size:25px;margin:0 0 7px;position:relative;z-index:1;}
+.m-banner p{font-size:12px;margin:0 0 13px;opacity:.9;}
+.m-banner span{display:inline-block;background:var(--brand);border:1px solid rgba(255,255,255,.35);padding:5px 14px;border-radius:999px;font-size:11px;font-weight:700;}
+.m-first-wrap{margin:0 12px 12px;background:#fff;border-radius:15px;display:flex;align-items:center;padding:4px 8px 4px 14px;position:relative;}
+.m-first-track{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;flex:1;}
+.m-first-track::-webkit-scrollbar{display:none;}
+.m-first-track.wrap{flex-wrap:wrap;overflow:visible;gap:0 18px;}
+.m-first{font-size:14px;color:#565c66;white-space:nowrap;padding:9px 0;position:relative;cursor:pointer;}
+.m-first.on{color:var(--brand);font-weight:800;}
+.m-first.on:after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:2px;width:18px;height:3px;border-radius:2px;background:var(--brand);}
+.m-grid-btn{width:27px;height:27px;margin-right:24px;display:flex;align-items:center;justify-content:center;color:#7b828d;font-size:17px;flex:none;cursor:pointer;}
+.m-sub-section{position:relative;padding:2px 0 8px;min-height:88px;}
+.m-sub-track{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;padding:4px 16px 2px;}
+.m-sub-track::-webkit-scrollbar{display:none;}
+.m-sub-item{flex:0 0 62px;text-align:center;cursor:pointer;}
+.m-sub-circle{width:54px;height:54px;margin:0 auto 7px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eef0f4;color:#59616d;font-size:21px;font-weight:700;}
+.m-sub-item.on .m-sub-circle{background:var(--brand);color:#fff;}
+.m-sub-name{font-size:12px;color:#3f4650;white-space:nowrap;}
+.m-sub-item.on .m-sub-name{color:var(--brand);font-weight:700;}
+.m-recommend-note{display:none;height:64px;align-items:center;justify-content:center;color:var(--ink3);font-size:11.5px;padding:0 16px;text-align:center;}
+.m-sort-row{display:flex;align-items:center;justify-content:space-between;padding:12px 15px 11px;position:relative;}
+.m-sorts{display:flex;gap:19px;font-size:13px;color:#606672;}
+.m-sort.on{color:#111;font-weight:800;border-bottom:2px solid var(--brand);padding-bottom:5px;}
+.m-source{display:flex;align-items:center;gap:3px;background:#fff;border-radius:8px;padding:3px;}
+.m-source span{font-size:11.5px;color:#606672;padding:5px 11px;border-radius:6px;}
+.m-source span.on{color:var(--brand);background:var(--brand-soft);font-weight:700;}
+.m-goods-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 16px;}
+.m-goods-grid .g-img{padding:12px;}
+.m-goods-grid .new-label{font-size:10px;}
+.m-goods-grid .plat-badge{left:9px;bottom:9px;font-size:9.5px;padding:2px 7px;}
+.m-goods-grid .g-info{padding:10px;}
+.m-goods-grid .g-title{font-size:11.5px;height:36px;}
+.m-goods-grid .g-price{font-size:16px;}
+.m-goods-grid .g-plus{width:24px;height:24px;}
+.m-tabbar{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #eceef2;padding:7px 0 10px;background:#fff;}
+.m-tab{text-align:center;font-size:10px;color:#858c96;}
+.m-tab .ico{font-size:18px;display:block;margin-bottom:2px;}
+.m-tab.on{color:var(--brand);font-weight:700;}
+/* 移动端全部分类右侧弹层 */
+.m-drawer-mask{position:absolute;inset:0;background:rgba(17,19,24,.48);z-index:40;display:none;}
+.m-drawer-mask.open{display:block;}
+.m-drawer{position:absolute;top:0;right:0;bottom:0;width:89%;background:#fff;z-index:41;display:flex;flex-direction:column;transform:translateX(102%);transition:transform .22s ease;box-shadow:-12px 0 32px rgba(17,19,24,.16);}
+.m-drawer.open{transform:translateX(0);}
+.m-drawer-head{height:76px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 22px;border-bottom:1px solid var(--line);position:relative;}
+.m-drawer-head h3{margin:0;font-size:21px;letter-spacing:.02em;}
+.m-drawer-close-wrap{width:70px;height:44px;flex:none;position:relative;margin-right:34px;}
+.m-drawer-close{width:35px;height:35px;border-radius:50%;background:#f5f6f8;color:#4e5561;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1;cursor:pointer;position:absolute;left:0;top:4px;}
+.m-drawer-body{flex:1;min-height:0;display:grid;grid-template-columns:41% 59%;}
+.m-drawer-first{background:#f7f8fa;overflow-y:auto;scrollbar-width:none;position:relative;}
+.m-drawer-first::-webkit-scrollbar{display:none;}
+.m-drawer-first-item{min-height:62px;padding:0 14px 0 18px;display:flex;align-items:center;font-size:13.5px;color:#555d68;cursor:pointer;border-left:3px solid transparent;}
+.m-drawer-first-item.on{background:#fff;color:var(--brand);font-weight:800;border-left-color:var(--brand);}
+.m-drawer-main{overflow-y:auto;scrollbar-width:none;position:relative;background:#fff;}
+.m-drawer-main::-webkit-scrollbar{display:none;}
+.m-drawer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 7px;padding:20px 11px 28px;}
+.m-drawer-item{text-align:center;cursor:pointer;min-width:0;}
+.m-drawer-circle{width:50px;height:50px;margin:0 auto 8px;border-radius:15px;background:#f1f3f7;color:#5c6470;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;}
+.m-drawer-name{font-size:11px;color:#4b535e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.m-drawer-item.on .m-drawer-circle{background:var(--brand);color:#fff;}
+.m-drawer-item.on .m-drawer-name{color:var(--brand);font-weight:800;}
+.m-drawer-note{display:none;padding:50px 18px;text-align:center;color:var(--ink3);font-size:12px;line-height:1.7;}
+
+</style>
+</head>
+<body>
+<div class="app-container">
+    <div class="annotation-toolbar" id="annotation-toolbar">
+        <button class="toolbar-edit-btn" onclick="openEditMode()" title="编辑标注">✏️ 编辑标注</button>
+    </div>
+    <div class="preview-area">
+
+<div class="page-container shop" id="anno-1" data-mall="pc">
+  
+<header class="site-top">
+  <div class="container bar-main">
+    <div class="brand"><span class="logo">S</span><b>SZT<span>全球代购商城</span></b></div>
+    <div class="searchbox"><span>🔍</span><input placeholder="粘贴商品链接或输入关键字"><span class="cam">▣</span><span class="sbtn">GO</span></div>
+    <div class="top-actions"><span class="act">简体中文/CNY ⌄</span><span class="act">🛒</span><span class="act">🔔</span><span class="act">👤</span></div>
+  </div>
+  <nav class="mainnav"><div class="container">
+    <a>首页</a><a class="on">代购</a><a>转运</a><a>手工下单</a>
+  </div></nav>
+</header>
+  <div class="container">
+    <section class="hero-grid">
+      <div class="hero-main"><h1>二手代购</h1><p>稀缺限量好物，低价轻松淘</p><span class="hero-btn">查看详情 →</span></div>
+      <div class="hero-side"><div class="hero-mini brown"><h3>圣诞嗨购</h3><p>派对好物一站购，2.9 元起</p><span>立即选购 ›</span></div><div class="hero-mini pink"><h3>暖冬精选</h3><p>保暖好物全球寄</p><span>立即选购 ›</span></div></div>
+    </section>
+    <section class="service-bar">
+      <div class="steps"><span class="step"><b>01</b>挑选商品</span><span class="step-line"></span><span class="step"><b>02</b>选规格付商品款</span><span class="step-line"></span><span class="step"><b>03</b>质检入库</span><span class="step-line"></span><span class="step"><b>04</b>提包付国际运费</span><span class="step-line"></span><span class="step"><b>05</b>寄送到家</span></div>
+      <div class="platforms"><span class="plat-logo">淘</span><span class="plat-logo">天猫</span><span class="plat-logo">京东</span><span class="plat-logo">1688</span><span class="plat-logo">小红书</span><span class="all">全平台代购</span></div>
+    </section>
+    <div class="mall-layout">
+      <aside class="cat-side" id="anno-2"><div class="anno-marker" data-id="2">2</div><div class="cat-nav-item js-first" data-first="recommend" data-subs=""><span class="cat-ico">▦</span><span>推荐</span></div><div class="cat-nav-item js-first on" data-first="men" data-subs="休闲裤|冲锋衣|工装裤|户外鞋|卫衣|牛仔裤|夹克|T恤|针织衫|短裤|登山靴|皮带|帽子|羽绒服"><span class="cat-ico">♧</span><span>男装</span></div><div class="cat-nav-item js-first" data-first="women" data-subs="连衣裙|T恤|衬衫|裤装|针织衫|外套"><span class="cat-ico">♀</span><span>女装</span></div><div class="cat-nav-item js-first" data-first="trend" data-subs="潮玩手办|盲盒|模型|卡牌"><span class="cat-ico">◇</span><span>潮玩</span></div><div class="cat-nav-item js-first" data-first="shoes" data-subs="运动鞋|休闲鞋|靴类|箱包"><span class="cat-ico">▣</span><span>鞋包</span></div><div class="cat-nav-item js-first" data-first="accessory" data-subs="项链|手表|眼镜|腰带"><span class="cat-ico">○</span><span>配饰</span></div><div class="cat-nav-item js-first" data-first="digital" data-subs="耳机|手机配件|智能设备"><span class="cat-ico">▯</span><span>3C数码</span></div><div class="cat-nav-item js-first" data-first="sports" data-subs="露营|登山|骑行|健身"><span class="cat-ico">↔</span><span>运动户外</span></div><div class="cat-nav-item js-first" data-first="auto" data-subs="内饰|养护|车载电子"><span class="cat-ico">▱</span><span>汽车用品</span></div><div class="cat-nav-item js-first" data-first="home" data-subs="收纳|家纺|厨具|装饰"><span class="cat-ico">⌂</span><span>家居生活</span></div><div class="cat-nav-item js-first" data-first="beauty" data-subs="护肤|彩妆|洗护|香氛"><span class="cat-ico">✿</span><span>美妆个护</span></div></aside>
+      <main class="mall-main">
+        <section class="sub-section" id="anno-3">
+          <div class="anno-marker" data-id="3">3</div>
+          <button class="sub-arrow left js-arrow" data-dir="left">‹</button>
+          <div class="sub-track js-sub-track"><div class="js-sub sub-item on" data-sub="all"><div class="sub-circle">全</div><div class="sub-name">全部</div></div><div class="js-sub sub-item" data-sub="休闲裤"><div class="sub-circle">休</div><div class="sub-name">休闲裤</div></div><div class="js-sub sub-item" data-sub="冲锋衣"><div class="sub-circle">冲</div><div class="sub-name">冲锋衣</div></div><div class="js-sub sub-item" data-sub="工装裤"><div class="sub-circle">工</div><div class="sub-name">工装裤</div></div><div class="js-sub sub-item" data-sub="户外鞋"><div class="sub-circle">户</div><div class="sub-name">户外鞋</div></div><div class="js-sub sub-item" data-sub="卫衣"><div class="sub-circle">卫</div><div class="sub-name">卫衣</div></div><div class="js-sub sub-item" data-sub="牛仔裤"><div class="sub-circle">牛</div><div class="sub-name">牛仔裤</div></div><div class="js-sub sub-item" data-sub="夹克"><div class="sub-circle">夹</div><div class="sub-name">夹克</div></div><div class="js-sub sub-item" data-sub="T恤"><div class="sub-circle">T</div><div class="sub-name">T恤</div></div><div class="js-sub sub-item" data-sub="针织衫"><div class="sub-circle">针</div><div class="sub-name">针织衫</div></div><div class="js-sub sub-item" data-sub="短裤"><div class="sub-circle">短</div><div class="sub-name">短裤</div></div><div class="js-sub sub-item" data-sub="登山靴"><div class="sub-circle">登</div><div class="sub-name">登山靴</div></div><div class="js-sub sub-item" data-sub="皮带"><div class="sub-circle">皮</div><div class="sub-name">皮带</div></div><div class="js-sub sub-item" data-sub="帽子"><div class="sub-circle">帽</div><div class="sub-name">帽子</div></div><div class="js-sub sub-item" data-sub="羽绒服"><div class="sub-circle">羽</div><div class="sub-name">羽绒服</div></div></div>
+          <div class="recommend-note js-recommend-note">推荐商品流沿用商城原有推荐逻辑，不按二级分类筛选</div>
+          <button class="sub-arrow right js-arrow" data-dir="right">›</button>
+        </section>
+        <div class="sort-row" id="anno-4">
+          <div class="anno-marker" data-id="4">4</div>
+          <div class="sorts"><span class="sort-item on">综合</span><span class="sort-item">销量</span><span class="sort-item">价格 ↓</span></div>
+          <div class="source-switch"><span class="source-item on">淘宝</span><span class="source-item">1688</span></div>
+        </div>
+        <section class="goods-section" id="anno-5">
+          <div class="anno-marker" data-id="5">5</div>
+          <div class="goods-grid">
+<div class="g-card js-goods-card" data-first="men" data-sub="休闲裤">
+  <div class="g-img"><span class="new-label">NEW PRODUCT</span><span class="plat-badge">淘宝</span></div>
+  <div class="g-info"><div class="g-title">裤子男款秋冬新款男生休闲长裤子加绒加厚宽松直筒</div>
+    <div class="g-meta"><span class="g-price"><small>¥</small>110.51</span><span class="g-plus">＋</span></div>
+  </div>
+</div>
+<div class="g-card js-goods-card" data-first="men" data-sub="冲锋衣">
+  <div class="g-img"><span class="new-label">NEW PRODUCT</span><span class="plat-badge">淘宝</span></div>
+  <div class="g-info"><div class="g-title">迈特优冲锋衣男三防徒步登山机能防风防水外套</div>
+    <div class="g-meta"><span class="g-price"><small>¥</small>91.66</span><span class="g-plus">＋</span></div>
+  </div>
+</div>
+<div class="g-card js-goods-card" data-first="men" data-sub="工装裤">
+  <div class="g-img"><span class="new-label">NEW PRODUCT</span><span class="plat-badge">淘宝</span></div>
+  <div class="g-info"><div class="g-title">迷彩工装裤男士宽松直筒美式户外休闲长裤</div>
+    <div class="g-meta"><span class="g-price"><small>¥</small>99.06</span><span class="g-plus">＋</span></div>
+  </div>
+</div>
+<div class="g-card js-goods-card" data-first="men" data-sub="户外鞋">
+  <div class="g-img"><span class="new-label">NEW PRODUCT</span><span class="plat-badge">1688</span></div>
+  <div class="g-info"><div class="g-title">户外登山鞋男防滑耐磨徒步鞋秋冬新款</div>
+    <div class="g-meta"><span class="g-price"><small>¥</small>69.37</span><span class="g-plus">＋</span></div>
+  </div>
+</div>
+<div class="g-card js-goods-card" data-first="men" data-sub="T恤">
+  <div class="g-img"><span class="new-label">NEW PRODUCT</span><span class="plat-badge">淘宝</span></div>
+  <div class="g-info"><div class="g-title">日系纯棉短袖T恤男夏季宽松打底衫</div>
+    <div class="g-meta"><span class="g-price"><small>¥</small>59.00</span><span class="g-plus">＋</span></div>
+  </div>
+</div>
+<div class="g-card js-goods-card" data-first="men" data-sub="卫衣">
+  <div class="g-img"><span class="new-label">NEW PRODUCT</span><span class="plat-badge">1688</span></div>
+  <div class="g-info"><div class="g-title">重磅美式卫衣男潮牌宽松圆领上衣</div>
+    <div class="g-meta"><span class="g-price"><small>¥</small>79.00</span><span class="g-plus">＋</span></div>
+  </div>
+</div>
+<div class="g-card js-goods-card" data-first="men" data-sub="牛仔裤">
+  <div class="g-img"><span class="new-label">NEW PRODUCT</span><span class="plat-badge">淘宝</span></div>
+  <div class="g-info"><div class="g-title">美式复古牛仔裤男直筒宽松休闲长裤</div>
+    <div class="g-meta"><span class="g-price"><small>¥</small>89.00</span><span class="g-plus">＋</span></div>
+  </div>
+</div>
+<div class="g-card js-goods-card" data-first="men" data-sub="夹克">
+  <div class="g-img"><span class="new-label">NEW PRODUCT</span><span class="plat-badge">微店</span></div>
+  <div class="g-info"><div class="g-title">秋冬新款夹克男宽松潮流百搭外套</div>
+    <div class="g-meta"><span class="g-price"><small>¥</small>129.00</span><span class="g-plus">＋</span></div>
+  </div>
+</div></div>
+          <div class="empty-state js-empty">该分类暂无在售商品</div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <footer class="site-foot">一级、二级分类均只在商城页展示；切换分类不离开当前页面</footer>
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('[data-mall]').forEach(function(root){
+    var isMobile = root.getAttribute('data-mall') === 'm';
+    var firstNodes = Array.prototype.slice.call(root.querySelectorAll('.js-first'));
+    var track = root.querySelector('.js-sub-track');
+    var recommendNote = root.querySelector('.js-recommend-note');
+    var empty = root.querySelector('.js-empty');
+    var cards = Array.prototype.slice.call(root.querySelectorAll('.js-goods-card'));
+    var currentFirst = 'men';
+    var currentSub = 'all';
+    var firstData = {};
+
+    firstNodes.forEach(function(node){
+      firstData[node.getAttribute('data-first')] = {
+        subs: (node.getAttribute('data-subs') || '').split('|').filter(Boolean)
+      };
+      node.addEventListener('click', function(){
+        activateFirst(node.getAttribute('data-first'), 'all');
+      });
+    });
+
+    function charOf(name){ return Array.from(name)[0] || '类'; }
+
+    function updateFirstActive(){
+      firstNodes.forEach(function(item){
+        item.classList.toggle('on', item.getAttribute('data-first') === currentFirst);
+      });
+    }
+
+    function bindSubs(){
+      Array.prototype.slice.call(track.querySelectorAll('.js-sub')).forEach(function(node){
+        node.addEventListener('click', function(){
+          currentSub = node.getAttribute('data-sub');
+          Array.prototype.slice.call(track.querySelectorAll('.js-sub')).forEach(function(item){
+            item.classList.toggle('on', item === node);
+          });
+          applyFilter();
+        });
+      });
+    }
+
+    function renderSubs(subs, selected){
+      var itemClass = isMobile ? 'js-sub sub-item m-sub-item' : 'js-sub sub-item';
+      var circleClass = isMobile ? 'sub-circle m-sub-circle' : 'sub-circle';
+      var nameClass = isMobile ? 'sub-name m-sub-name' : 'sub-name';
+      var values = ['all'].concat(subs);
+      track.innerHTML = values.map(function(value){
+        var name = value === 'all' ? '全部' : value;
+        return '<div class="' + itemClass + (value === selected ? ' on' : '') + '" data-sub="' + value + '">' +
+          '<div class="' + circleClass + '">' + charOf(name) + '</div>' +
+          '<div class="' + nameClass + '">' + name + '</div></div>';
+      }).join('');
+      track.scrollLeft = 0;
+      currentSub = selected || 'all';
+      bindSubs();
+    }
+
+    function activateFirst(first, selectedSub){
+      if(first !== 'recommend' && !firstData[first]) first = 'men';
+      currentFirst = first;
+      updateFirstActive();
+      if(currentFirst === 'recommend'){
+        track.style.display = 'none';
+        recommendNote.style.display = 'flex';
+        currentSub = 'all';
+      }else{
+        track.style.display = 'flex';
+        recommendNote.style.display = 'none';
+        renderSubs(firstData[currentFirst].subs, selectedSub || 'all');
+      }
+      applyFilter();
+    }
+
+    function applyFilter(){
+      var visible = 0;
+      cards.forEach(function(card){
+        var show = currentFirst === 'recommend' || (
+          card.getAttribute('data-first') === currentFirst &&
+          (currentSub === 'all' || card.getAttribute('data-sub') === currentSub)
+        );
+        card.style.display = show ? '' : 'none';
+        if(show) visible++;
+      });
+      if(empty) empty.style.display = visible ? 'none' : 'block';
+    }
+
+    root.querySelectorAll('.js-arrow').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        track.scrollBy({left: btn.getAttribute('data-dir') === 'left' ? -260 : 260, behavior:'smooth'});
+      });
+    });
+
+    // 移动端「全部分类」右侧抽屉：左侧只切换草稿一级，点击二级后才应用并关闭。
+    var gridBtn = root.querySelector('.js-grid-toggle');
+    var drawer = root.querySelector('.js-drawer');
+    var mask = root.querySelector('.js-drawer-mask');
+    var closeBtn = root.querySelector('.js-drawer-close');
+    var drawerGrid = root.querySelector('.js-drawer-grid');
+    var drawerNote = root.querySelector('.js-drawer-note');
+    var drawerFirstNodes = Array.prototype.slice.call(root.querySelectorAll('.js-drawer-first'));
+    var mScroll = root.querySelector('.m-scroll');
+    var draftFirst = currentFirst;
+    var draftSub = 'all';
+    var mallScrollTop = 0;
+
+    function renderDrawerFirst(){
+      drawerFirstNodes.forEach(function(node){
+        node.classList.toggle('on', node.getAttribute('data-first') === draftFirst);
+      });
+    }
+
+    function renderDrawerSubs(){
+      if(!drawerGrid) return;
+      var data = firstData[draftFirst];
+      if(draftFirst === 'recommend' || !data || !data.subs.length){
+        drawerGrid.innerHTML = '';
+        if(drawerNote){
+          drawerNote.style.display = 'block';
+          drawerNote.textContent = draftFirst === 'recommend'
+            ? '点击左侧“推荐”可直接浏览推荐商品。'
+            : '该一级下暂无可展示的二级分类。';
+        }
+        return;
+      }
+      if(drawerNote) drawerNote.style.display = 'none';
+      var values = ['all'].concat(data.subs);
+      drawerGrid.innerHTML = values.map(function(value){
+        var name = value === 'all' ? '全部' : value;
+        return '<div class="m-drawer-item js-drawer-sub' + (value === draftSub ? ' on' : '') + '" data-sub="' + value + '">' +
+          '<div class="m-drawer-circle">' + charOf(name) + '</div>' +
+          '<div class="m-drawer-name">' + name + '</div></div>';
+      }).join('');
+      Array.prototype.slice.call(drawerGrid.querySelectorAll('.js-drawer-sub')).forEach(function(node){
+        node.addEventListener('click', function(){
+          var value = node.getAttribute('data-sub');
+          activateFirst(draftFirst, value);
+          closeDrawer();
+        });
+      });
+    }
+
+    function lockMallScroll(){
+      if(!mScroll) return;
+      mallScrollTop = mScroll.scrollTop;
+      mScroll.style.overflow = 'hidden';
+    }
+
+    function unlockMallScroll(){
+      if(!mScroll) return;
+      mScroll.style.overflow = '';
+      mScroll.scrollTop = mallScrollTop;
+    }
+
+    function openDrawer(){
+      if(!drawer) return;
+      var availableFirst = firstNodes.filter(function(node){
+        return node.getAttribute('data-first') !== 'recommend';
+      });
+      draftFirst = currentFirst;
+      if(currentFirst === 'recommend'){
+        draftFirst = availableFirst.length ? availableFirst[0].getAttribute('data-first') : 'recommend';
+      }
+      draftSub = draftFirst === currentFirst ? currentSub : 'all';
+      renderDrawerFirst();
+      renderDrawerSubs();
+      lockMallScroll();
+      drawer.classList.add('open');
+      mask.classList.add('open');
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeDrawer(){
+      if(!drawer) return;
+      drawer.classList.remove('open');
+      mask.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
+      unlockMallScroll();
+    }
+
+    drawerFirstNodes.forEach(function(node){
+      node.addEventListener('click', function(){
+        var first = node.getAttribute('data-first');
+        if(first === 'recommend'){
+          activateFirst('recommend', 'all');
+          closeDrawer();
+          return;
+        }
+        draftFirst = first;
+        draftSub = 'all';
+        renderDrawerFirst();
+        renderDrawerSubs();
+      });
+    });
+    if(gridBtn) gridBtn.addEventListener('click', openDrawer);
+    if(closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    if(mask) mask.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function(event){
+      if(event.key === 'Escape' && drawer && drawer.classList.contains('open')) closeDrawer();
+    });
+
+    activateFirst('men', 'all');
+    if(drawer){
+      renderDrawerFirst();
+      renderDrawerSubs();
+      if(drawer.classList.contains('open')){
+        mask.classList.add('open');
+        lockMallScroll();
+      }
+    }
+  });
+})();
+</script>
+
+    </div>
+    <div class="annotation-panel" id="annotation-panel">
+        <div class="panel-header">
+            <button class="panel-toggle-btn" onclick="togglePanel()" title="收起面板">◀</button>
+            <span>📌 标注说明</span>
+        </div>
+        <div id="annotation-list"></div>
+    </div>
+    <button class="panel-expand-btn" id="panel-expand-btn" onclick="togglePanel()" title="展开标注面板">📌</button>
+</div>
+
+<div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="modal-title">标注详情</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <table class="detail-table" id="detail-table"></table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-default btn-danger" id="delete-btn" style="display:none; margin-right:auto;" onclick="deleteAnnotation()">删除标注</button>
+            <button class="btn btn-default" id="reset-btn" style="display:none;" onclick="resetAnnotation()">重置</button>
+            <button class="btn btn-default" id="export-btn" onclick="exportAnnotatedHTML()">导出HTML</button>
+            <button class="btn btn-default" id="edit-btn" onclick="toggleEdit()">编辑</button>
+            <button class="btn btn-primary" id="save-btn" style="display:none;" onclick="saveAnnotation()">保存</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="manage-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">📌 标注管理</div>
+            <button class="modal-close" onclick="closeManageModal()">×</button>
+        </div>
+        <div class="modal-body" id="manage-modal-body"></div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeManageModal();addAnnotation()">+ 新增标注</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+const STORAGE_KEY = 'annotated-prototype-shop-pc-mall-v12';
+let currentAnnotation = null;
+let isEditing = false;
+let customAnnotations = null;
+
+const annotations = [
+  {
+    "id": 1,
+    "title": "页面总说明",
+    "summary": "PC 商城页保留现有商城结构，左侧一级导航与上方二级横排共同筛选同一商品流。",
+    "target": "#anno-1",
+    "showMarker": false,
+    "type": "overview",
+    "detail": {
+      "feature": "让买家在商城页内完成一级切换、二级筛选和商品浏览，不再进入独立的分类首页或二级列表页。",
+      "business": "一级与二级均读取当前租户、当前语言的后台分类树；二级只在商城页使用，不新增独立落地页，也不铺到首页或其他业务页面。",
+      "interaction": "点击一级后刷新该一级下的商品，并将二级重置为「全部」；点击二级只筛选当前商品流，不发生页面跳转。",
+      "state": "分类名称缺失当前语言时回落中文；分类接口失败时保留商城基础结构并提示重试，不使用前端写死分类兜底。"
+    }
+  },
+  {
+    "id": 2,
+    "title": "PC 一级分类导航",
+    "summary": "商城页左侧竖排一级入口，首项「推荐」为商城原有固定入口。",
+    "target": "#anno-2",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "承接一级类目切换，替代前端写死的分类列表。",
+      "display": "后台一级按排序值升序排列，名称随站点语言切换；只有自身启用且至少有一个可见二级的一级才展示。「推荐」不属于后台分类，不展示二级行。",
+      "interaction": "点击后台一级后，右侧二级行更新并默认选中「全部」；点击推荐时隐藏二级行，商品流沿用原有推荐逻辑。当前一级在刷新或分享链接后保持选中。",
+      "exception": "指定一级不可见时回退到默认一级；全部后台一级不可见时仅保留推荐及商城原有商品流。"
+    }
+  },
+  {
+    "id": 3,
+    "title": "二级分类横排",
+    "summary": "二级入口位于商品流上方，首项固定为「全部」，超出宽度时左右滚动。",
+    "target": "#anno-3",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "在同一商城页内快速筛选当前一级下的二级商品，不打断浏览路径。",
+      "display": "按所给页面采用圆形图标加名称的横向排列；原型以名称首字示意，正式展示后台配置的分类图，缺图或加载失败时回落首字。二级名称支持多语言，不展示商品数量。",
+      "business": "只展示自身启用且上级启用的二级；无商品的二级仍展示。「全部」聚合当前一级下所有可见二级的在库商品，不是新的后台分类。",
+      "interaction": "点击二级后当前项高亮，下方商品流原地刷新；PC 超出可视数量时通过左右箭头或横向滚动查看，不进入独立二级页面。",
+      "state": "切换一级、刷新页面或通过链接进入时，未指定二级则默认「全部」；指定二级已停用或删除时回退到该一级的「全部」，并提示分类已下架。"
+    }
+  },
+  {
+    "id": 4,
+    "title": "排序与来源筛选",
+    "summary": "排序和来源平台仍位于二级行下方，沿用商城现有筛选能力。",
+    "target": "#anno-4",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "在当前一级或二级范围内继续调整商品顺序与来源平台。",
+      "business": "综合、销量、价格及来源平台的排序和筛选口径不变；与分类条件叠加生效，不改变商品分类归属。",
+      "interaction": "切换排序或来源后原地刷新商品流，并保留当前一级、二级选中状态。",
+      "state": "当前分类下无符合条件商品时展示空态；清除来源或排序条件后仍保留分类筛选。"
+    }
+  },
+  {
+    "id": 5,
+    "title": "商城在库商品流",
+    "summary": "商品卡复用现有商城样式，分类筛选直接作用于该商品网格。",
+    "target": "#anno-5",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "集中展示已收录并挂接到当前分类的在库商品。",
+      "display": "「全部」展示当前一级下全部可见二级的商品；具体二级只展示该二级商品。商品卡信息、价格、加购和详情跳转沿用现有商城。",
+      "business": "未归类商品不出现在任何一级或二级分类筛选中；推荐商品流不受此限制。",
+      "state": "具体二级下在库商品不足二十条且配置了中文关键词时，在商品流下方展示补充货源；「全部」是聚合筛选，不使用某一个二级关键词请求补充货源。无商品且无补充货源时展示该分类暂无在售商品。"
+    }
+  }
+];
+
+const DETAIL_LABELS = {
+    feature: '功能说明',
+    display: '字段/展示规则',
+    interaction: '交互规则',
+    business: '业务规则',
+    state: '状态说明',
+    exception: '异常/边界',
+    copywriting: '文案规范'
+};
+
+function loadCustomAnnotations() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) customAnnotations = JSON.parse(saved);
+    } catch(e) {}
+}
+function getActiveAnnotations() { return customAnnotations || annotations; }
+function renderAnnotationList() {
+    const list = document.getElementById('annotation-list');
+    const data = getActiveAnnotations();
+    list.innerHTML = data.map(item => `
+        <div class="annotation-item" data-id="${item.id}" onclick="handleAnnotationClick(${item.id})" onmouseenter="highlightMarker(${item.id})" onmouseleave="unhighlightMarker(${item.id})">
+            <div class="annotation-header">
+                <div class="annotation-badge">${item.id}</div>
+                <div class="annotation-title">${item.title}</div>
+            </div>
+            <div class="annotation-summary">${item.summary}</div>
+        </div>
+    `).join('');
+}
+function highlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.add('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.add('active');
+}
+function unhighlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.remove('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.remove('active');
+}
+document.querySelectorAll('.anno-marker').forEach(marker => {
+    marker.addEventListener('mouseenter', () => highlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('mouseleave', () => unhighlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('click', (e) => { e.stopPropagation(); showDetail(parseInt(marker.dataset.id)); });
+});
+function handleAnnotationClick(id) {
+    scrollToAnnotation(id);
+    setTimeout(() => showDetail(id), 300);
+}
+function scrollToAnnotation(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item) return;
+    const target = document.querySelector(item.target);
+    const previewArea = document.querySelector('.preview-area');
+    if (target && previewArea) {
+        const targetTop = target.offsetTop - 20;
+        previewArea.scrollTo({ top: targetTop, behavior: 'smooth' });
+        target.classList.remove('anno-flash');
+        void target.offsetWidth;
+        target.classList.add('anno-flash');
+        setTimeout(() => target.classList.remove('anno-flash'), 1500);
+    }
+}
+function showDetail(id) {
+    const item = getActiveAnnotations().find(a => a.id === id);
+    if (!item) return;
+    currentAnnotation = item;
+    isEditing = false;
+    document.getElementById('modal-title').textContent = `${item.id}. ${item.title}`;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = customAnnotations ? 'inline-flex' : 'none';
+    document.getElementById('delete-btn').style.display = (id !== 1) ? 'inline-flex' : 'none';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function renderDetailTable(item) {
+    const detail = item.detail;
+    const rows = [];
+    const moduleOrder = ['feature', 'display', 'interaction', 'business', 'state', 'exception', 'copywriting'];
+    moduleOrder.forEach(key => {
+        if (detail[key]) rows.push({ label: DETAIL_LABELS[key], value: detail[key], key: key });
+    });
+    const table = document.getElementById('detail-table');
+    if (isEditing) {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td><textarea data-key="${row.key}">${row.value}</textarea></td></tr>
+        `).join('');
+    } else {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td>${row.value.replace(/\n/g, '<br>')}</td></tr>
+        `).join('');
+    }
+}
+function toggleEdit() {
+    isEditing = !isEditing;
+    renderDetailTable(currentAnnotation);
+    document.getElementById('edit-btn').style.display = isEditing ? 'none' : 'inline-flex';
+    document.getElementById('save-btn').style.display = isEditing ? 'inline-flex' : 'none';
+}
+function saveAnnotation() {
+    const textareas = document.querySelectorAll('#detail-table textarea');
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const item = customAnnotations.find(a => a.id === currentAnnotation.id);
+    if (!item) return;
+    textareas.forEach(ta => { item.detail[ta.dataset.key] = ta.value; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    currentAnnotation = item;
+    isEditing = false;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'inline-flex';
+    renderAnnotationList();
+    const btn = document.getElementById('save-btn');
+    const original = btn.textContent;
+    btn.textContent = '已保存 ✓';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+}
+function resetAnnotation() {
+    if (!confirm('确定要重置为原始内容吗？所有自定义修改都会丢失。')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    customAnnotations = null;
+    const original = annotations.find(a => a.id === currentAnnotation.id);
+    currentAnnotation = original;
+    isEditing = false;
+    renderDetailTable(original);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'none';
+    renderAnnotationList();
+}
+function closeModal() { document.getElementById('detail-modal').classList.remove('show'); }
+document.getElementById('detail-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeModal(); closeManageModal(); } });
+const PANEL_STATE_KEY = STORAGE_KEY + '-panel';
+function initPanelState() {
+    try {
+        const collapsed = localStorage.getItem(PANEL_STATE_KEY) === '1';
+        if (collapsed) {
+            document.getElementById('annotation-panel').classList.add('collapsed');
+            document.getElementById('panel-expand-btn').classList.add('show');
+        }
+    } catch(e) {}
+}
+function togglePanel() {
+    const panel = document.getElementById('annotation-panel');
+    const expandBtn = document.getElementById('panel-expand-btn');
+    const isCollapsed = panel.classList.toggle('collapsed');
+    expandBtn.classList.toggle('show', isCollapsed);
+    try { localStorage.setItem(PANEL_STATE_KEY, isCollapsed ? '1' : '0'); } catch(e) {}
+}
+function openEditMode() {
+    const data = getActiveAnnotations();
+    let listHtml = '<div style="display:flex;flex-direction:column;gap:0;">';
+    data.forEach(item => {
+        listHtml += `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #E4E7ED;">
+            <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;" onclick="closeManageModal();showDetail(${item.id})">
+                <div class="annotation-badge">${item.id}</div>
+                <div style="font-size:14px;font-weight:600;color:#333;">${item.title}</div>
+                <div style="font-size:12px;color:#999;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.summary}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+                <button class="btn btn-default" style="padding:4px 12px;font-size:12px;" onclick="closeManageModal();showDetail(${item.id});setTimeout(()=>toggleEdit(),100)">编辑</button>
+                ${item.id !== 1 ? `<button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="deleteAnnotationById(${item.id})">删除</button>` : ''}
+            </div>
+        </div>`;
+    });
+    listHtml += '</div>';
+    document.getElementById('manage-modal-body').innerHTML = listHtml;
+    document.getElementById('manage-modal').classList.add('show');
+}
+function closeManageModal() { document.getElementById('manage-modal').classList.remove('show'); }
+function deleteAnnotationById(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item || item.id === 1) return;
+    if (!confirm(`确定要删除标注「${item.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== id);
+    customAnnotations.forEach((a, i) => { a.id = i + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    openEditMode();
+}
+function addAnnotation() {
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const newId = customAnnotations.length + 1;
+    const newItem = {
+        id: newId, title: '新标注 ' + newId, summary: '点击编辑修改标注内容...',
+        target: '#anno-' + newId, showMarker: true, type: 'area',
+        detail: { feature: '请填写功能说明...' }
+    };
+    customAnnotations.push(newItem);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    closeManageModal();
+    currentAnnotation = newItem;
+    isEditing = true;
+    document.getElementById('modal-title').textContent = `${newItem.id}. ${newItem.title}`;
+    renderDetailTable(newItem);
+    document.getElementById('edit-btn').style.display = 'none';
+    document.getElementById('save-btn').style.display = 'inline-flex';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'inline-flex';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function deleteAnnotation() {
+    if (!currentAnnotation || currentAnnotation.id === 1) return;
+    if (!confirm(`确定要删除标注「${currentAnnotation.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== currentAnnotation.id);
+    customAnnotations.forEach((item, index) => { item.id = index + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    closeModal();
+    renderAnnotationList();
+}
+function exportAnnotatedHTML() {
+    const activeData = getActiveAnnotations();
+    const originalHTML = document.documentElement.outerHTML;
+    const dataStr = JSON.stringify(activeData, null, 2);
+    const replacement = 'const annotations = ' + dataStr + ';';
+    const newHTML = originalHTML.replace(/const annotations = \[[\s\S]*?\n\];/, replacement);
+    const blob = new Blob([newHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const title = document.title || '带标注原型';
+    const date = new Date().toISOString().slice(0,10).replace(/-/g, '');
+    a.download = `${title}_${date}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    const btn = document.getElementById('export-btn');
+    const original = btn.textContent;
+    btn.textContent = '导出成功 ✓';
+    setTimeout(() => { btn.textContent = original; }, 2000);
+}
+loadCustomAnnotations();
+renderAnnotationList();
+initPanelState();
+
+</script>
+<script>
+
+</script>
+</body>
+</html>
