@@ -10,7 +10,18 @@
         "icon": "📄"
       }
     ],
-    "groups": []
+    "groups": [
+      {
+        "title": "原型",
+        "pages": [
+          {
+            "name": "商品分类列表",
+            "file": "docs/goods-category-v13-admin-list.html",
+            "icon": "🗂️"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "coupon-code",
