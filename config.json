@@ -33,6 +33,11 @@
             "name": "商品新增／编辑",
             "file": "docs/goods-category-v13-goods-edit.html",
             "icon": "📝"
+          },
+          {
+            "name": "PC 商城页",
+            "file": "docs/goods-category-v13-shop-pc.html",
+            "icon": "🖥️"
           }
         ]
       }
