@@ -1,0 +1,852 @@
+[
+  {
+    "id": "goods-category",
+    "name": "商品库两级分类打通",
+    "desc": "严格两级分类配置、商品唯一二级挂接与商城页联动；含后台配置、PC/移动商城及全部分类抽屉，PRD v1.3",
+    "docs": [
+      {
+        "name": "商品库两级分类打通 PRD v1.3（飞书）",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/RJbIdtfEHoxqn3xAgalcx24snod",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "原型",
+        "pages": [
+          {
+            "name": "商品分类列表",
+            "file": "docs/goods-category-20261207-admin-list.html",
+            "icon": "🗂️"
+          },
+          {
+            "name": "二级分类新增／编辑",
+            "file": "docs/goods-category-v13-admin-edit.html",
+            "icon": "➕"
+          },
+          {
+            "name": "一级分类新增弹窗",
+            "file": "docs/02A_admin_add_level1.html",
+            "icon": "➕",
+            "anchor": "page-2"
+          },
+          {
+            "name": "商品库列表",
+            "file": "docs/goods-category-v13-goods-list.html",
+            "icon": "📦"
+          },
+          {
+            "name": "商品新增／编辑",
+            "file": "docs/goods-category-v13-goods-edit.html",
+            "icon": "📝"
+          },
+          {
+            "name": "PC 商城页",
+            "file": "docs/goods-category-v13-shop-pc.html",
+            "icon": "🖥️"
+          },
+          {
+            "name": "移动端商城页",
+            "file": "docs/goods-category-v13-shop-mobile.html",
+            "icon": "📱"
+          },
+          {
+            "name": "移动端全部分类抽屉",
+            "file": "docs/goods-category-v13-shop-drawer.html",
+            "icon": "🗂️"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "coupon-code",
+    "name": "优惠券券码",
+    "desc": "站外发券场景：运营自定义通用码并为每个码分配独立配额，用户输入通用码领取整套优惠券。含新增券包活动三步流程接入券码活动、券码管理、用户端兑换入口与六类异常提示。",
+    "docs": [
+      {
+        "name": "优惠券券码需求 PRD v2.2",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/DycEdNJA5o43cDxHwvGc5V2fnd1",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "🏪 店长后台",
+        "pages": [
+          {
+            "name": "新增券包活动（券码活动）",
+            "file": "docs/coupon-code-create-activity.html",
+            "icon": "📋"
+          },
+          {
+            "name": "券包活动列表",
+            "file": "docs/coupon-code-activity-list.html",
+            "icon": "📋"
+          },
+          {
+            "name": "券码管理",
+            "file": "docs/coupon-code-manage.html",
+            "icon": "🔑"
+          }
+        ]
+      },
+      {
+        "title": "💻 PC用户端",
+        "pages": [
+          {
+            "name": "优惠券页（兑换券码）",
+            "file": "docs/coupon-code-client-pc.html",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "📱 APP用户端",
+        "pages": [
+          {
+            "name": "我的优惠券（兑换券码）",
+            "file": "docs/coupon-code-client-mobile.html",
+            "icon": "📋"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "message-reach-opt",
+    "name": "消息触达优化",
+    "desc": "运营中心消息触达模块重构：43 个业务场景的模板统一管理，站内信、邮件双渠道独立开关，五种语言自动翻译；运营主动发送支持渠道单选、会员群三选一（全部客户/指定编码列表/Excel 导入）、发送前二次确认。",
+    "docs": [
+      {
+        "name": "消息触达模块 PRD v1.5（飞书）",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/Xya6djyILo430VxbMbqclLnSnud",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "原型",
+        "pages": [
+          {
+            "name": "场景消息模板配置（43 个场景）",
+            "file": "docs/message-reach-template-annotated.html",
+            "icon": "📋"
+          },
+          {
+            "name": "运营主动发送消息",
+            "file": "docs/message-reach-send-annotated.html",
+            "icon": "📤"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promotion-alliance-opt",
+    "name": "推广联盟优化",
+    "desc": "商品链接分享归因、用户主动申请成为推广员、成为推广员方式改单选。含优化方案说明与需求 PRD",
+    "docs": [
+      {
+        "name": "优化方案说明",
+        "file": "docs/promotion-opt-doc-20261118.html",
+        "icon": "📄"
+      },
+      {
+        "name": "优化需求 PRD",
+        "file": "docs/promotion-opt-prd-20261118.html",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "优化原型",
+        "pages": [
+          {
+            "name": "后台规则配置页",
+            "file": "docs/promotion-opt-rule-config.html",
+            "icon": "⚙️"
+          },
+          {
+            "name": "用户端开通引导页",
+            "file": "docs/promotion-opt-apply-user.html",
+            "icon": "📱"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "message-reach",
+    "name": "消息触达",
+    "desc": "运营中心消息触达模块重构：消息模板覆盖 43 个业务场景，站内信/邮件/PUSH 三渠道独立开关，支持五种语言；消息发送支持渠道单选、客户群三选一（全部客户/指定编码列表/Excel 导入）。PUSH 渠道待开放",
+    "docs": [
+      {
+        "name": "测试条目",
+        "file": "docs/nonexistent.html",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "原型",
+        "pages": [
+          {
+            "name": "场景消息模板配置（43 个场景）",
+            "file": "docs/message-reach-template-annotated.html",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "原型",
+        "pages": [
+          {
+            "name": "运营主动发送消息",
+            "file": "docs/message-reach-send-annotated.html",
+            "icon": "📤"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gift-deduction",
+    "name": "充值赠金扣回",
+    "desc": "充值送余额仅限集运使用：代购余额支付命中赠金时，用户端钱包页弱提示+支付前强提示双管齐下，后台自动生成核实工单，财务人工核实扣款闭环。PRD v1.6 定稿",
+    "docs": [
+      {
+        "name": "充值赠金扣回 PRD v1.6（飞书）",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/YXL1dL4IWo95HAxpK4tc532snPf",
+        "icon": "📎"
+      }
+    ],
+    "groups": [
+      {
+        "title": "需求说明",
+        "pages": [
+          {
+            "name": "需求总览说明图",
+            "file": "docs/gift-overview.html",
+            "icon": "📐"
+          }
+        ]
+      },
+      {
+        "title": "用户端",
+        "pages": [
+          {
+            "name": "钱包页赠金规则提示（弱提示）",
+            "file": "docs/gift-wallet-tip-annotated.html",
+            "icon": "📱"
+          },
+          {
+            "name": "代购余额支付弹窗（强提示）",
+            "file": "docs/gift-payment-dialog-annotated.html",
+            "icon": "💳"
+          }
+        ]
+      },
+      {
+        "title": "管理后台",
+        "pages": [
+          {
+            "name": "赠金扣除核实工单",
+            "file": "docs/gift-audit-admin-annotated.html",
+            "icon": "🖥️"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "weight-check",
+    "name": "核重补差交互方案",
+    "desc": "代购系统×集运系统：包裹核重后运费多退少补与拦截发货；方案一（指令拦截+发货前确认）/ 方案二（集运单支付控制·集运侧仅1个接口开发）两套可选；含开发交接说明图",
+    "docs": [
+      {
+        "name": "方案一交互方案文档（指令拦截 · v1.8）",
+        "file": "docs/doc-202611030654.html",
+        "icon": "📄"
+      },
+      {
+        "name": "方案二交互方案文档（支付控制 · v1.0）",
+        "file": "docs/doc-202611030656.html",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "方案说明图",
+        "pages": [
+          {
+            "name": "方案一对接说明图（v1.4）",
+            "file": "docs/weight-check-plan-a-diagram.html",
+            "icon": "📐"
+          },
+          {
+            "name": "方案二对接说明图（v1.0）",
+            "file": "docs/weight-check-plan-b-diagram.html",
+            "icon": "📐"
+          }
+        ]
+      },
+      {
+        "title": "开发交接",
+        "pages": [
+          {
+            "name": "方案二开发说明图（v1.4）",
+            "file": "docs/weight-check-dev-diagram-202611121208.html",
+            "icon": "🛠️"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "qc-photo-display",
+    "name": "入库质检照片展示",
+    "desc": "用户端（PC/APP）订单与仓库页面展示入库质检照片，支持打包下载与长期有效的分享链接；分享落地页免登录纯查看",
+    "docs": [
+      {
+        "name": "需求文档",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/UT4pdDO90oQb87xOuG9cRDdRnHh",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "💻 PC用户端",
+        "pages": [
+          {
+            "name": "订单详情页（质检照片）",
+            "file": "docs/pc-order-detail-qc-photos.html",
+            "icon": "📋"
+          },
+          {
+            "name": "我的仓库页（质检照片）",
+            "file": "docs/pc-warehouse-qc-photos.html",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "📱 APP用户端",
+        "pages": [
+          {
+            "name": "订单详情页（质检照片）",
+            "file": "docs/app-order-detail-qc-photos.html",
+            "icon": "📱"
+          },
+          {
+            "name": "仓库详情页（质检照片）",
+            "file": "docs/app-warehouse-detail-qc-photos.html",
+            "icon": "📱"
+          }
+        ]
+      },
+      {
+        "title": "🔗 分享落地页",
+        "pages": [
+          {
+            "name": "移动端H5",
+            "file": "docs/share-landing-qc-h5.html",
+            "icon": "🔗"
+          },
+          {
+            "name": "PC版",
+            "file": "docs/share-landing-qc-pc.html",
+            "icon": "🖥️"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "logistics-province-pricing",
+    "name": "物流线路省/州计费",
+    "desc": "线路新增省/州级差异收费，平台配置价格组、租户加价引用、命中按组价未命中国家级兜底",
+    "docs": [
+      {
+        "name": "需求说明（飞书 PRD）",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/ZrQZds4V5oU0LSxqlbhcdASonUe",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "平台管理中心",
+        "pages": [
+          {
+            "name": "编辑物流线路（省/州收费标准 · 选择省/州弹窗 · 报价试算）",
+            "file": "docs/logistics-line-province-pricing-v1.html",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "店长后台",
+        "pages": [
+          {
+            "name": "配置租户报价（省/州价格组加价）",
+            "file": "docs/tenant-quote-province-markup-v1.html",
+            "icon": "📋"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "internationalization",
+    "name": "国际化（多语言多币种）",
+    "desc": "用户端初次打开按设备语言+归属地自动判定语种与币种；含后台目的国规则、会员详情迭代标注原型",
+    "docs": [
+      {
+        "name": "国际化PRD（多语言多币种）",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/ZfqKdgGhqo1Qvrx2w6wcxUJRnOf",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "🏪 店长后台",
+        "pages": [
+          {
+            "name": "目的国规则（新增默认语言/币种）",
+            "file": "docs/i18n-country-rule.html",
+            "icon": "🏪"
+          },
+          {
+            "name": "会员详情（新增默认语言）",
+            "file": "docs/i18n-member-detail.html",
+            "icon": "🏪"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promotion-alliance",
+    "name": "推广联盟",
+    "desc": "推广员管理、佣金规则、等级体系、提现规则、收支记录、佣金明细、数据概览完整原型",
+    "docs": [
+      {
+        "name": "推广联盟需求文档",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/Xhz3dzlaToG99tx2mvdcsctyn7c",
+        "icon": "📎"
+      }
+    ],
+    "groups": [
+      {
+        "title": "工具说明",
+        "pages": [
+          {
+            "name": "推广联盟介绍页",
+            "file": "docs/promotion-intro.html",
+            "icon": ""
+          },
+          {
+            "name": "开通引导组件",
+            "file": "docs/guide-component.html",
+            "icon": ""
+          }
+        ]
+      },
+      {
+        "title": "运营 · 推广管理",
+        "pages": [
+          {
+            "name": "推广员列表页",
+            "file": "docs/promoter-list.html",
+            "icon": "📋"
+          },
+          {
+            "name": "推广员详情页",
+            "file": "docs/promoter-detail.html",
+            "icon": "📋"
+          },
+          {
+            "name": "规则配置页",
+            "file": "docs/rule-config.html",
+            "icon": "⚙️"
+          },
+          {
+            "name": "收支记录页",
+            "file": "docs/transaction-record.html",
+            "icon": "📊"
+          },
+          {
+            "name": "佣金明细页",
+            "file": "docs/commission-detail.html",
+            "icon": "📋"
+          },
+          {
+            "name": "数据概览页",
+            "file": "docs/data-overview.html",
+            "icon": ""
+          }
+        ]
+      },
+      {
+        "title": "财务",
+        "pages": [
+          {
+            "name": "佣金提现审核页",
+            "file": "docs/withdrawal-review.html",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "用户端",
+        "pages": [
+          {
+            "name": "推广联盟主页",
+            "file": "docs/promotion-alliance-user.html",
+            "icon": "📱"
+          },
+          {
+            "name": "APP推广联盟主页",
+            "file": "docs/promotion-alliance-app.html",
+            "icon": "📋"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "saas-subscription",
+    "name": "SaaS 订阅系统",
+    "desc": "代购集运 SaaS 订阅模式，含运营侧 + 租户侧完整后台",
+    "docs": [
+      {
+        "name": "订阅系统文档",
+        "file": "docs/subscription-system-docs.html",
+        "icon": "📄"
+      },
+      {
+        "name": "飞书文档测试",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/Uci2dDOwloFVmbxO7BBcd0uxnic",
+        "icon": "📎"
+      }
+    ],
+    "groups": [
+      {
+        "title": "运营侧",
+        "pages": [
+          {
+            "name": "运营后台首页",
+            "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
+            "icon": "📋",
+            "anchor": "page-1"
+          },
+          {
+            "name": "租户管理",
+            "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
+            "icon": "👥",
+            "anchor": "page-2"
+          },
+          {
+            "name": "订阅套餐配置",
+            "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
+            "icon": "💰",
+            "anchor": "page-3"
+          },
+          {
+            "name": "物流供应商管理",
+            "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
+            "icon": "🚚",
+            "anchor": "page-4"
+          },
+          {
+            "name": "线路报价管理",
+            "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
+            "icon": "",
+            "anchor": "page-5"
+          },
+          {
+            "name": "充值与支付配置",
+            "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
+            "icon": "💳",
+            "anchor": "page-6"
+          },
+          {
+            "name": "增值服务配置",
+            "file": "POKO%20SaaS%20运营后台%20-%20原型分享版.html",
+            "icon": "🔧",
+            "anchor": "page-7"
+          }
+        ]
+      },
+      {
+        "title": "租户侧",
+        "pages": [
+          {
+            "name": "租户后台首页",
+            "file": "POKO%20SaaS%20租户后台%20-%20原型分享版.html",
+            "icon": "🏠",
+            "anchor": "page-1"
+          },
+          {
+            "name": "线路管理",
+            "file": "POKO%20SaaS%20租户后台%20-%20原型分享版.html",
+            "icon": "🗺️",
+            "anchor": "page-2"
+          },
+          {
+            "name": "财务管理",
+            "file": "POKO%20SaaS%20租户后台%20-%20原型分享版.html",
+            "icon": "💵",
+            "anchor": "page-3"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "parcel-module",
+    "name": "提包模块",
+    "desc": "包裹提交模块，含后台管理+PC端+APP端完整原型及PRD文档",
+    "docs": [
+      {
+        "name": "提包模块需求文档",
+        "file": "https://zcn9mbpydspc.feishu.cn/wiki/TYXUwxCQ4iTMH2koUWjcnSFgnSt",
+        "icon": "📎"
+      }
+    ],
+    "groups": [
+      {
+        "title": "🏢 平台侧",
+        "pages": [
+          {
+            "name": "提包单列表",
+            "file": "docs/parcel-list-admin-annotated.html",
+            "icon": "📋"
+          },
+          {
+            "name": "提包单详情",
+            "file": "docs/parcel-detail-admin-annotated.html",
+            "icon": "📋"
+          },
+          {
+            "name": "平台线路新增/编辑",
+            "file": "docs/platform-route-edit_v2.2.7.html",
+            "icon": "🗺️"
+          }
+        ]
+      },
+      {
+        "title": "🏪 租户侧",
+        "pages": [
+          {
+            "name": "租户线路管理",
+            "file": "docs/tenant-route-manage.html",
+            "icon": "🗺️"
+          },
+          {
+            "name": "租户线路详情",
+            "file": "docs/tenant-route-detail.html",
+            "icon": "🗺️"
+          }
+        ]
+      },
+      {
+        "title": "💻 PC用户端",
+        "pages": [
+          {
+            "name": "提交包裹",
+            "file": "docs/submit-parcel-web-annotated.html",
+            "icon": "📋"
+          },
+          {
+            "name": "我的包裹",
+            "file": "docs/my-parcels-web-annotated.html",
+            "icon": ""
+          },
+          {
+            "name": "包裹详情",
+            "file": "docs/parcel-detail-web-annotated.html",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "📱 APP用户端",
+        "pages": [
+          {
+            "name": "提交包裹",
+            "file": "docs/submit-parcel-app-annotated.html",
+            "icon": "📋"
+          },
+          {
+            "name": "我的包裹",
+            "file": "docs/my-parcels-app-annotated.html",
+            "icon": "📋"
+          },
+          {
+            "name": "包裹详情",
+            "file": "docs/parcel-detail-app-annotated.html",
+            "icon": "📋"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "member-management",
+    "name": "会员管理模块",
+    "desc": "会员注册、列表、详情完整管理，含 9 个数据 Tab 和收货地址实名认证，以及 PC/APP 用户端登录注册流程",
+    "docs": [
+      {
+        "name": "会员管理模块 PRD",
+        "file": "https://zcn9mbpydspc.feishu.cn/wiki/AbabwGMgpiOxYxkQZNNc5B2anBe",
+        "icon": "📎"
+      }
+    ],
+    "groups": [
+      {
+        "title": "后台管理",
+        "pages": [
+          {
+            "name": "会员列表页",
+            "file": "docs/member-list-annotated.html",
+            "icon": "📋"
+          },
+          {
+            "name": "会员详情页",
+            "file": "docs/member-detail-annotated.html",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "💻 PC用户端",
+        "pages": [
+          {
+            "name": "登录注册（网页版标注）",
+            "file": "docs/member-login-web-annotated.html",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": " APP用户端",
+        "pages": [
+          {
+            "name": "登录注册（APP标注）",
+            "file": "docs/member-login-app-annotated.html",
+            "icon": "📋"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sign-record",
+    "name": "无主件快递处理",
+    "desc": "仓库签收快递的识别码匹配机制，含签收记录管理和自动匹配流程",
+    "docs": [
+      {
+        "name": "无主件处理设计文档",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/CqizdIsQFo5z0AxrLK1clfdAn9A",
+        "icon": ""
+      }
+    ],
+    "groups": [
+      {
+        "title": "后台管理",
+        "pages": [
+          {
+            "name": "签收记录",
+            "file": "docs/sign-record-annotated.html",
+            "icon": "📦"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "value-added-service",
+    "name": "反向代购增值服务",
+    "desc": "代购订单增值服务全链路：平台服务与服务单管理、租户引用定价、用户购买与订单融合、服务合并推送集运",
+    "docs": [
+      {
+        "name": "增值服务需求文档",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/GxzidG4jKorWtzxnglQcY2P8nkd",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "🏢 平台侧",
+        "pages": [
+          {
+            "name": "增值服务列表页",
+            "file": "docs/vas-service-list.html",
+            "icon": "📋"
+          },
+          {
+            "name": "服务单列表页",
+            "file": "docs/vas-order-list.html",
+            "icon": "📋"
+          },
+          {
+            "name": "服务单详情页",
+            "file": "docs/vas-order-detail.html",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "🏪 租户侧",
+        "pages": [
+          {
+            "name": "我的增值服务页",
+            "file": "docs/vas-tenant-services.html",
+            "icon": "📋"
+          },
+          {
+            "name": "服务单列表页",
+            "file": "docs/vas-tenant-order-list.html",
+            "icon": "📋"
+          },
+          {
+            "name": "服务单详情页",
+            "file": "docs/vas-tenant-order-detail.html",
+            "icon": "📋"
+          },
+          {
+            "name": "代购订单详情",
+            "file": "docs/vas-tenant-order-info.html",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "💻 PC用户端",
+        "pages": [
+          {
+            "name": "购买增值服务页",
+            "file": "docs/vas-purchase.html",
+            "icon": "📋"
+          },
+          {
+            "name": "确认订单（融合）",
+            "file": "docs/vas-checkout.html",
+            "icon": "📋"
+          },
+          {
+            "name": "订单详情（融合）",
+            "file": "docs/vas-user-order-detail.html",
+            "icon": "📋"
+          },
+          {
+            "name": "仓库详情（融合）",
+            "file": "docs/vas-warehouse-detail.html",
+            "icon": "📋"
+          }
+        ]
+      }
+    ]
+  }
+]
