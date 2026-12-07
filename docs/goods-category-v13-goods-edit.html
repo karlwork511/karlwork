@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>后台 · 商品新增编辑</title>
+<style>
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: #333; background: #F5F7FA; height: 100vh; overflow: hidden; }
+.app-container { display: flex; flex-direction: column; height: 100vh; }
+.annotation-toolbar {
+    display: flex; align-items: center; justify-content: flex-end;
+    padding: 8px 16px; background: #fff; border-bottom: 1px solid #E4E7ED;
+    flex-shrink: 0; z-index: 100;
+}
+.toolbar-edit-btn {
+    padding: 6px 14px; border: 1px solid #DCDFE6; background: #fff; border-radius: 4px;
+    cursor: pointer; font-size: 13px; color: #333; display: flex; align-items: center; gap: 4px; transition: all 0.2s;
+}
+.toolbar-edit-btn:hover { border-color: #165DFF; color: #165DFF; }
+.preview-area { flex: 1; min-width: 0; overflow-y: auto; padding: 24px; position: relative; }
+.annotation-panel {
+    width: 300px; background: #F7F8FA; border-left: 1px solid #E4E7ED;
+    overflow-y: auto; flex-shrink: 0; transition: width 0.3s ease;
+}
+.annotation-panel.collapsed { width: 0; border-left: none; overflow: hidden; }
+.panel-header {
+    padding: 16px; font-size: 15px; font-weight: 600; color: #333;
+    border-bottom: 1px solid #E4E7ED; background: #F7F8FA; position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 8px;
+}
+.panel-toggle-btn {
+    width: 24px; height: 24px; border: none; background: #E8EAED; border-radius: 4px;
+    cursor: pointer; font-size: 12px; color: #666; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.panel-toggle-btn:hover { background: #DCDFE6; color: #333; }
+.panel-expand-btn {
+    position: fixed; top: 50%; right: 0; transform: translateY(-50%);
+    width: 36px; height: 48px; background: #165DFF; color: #fff; border: none;
+    border-radius: 8px 0 0 8px; cursor: pointer; font-size: 18px; z-index: 999; display: none;
+    box-shadow: -2px 2px 8px rgba(0,0,0,0.15);
+}
+.panel-expand-btn.show { display: block; }
+.panel-expand-btn:hover { background: #0E42D2; }
+.annotation-item { padding: 14px 16px; border-bottom: 1px solid #E4E7ED; cursor: pointer; transition: background 0.2s; }
+.annotation-item:hover { background: #EEF0F3; }
+.annotation-item.active { background: #E8F3FF; }
+.annotation-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.annotation-badge {
+    width: 22px; height: 22px; border-radius: 50%; background: #165DFF; color: #fff;
+    font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.annotation-title { font-size: 14px; font-weight: 600; color: #333; }
+.annotation-summary { font-size: 12px; color: #666; line-height: 1.6; padding-left: 32px; }
+.anno-marker {
+    position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%;
+    background: #165DFF; color: #fff; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0.5; transition: all 0.2s ease; cursor: pointer; z-index: 9999; user-select: none;
+}
+.anno-marker.highlight, .anno-marker:hover { opacity: 1; transform: scale(1.2); box-shadow: 0 2px 8px rgba(22, 93, 255, 0.4); }
+.modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5);
+    display: none; align-items: center; justify-content: center; z-index: 1000;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+    background: #fff; border-radius: 8px; width: 560px; max-height: 80vh;
+    display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.15); overflow: hidden;
+}
+.modal-header {
+    padding: 18px 24px; border-bottom: 1px solid #E4E7ED;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.modal-title { font-size: 16px; font-weight: 600; color: #333; }
+.modal-close { width: 28px; height: 28px; border: none; background: transparent; font-size: 20px; color: #999; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.modal-close:hover { color: #333; }
+.modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+.modal-footer { padding: 14px 24px; border-top: 1px solid #E4E7ED; display: flex; justify-content: flex-end; gap: 10px; }
+.detail-table { width: 100%; border-collapse: collapse; }
+.detail-table th {
+    background: #FAFAFA; width: 100px; padding: 12px 16px; text-align: left;
+    font-size: 13px; font-weight: 600; color: #666; border: 1px solid #E4E7ED; vertical-align: top;
+}
+.detail-table td { padding: 12px 16px; font-size: 13px; color: #333; border: 1px solid #E4E7ED; line-height: 1.7; }
+.detail-table textarea {
+    width: 100%; min-height: 80px; padding: 8px 12px; border: 1px solid #DCDFE6; border-radius: 4px;
+    font-size: 13px; font-family: inherit; line-height: 1.6; resize: vertical; outline: none;
+}
+.detail-table textarea:focus { border-color: #165DFF; }
+.btn {
+    padding: 8px 16px; border-radius: 4px; font-size: 13px; cursor: pointer;
+    border: 1px solid transparent; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: #165DFF; color: #fff; }
+.btn-primary:hover { background: #0E42D2; }
+.btn-default { background: #fff; border-color: #DCDFE6; color: #666; }
+.btn-default:hover { border-color: #165DFF; color: #165DFF; }
+.btn-danger { background: #fff; border-color: #F53F3F; color: #F53F3F; }
+.btn-danger:hover { background: #F53F3F; color: #fff; }
+.anno-flash { animation: flashHighlight 1.5s ease-out; }
+@keyframes flashHighlight {
+    0% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.6); }
+    100% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0); }
+}
+/* ===== 布局补全：工具栏独占一行，左侧原型与右侧面板左右分栏 ===== */
+.app-container { flex-direction: row; flex-wrap: wrap; }
+.annotation-toolbar { flex: 0 0 100%; }
+.preview-area { height: calc(100vh - 49px); }
+.annotation-panel { height: calc(100vh - 49px); }
+[id^="anno-"] { position: relative; }
+
+
+:root{
+  --ab:#0fa98a; --ab-d:#0b8a70; --ab-soft:#e8f7f3;
+  --side:#101828; --side-2:#1b2638;
+  --ink:#1f2937; --ink2:#667085; --ink3:#98a2b3;
+  --line:#e5e7eb; --bg:#f3f5f8;
+}
+.page-container{min-height:calc(100vh - 49px);background:var(--bg);}
+.admin{display:flex;min-height:calc(100vh - 49px);}
+.side{width:198px;flex:none;background:var(--side);color:#cbd5e1;padding-bottom:24px;}
+.side-logo{height:58px;display:flex;align-items:center;gap:9px;padding:0 18px;color:#fff;border-bottom:1px solid rgba(255,255,255,.07);}
+.side-logo .lg{width:28px;height:28px;border-radius:8px;background:var(--ab);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;}
+.side-logo b{font-size:15px;letter-spacing:.2px;}
+.side-logo span{font-size:11px;color:#8b98ab;display:block;font-weight:400;}
+.side-shop{margin:14px 12px 8px;padding:9px 10px;background:var(--side-2);border-radius:6px;font-size:12px;color:#e5e7eb;display:flex;justify-content:space-between;align-items:center;}
+.side-shop small{color:#7f8ea3;}
+.nav-group{padding:0 10px;}
+.nav-item{height:36px;display:flex;align-items:center;gap:9px;padding:0 10px;border-radius:6px;font-size:13px;color:#b6c2d2;margin:2px 0;white-space:nowrap;}
+.nav-item .ico{width:15px;text-align:center;opacity:.8;}
+.nav-item.sub{padding-left:34px;height:32px;font-size:12.5px;}
+.nav-item.active{background:var(--ab);color:#fff;font-weight:600;}
+.nav-item.parent{color:#e5e7eb;font-weight:600;}
+.nav-caret{margin-left:auto;font-size:10px;color:#7f8ea3;}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{height:58px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex:none;}
+.topbar h1{font-size:16px;font-weight:600;}
+.topbar h1 small{font-size:12px;color:var(--ink3);font-weight:400;margin-left:10px;}
+.top-right{display:flex;align-items:center;gap:16px;font-size:12px;color:var(--ink2);}
+.top-right .lang{border:1px solid var(--line);padding:3px 8px;border-radius:4px;}
+.avatar{width:26px;height:26px;border-radius:50%;background:#dff3ee;color:var(--ab-d);display:inline-flex;align-items:center;justify-content:center;font-weight:700;margin-right:6px;}
+.tabs-bar{background:#fff;padding:0 20px;border-bottom:1px solid var(--line);display:flex;gap:26px;flex:none;}
+.tab{height:44px;display:flex;align-items:center;font-size:13.5px;color:var(--ink2);border-bottom:2px solid transparent;}
+.tab.active{color:var(--ab-d);border-bottom-color:var(--ab);font-weight:600;}
+.content{padding:16px 20px 48px;flex:1;}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;}
+.card-pad{padding:16px;}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px;}
+.metric{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.15s;}
+.metric:hover{border-color:var(--ab);box-shadow:0 2px 10px rgba(15,169,138,.08);}
+.metric .mi{width:38px;height:38px;border-radius:9px;background:var(--ab-soft);color:var(--ab-d);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none;}
+.metric.warn .mi{background:#fff4e5;color:#d97706;}
+.metric .mv{font-size:22px;font-weight:700;line-height:1.2;}
+.metric .ml{font-size:12px;color:var(--ink2);margin-top:2px;}
+.metric .go{margin-left:auto;color:var(--ink3);font-size:12px;}
+.filter-card{padding:14px 16px 6px;margin-bottom:14px;}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:150px;}
+.fld label{font-size:12px;color:var(--ink2);}
+.inp,.sel{height:32px;border:1px solid #d7dce3;border-radius:5px;padding:0 10px;font-size:12.5px;color:var(--ink);background:#fff;outline:none;min-width:0;}
+.inp::placeholder{color:#aab2bd;}
+.inp:focus,.sel:focus{border-color:var(--ab);}
+.fld.wide{min-width:210px;}
+.filter-actions{display:flex;gap:8px;padding-bottom:8px;}
+.btn-a{height:32px;padding:0 14px;border-radius:5px;font-size:12.5px;display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;white-space:nowrap;}
+.btn-a.primary{background:var(--ab);color:#fff;}
+.btn-a.primary:hover{background:var(--ab-d);}
+.btn-a.ghost{background:#fff;border-color:#d7dce3;color:#475467;}
+.btn-a.ghost:hover{border-color:var(--ab);color:var(--ab-d);}
+.btn-a.danger-ghost{background:#fff;border-color:#f3c2c2;color:#d92d20;}
+.btn-a.sm{height:26px;padding:0 9px;font-size:12px;}
+.toolbar-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.toolbar-row .spacer{flex:1;}
+.panel-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.panel-title small{font-weight:400;color:var(--ink3);font-size:12px;}
+.table-wrap{overflow-x:auto;}
+table.tb{width:100%;border-collapse:collapse;font-size:12.5px;}
+.tb th{background:#fafbfc;color:#667085;font-weight:600;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;}
+.tb td{padding:10px 8px;border-bottom:1px solid #eef0f3;vertical-align:middle;color:#344054;}
+.tb tr:last-child td{border-bottom:none;}
+.tb tr:hover td{background:#fcfdfd;}
+.tb tr.level1 td{background:#f8fafb;font-weight:600;}
+.tb tr.level1:hover td{background:#f3f8f7;}
+.expand{display:inline-block;width:16px;color:#667085;cursor:pointer;transition:.15s;}
+.expand.collapsed{transform:rotate(-90deg);}
+.cat-name{display:inline-flex;align-items:center;gap:7px;}
+.cat-name .thumb{width:34px;height:34px;border-radius:6px;object-fit:cover;background:linear-gradient(135deg,#dff3ee,#eef7ff);display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none;border:1px solid #edf0f2;}
+.cat-name .no-img{border:1px dashed #f0b429;background:#fffbeb;}
+.sub-indent{padding-left:42px !important;}
+.tag-a{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;background:#f2f4f7;color:#475467;font-size:11.5px;margin:1px 4px 1px 0;white-space:nowrap;}
+.tag-a.green{background:var(--ab-soft);color:var(--ab-d);}
+.tag-a.orange{background:#fff4e5;color:#b54708;}
+.tag-a.red{background:#fef3f2;color:#b42318;}
+.tag-a.blue{background:#eff4ff;color:#3538cd;}
+.tag-a.purple{background:#f4f3ff;color:#5925dc;}
+.status{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap;}
+.status .dot{width:6px;height:6px;border-radius:50%;background:#12b76a;}
+.status.off{color:#98a2b3;}.status.off .dot{background:#c0c6cf;}
+.status.warn{color:#b54708;}.status.warn .dot{background:#f79009;}
+.row-actions{display:flex;gap:8px;white-space:nowrap;}
+.link{color:var(--ab-d);cursor:pointer;font-size:12px;}
+.link.muted{color:#98a2b3;cursor:not-allowed;}
+.link.red{color:#d92d20;}
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px;font-size:12px;color:var(--ink2);}
+.pager .pg{min-width:26px;height:26px;border:1px solid var(--line);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:#fff;}
+.pager .pg.on{border-color:var(--ab);color:var(--ab-d);}
+.notice{display:flex;gap:9px;align-items:flex-start;padding:10px 14px;border-radius:7px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12px;line-height:1.7;margin-top:12px;}
+.notice.info{background:#eff8ff;border-color:#b2ddff;color:#175cd3;}
+.notice .ni{flex:none;}
+.product-cell{display:flex;gap:10px;align-items:center;min-width:250px;}
+.product-cell .pimg{width:44px;height:44px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,#eef2f6,#f8fafc);border:1px solid #eef0f3;}
+.product-cell .pt{font-size:12.5px;line-height:1.45;max-width:250px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#1d2939;}
+.product-cell .pm{font-size:11px;color:#98a2b3;margin-top:3px;}
+.price{color:#d92d20;font-weight:600;white-space:nowrap;}
+.mini-switch{width:34px;height:19px;border-radius:99px;background:#12b76a;position:relative;display:inline-block;vertical-align:middle;}
+.mini-switch:after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:2px;right:2px;}
+.mini-switch.off{background:#d0d5dd;}
+.mini-switch.off:after{right:auto;left:2px;}
+.check{width:14px;height:14px;border:1px solid #d0d5dd;border-radius:3px;display:inline-block;vertical-align:middle;background:#fff;}
+.check.on{background:var(--ab);border-color:var(--ab);position:relative;}
+.check.on:after{content:"✓";color:#fff;font-size:10px;position:absolute;top:-2px;left:2px;}
+/* 原型内弹窗：只覆盖左侧产品区 */
+.mask{position:absolute;inset:0;background:rgba(16,24,40,.48);z-index:400;display:flex;justify-content:center;align-items:flex-start;padding:34px 24px 60px;}
+.proto-modal{background:#fff;border-radius:10px;width:760px;max-width:100%;box-shadow:0 18px 48px rgba(16,24,40,.22);max-height:calc(100vh - 120px);display:flex;flex-direction:column;}
+.proto-modal.wide{width:900px;}
+.pm-head{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex:none;}
+.pm-head h3{font-size:15px;font-weight:600;}
+.pm-head .x{color:#98a2b3;font-size:20px;line-height:1;}
+.pm-body{padding:20px 22px;overflow-y:auto;}
+.pm-foot{padding:13px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;flex:none;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 18px;}
+.form-item{display:flex;flex-direction:column;gap:6px;}
+.form-item.full{grid-column:1/-1;}
+.form-item > label{font-size:12.5px;color:#475467;}
+.form-item > label .req{color:#f04438;margin-right:3px;}
+.form-item .inp,.form-item .sel{height:35px;}
+.form-item textarea.inp{height:auto;padding:8px 10px;resize:vertical;min-height:64px;}
+.hint{font-size:11.5px;color:#98a2b3;line-height:1.6;}
+.char-count{text-align:right;font-size:11px;color:#98a2b3;}
+.lang-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;}
+.lang-tab{padding:7px 14px;font-size:12.5px;color:#667085;border-bottom:2px solid transparent;}
+.lang-tab.on{color:var(--ab-d);border-color:var(--ab);font-weight:600;}
+.lang-tab .dot-req{color:#f04438;margin-left:3px;}
+.upload-box{width:120px;height:120px;border:1px dashed #cbd2dc;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#98a2b3;font-size:11.5px;background:#fafbfc;}
+.upload-box .plus{font-size:24px;color:#98a2b3;line-height:1;}
+.upload-preview{width:120px;height:120px;border-radius:8px;background:linear-gradient(135deg,#dff3ee,#eaf2ff);display:flex;align-items:center;justify-content:center;font-size:46px;border:1px solid #e5e7eb;}
+.steps{display:flex;align-items:center;margin-bottom:20px;}
+.step{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#98a2b3;}
+.step .num{width:22px;height:22px;border-radius:50%;background:#f2f4f7;color:#98a2b3;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.step.on{color:var(--ab-d);font-weight:600;}.step.on .num{background:var(--ab);color:#fff;}
+.step.done{color:var(--ab-d);}.step.done .num{background:var(--ab-soft);color:var(--ab-d);}
+.step-line{width:54px;height:1px;background:#e5e7eb;margin:0 12px;}
+.upload-drop{border:1.5px dashed #b8c2cf;border-radius:8px;padding:26px;text-align:center;background:#fafbfc;}
+.upload-drop .big{font-size:30px;margin-bottom:8px;}
+.result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0;}
+.rs{border:1px solid var(--line);border-radius:7px;padding:10px 8px;background:#fff;}
+.rs b{font-size:20px;display:block;line-height:1.3;}
+.rs span{font-size:11.5px;color:var(--ink2);}
+.rs.ok b{color:#079455;}.rs.err b{color:#d92d20;}
+.cascader{display:flex;gap:8px;}
+.cascader .sel{flex:1;}
+.link-recognize{display:flex;gap:10px;align-items:flex-end;background:#f8fafb;border:1px solid #edf0f3;border-radius:7px;padding:12px;margin-bottom:16px;}
+.link-recognize .fld{flex:1;}
+
+#anno-2 .pm-head{padding-right:46px}
+#anno-3{padding-right:26px}
+#anno-4{padding-right:26px}
+#anno-5{padding-right:40px}
+
+</style>
+</head>
+<body>
+<div class="app-container">
+    <div class="annotation-toolbar" id="annotation-toolbar">
+        <button class="toolbar-edit-btn" onclick="openEditMode()" title="编辑标注">✏️ 编辑标注</button>
+    </div>
+    <div class="preview-area">
+<div class="page-container" id="anno-1">
+<div class="admin">
+  <aside class="side">
+    <div class="side-logo"><span class="lg">S</span><div><b>SztBuy</b><span>统一管理端</span></div></div>
+    <div class="side-shop"><span>🏪 店长后台</span><small>主账号</small></div>
+    <div class="nav-group">
+      <div class="nav-item "><span class="ico">▦</span>工作台</div>
+      <div class="nav-item parent"><span class="ico">▤</span>订单中心</div>
+      <div class="nav-item "><span class="ico">📦</span>包裹管理</div>
+      <div class="nav-item "><span class="ico">👥</span>客户中心</div>
+      <div class="nav-item "><span class="ico">¥</span>资金中心</div>
+      <div class="nav-item parent"><span class="ico">⚙</span>运营中心</div>
+      <div class="nav-item sub">用户管理</div><div class="nav-item sub">菜单管理</div><div class="nav-item sub">活动页配置</div><div class="nav-item sub">消息触达列表</div><div class="nav-item sub">自定义运营配置</div><div class="nav-item sub">优惠券管理</div><div class="nav-item sub active">商品库</div><div class="nav-item sub">旧用户邮箱</div><div class="nav-item sub">商品标签</div><div class="nav-item sub">推广联盟</div><div class="nav-item sub">店铺公告</div><div class="nav-item sub">文章管理</div>
+      <div class="nav-item "><span class="ico">🛠</span>系统设置</div>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <h1>商品库 <small>商品与分类配置</small></h1>
+      <div class="top-right">
+        <span>🧰 翻译工具</span><span>🛡 安全会话</span><span class="lang">中文 ⌄</span>
+        <span><i class="avatar">A</i>admin</span><span>退出登录</span>
+      </div>
+    </header>
+    <div class="tabs-bar">
+      <div class="tab active">商品库</div>
+      <div class="tab">商品分类</div>
+      <div class="tab">商品标签</div>
+    </div>
+    <div class="content">
+<div class="card" style="opacity:.6;pointer-events:none;">
+  <div class="table-wrap"><table class="tb"><thead><tr><th>商品信息</th><th>价格</th><th>分类</th><th>标签</th><th>状态</th></tr></thead>
+  <tbody><tr><td>日系纯棉短袖T恤</td><td>¥59.00</td><td>男装 / T恤</td><td>男装、夏季</td><td>已上架</td></tr>
+  <tr><td>宽松休闲裤男</td><td>¥42.50</td><td>未归类</td><td>男装</td><td>已上架</td></tr></tbody></table></div>
+</div>
+<div class="mask">
+  <div class="proto-modal wide" id="anno-2">
+    <div class="anno-marker" data-id="2">2</div>
+    <div class="pm-head"><h3>编辑商品</h3><span class="x">×</span></div>
+    <div class="pm-body">
+      <div class="link-recognize">
+        <div class="fld"><label>商品链接识别</label><input class="inp" placeholder="粘贴淘宝 / 1688 / 微店商品链接" value="https://item.taobao.com/item.htm?id=***"></div>
+        <button class="btn-a primary">识别并填充</button>
+        <span class="hint" style="padding-bottom:8px;">链接识别不会自动选择商品分类，需人工确认</span>
+      </div>
+      <div class="form-grid">
+        <div class="form-item"><label>来源平台</label><select class="sel"><option>淘宝</option><option>1688</option><option>微店</option></select></div>
+        <div class="form-item"><label>来源商品编号</label><input class="inp" value="TB20261203001"></div>
+        <div class="form-item full"><label>商品标题</label><input class="inp" value="日系纯棉短袖T恤 夏季新款宽松打底衫"></div>
+        <div class="form-item full"><label>来源链接</label><input class="inp" value="https://item.taobao.com/item.htm?id=***"></div>
+        <div class="form-item"><label>主图</label><div style="display:flex;gap:10px;align-items:center;"><div class="upload-preview" style="width:64px;height:64px;font-size:28px;">👕</div><button class="btn-a ghost sm">更换主图</button></div></div>
+        <div class="form-item"><label>店铺</label><input class="inp" value="原点服饰专营店"></div>
+        <div class="form-item"><label>价格</label><input class="inp" value="59.00"></div>
+        <div class="form-item"><label>库存</label><input class="inp" value="320"></div>
+
+        <div class="form-item full" id="anno-3">
+          <div class="anno-marker" data-id="3">3</div>
+          <label><span class="req">*</span>商品分类</label>
+          <div class="cascader">
+            <select class="sel"><option>男装</option><option>女装</option></select>
+            <select class="sel"><option>T恤</option><option>衬衫</option><option>裤装</option></select>
+          </div>
+          <span class="hint">只能选择启用中的二级分类；不允许只选一级。若原分类已停用，保存前必须改选启用分类</span>
+        </div>
+
+        <div class="form-item full" id="anno-4">
+          <div class="anno-marker" data-id="4">4</div>
+          <label>商品标签</label>
+          <input class="inp" value="男装, 夏季, 纯棉">
+          <span class="hint">标签与分类互不影响，可继续用于运营活动、风格标记和独立筛选</span>
+        </div>
+
+        <div class="form-item"><label>热度分</label><input class="inp" value="982"></div>
+        <div class="form-item"><label>基础销量</label><input class="inp" value="120"></div>
+        <div class="form-item"><label>上下架</label><select class="sel"><option>上架</option><option>下架</option></select></div>
+        <div class="form-item"><label>识别状态</label><select class="sel"><option>已识别</option><option>待识别</option></select></div>
+        <div class="form-item full"><label>运营备注</label><textarea class="inp">夏季主推款，分类归入 T 恤</textarea></div>
+      </div>
+    </div>
+    <div class="pm-foot" id="anno-5">
+      <div class="anno-marker" data-id="5">5</div>
+      <button class="btn-a ghost" style="margin-right:auto;color:#d92d20;">清除分类</button>
+      <button class="btn-a ghost">取消</button>
+      <button class="btn-a primary">保存</button>
+    </div>
+  </div>
+</div>
+</div>
+  </main>
+</div></div>
+    </div>
+    <div class="annotation-panel" id="annotation-panel">
+        <div class="panel-header">
+            <button class="panel-toggle-btn" onclick="togglePanel()" title="收起面板">◀</button>
+            <span>📌 标注说明</span>
+        </div>
+        <div id="annotation-list"></div>
+    </div>
+    <button class="panel-expand-btn" id="panel-expand-btn" onclick="togglePanel()" title="展开标注面板">📌</button>
+</div>
+
+<div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="modal-title">标注详情</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <table class="detail-table" id="detail-table"></table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-default btn-danger" id="delete-btn" style="display:none; margin-right:auto;" onclick="deleteAnnotation()">删除标注</button>
+            <button class="btn btn-default" id="reset-btn" style="display:none;" onclick="resetAnnotation()">重置</button>
+            <button class="btn btn-default" id="export-btn" onclick="exportAnnotatedHTML()">导出HTML</button>
+            <button class="btn btn-default" id="edit-btn" onclick="toggleEdit()">编辑</button>
+            <button class="btn btn-primary" id="save-btn" style="display:none;" onclick="saveAnnotation()">保存</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="manage-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">📌 标注管理</div>
+            <button class="modal-close" onclick="closeManageModal()">×</button>
+        </div>
+        <div class="modal-body" id="manage-modal-body"></div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeManageModal();addAnnotation()">+ 新增标注</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+const STORAGE_KEY = 'annotated-prototype-goods-edit';
+let currentAnnotation = null;
+let isEditing = false;
+let customAnnotations = null;
+
+const annotations = [
+  {
+    "id": 1,
+    "title": "页面总说明",
+    "summary": "新增与编辑商品沿用现有弹窗和字段，仅把商品分类改为必选的两级级联。",
+    "target": "#anno-1",
+    "showMarker": false,
+    "type": "overview",
+    "detail": {
+      "feature": "维护商品基础信息、价格库存、标签、销量与上下架状态，并指定唯一的二级分类归属。",
+      "business": "一个商品只能归属一个二级分类；商品标签保持独立。链接识别、价格库存抓取和现有商品字段不因本次改造改变。"
+    }
+  },
+  {
+    "id": 2,
+    "title": "商品弹窗",
+    "summary": "新增与编辑共用；链接识别只填充商品信息，不自动填分类。",
+    "target": "#anno-2",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "在同一个弹窗内完成商品信息确认、分类选择和标签维护，兼容链接识别后的快速入库。",
+      "interaction": "粘贴链接并识别后回填来源、标题、主图、价格等信息，分类始终留空由人工选择；编辑时回填现有分类与标签。字段较多时弹窗内容区独立滚动，底部取消与保存操作固定可见。",
+      "state": "保存失败时保留已填内容；保存中禁止重复提交。商品已挂分类被停用时，编辑弹窗展示原分类并标注已停用。",
+      "exception": "当前租户没有启用中的二级分类时，分类选择置灰，并提示先去商品分类创建或启用二级，同时提供跳转入口。"
+    }
+  },
+  {
+    "id": 3,
+    "title": "商品分类级联",
+    "summary": "先选一级、再选二级，只能落到启用中的二级。",
+    "target": "#anno-3",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "为商品指定唯一叶子类目，作为用户端分类列表的数据来源。",
+      "display": "一级与二级组成两级级联；切换一级后清空不属于该一级的二级选择。已停用分类不出现在可选项中。",
+      "business": "商品分类为必填，不允许只选一级；保存时再次校验分类属于当前租户、层级为二级且处于启用状态。",
+      "exception": "编辑时若原分类已停用或其上级已停用，保留显示并提示，保存时必须改选启用分类；不会自动改挂到其他分类。"
+    }
+  },
+  {
+    "id": 4,
+    "title": "商品标签",
+    "summary": "标签保持现有交互，与分类完全独立。",
+    "target": "#anno-4",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "用于运营灵活标记和商品库独立筛选。",
+      "business": "标签不参与用户端一级导航、二级宫格和分类商品列表的归属判断；修改分类不会影响标签，反之亦然。"
+    }
+  },
+  {
+    "id": 5,
+    "title": "保存与清除分类",
+    "summary": "新增加编辑保存均校验分类；清除分类仅编辑态可见。",
+    "target": "#anno-5",
+    "showMarker": true,
+    "type": "area",
+    "detail": {
+      "feature": "在提交前最后确认商品分类有效，避免产生新的未归类商品。",
+      "interaction": "点击保存时分类为空则拦截，并提示请选择商品分类；清除分类后界面变为未选择状态，仍需重新选择才能保存。",
+      "business": "清除分类不会删除商品，也不影响历史订单；保存成功后商品按新分类出现在前台对应列表。",
+      "exception": "若保存时分类刚被其他运营停用，需重新选择后再提交，避免写入无效归属。"
+    }
+  }
+];
+
+const DETAIL_LABELS = {
+    feature: '功能说明',
+    display: '字段/展示规则',
+    interaction: '交互规则',
+    business: '业务规则',
+    state: '状态说明',
+    exception: '异常/边界',
+    copywriting: '文案规范'
+};
+
+function loadCustomAnnotations() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) customAnnotations = JSON.parse(saved);
+    } catch(e) {}
+}
+function getActiveAnnotations() { return customAnnotations || annotations; }
+function renderAnnotationList() {
+    const list = document.getElementById('annotation-list');
+    const data = getActiveAnnotations();
+    list.innerHTML = data.map(item => `
+        <div class="annotation-item" data-id="${item.id}" onclick="handleAnnotationClick(${item.id})" onmouseenter="highlightMarker(${item.id})" onmouseleave="unhighlightMarker(${item.id})">
+            <div class="annotation-header">
+                <div class="annotation-badge">${item.id}</div>
+                <div class="annotation-title">${item.title}</div>
+            </div>
+            <div class="annotation-summary">${item.summary}</div>
+        </div>
+    `).join('');
+}
+function highlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.add('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.add('active');
+}
+function unhighlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.remove('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.remove('active');
+}
+document.querySelectorAll('.anno-marker').forEach(marker => {
+    marker.addEventListener('mouseenter', () => highlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('mouseleave', () => unhighlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('click', (e) => { e.stopPropagation(); showDetail(parseInt(marker.dataset.id)); });
+});
+function handleAnnotationClick(id) {
+    scrollToAnnotation(id);
+    setTimeout(() => showDetail(id), 300);
+}
+function scrollToAnnotation(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item) return;
+    const target = document.querySelector(item.target);
+    const previewArea = document.querySelector('.preview-area');
+    if (target && previewArea) {
+        const targetTop = target.offsetTop - 20;
+        previewArea.scrollTo({ top: targetTop, behavior: 'smooth' });
+        target.classList.remove('anno-flash');
+        void target.offsetWidth;
+        target.classList.add('anno-flash');
+        setTimeout(() => target.classList.remove('anno-flash'), 1500);
+    }
+}
+function showDetail(id) {
+    const item = getActiveAnnotations().find(a => a.id === id);
+    if (!item) return;
+    currentAnnotation = item;
+    isEditing = false;
+    document.getElementById('modal-title').textContent = `${item.id}. ${item.title}`;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = customAnnotations ? 'inline-flex' : 'none';
+    document.getElementById('delete-btn').style.display = (id !== 1) ? 'inline-flex' : 'none';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function renderDetailTable(item) {
+    const detail = item.detail;
+    const rows = [];
+    const moduleOrder = ['feature', 'display', 'interaction', 'business', 'state', 'exception', 'copywriting'];
+    moduleOrder.forEach(key => {
+        if (detail[key]) rows.push({ label: DETAIL_LABELS[key], value: detail[key], key: key });
+    });
+    const table = document.getElementById('detail-table');
+    if (isEditing) {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td><textarea data-key="${row.key}">${row.value}</textarea></td></tr>
+        `).join('');
+    } else {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td>${row.value.replace(/\n/g, '<br>')}</td></tr>
+        `).join('');
+    }
+}
+function toggleEdit() {
+    isEditing = !isEditing;
+    renderDetailTable(currentAnnotation);
+    document.getElementById('edit-btn').style.display = isEditing ? 'none' : 'inline-flex';
+    document.getElementById('save-btn').style.display = isEditing ? 'inline-flex' : 'none';
+}
+function saveAnnotation() {
+    const textareas = document.querySelectorAll('#detail-table textarea');
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const item = customAnnotations.find(a => a.id === currentAnnotation.id);
+    if (!item) return;
+    textareas.forEach(ta => { item.detail[ta.dataset.key] = ta.value; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    currentAnnotation = item;
+    isEditing = false;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'inline-flex';
+    renderAnnotationList();
+    const btn = document.getElementById('save-btn');
+    const original = btn.textContent;
+    btn.textContent = '已保存 ✓';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+}
+function resetAnnotation() {
+    if (!confirm('确定要重置为原始内容吗？所有自定义修改都会丢失。')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    customAnnotations = null;
+    const original = annotations.find(a => a.id === currentAnnotation.id);
+    currentAnnotation = original;
+    isEditing = false;
+    renderDetailTable(original);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'none';
+    renderAnnotationList();
+}
+function closeModal() { document.getElementById('detail-modal').classList.remove('show'); }
+document.getElementById('detail-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeModal(); closeManageModal(); } });
+const PANEL_STATE_KEY = STORAGE_KEY + '-panel';
+function initPanelState() {
+    try {
+        const collapsed = localStorage.getItem(PANEL_STATE_KEY) === '1';
+        if (collapsed) {
+            document.getElementById('annotation-panel').classList.add('collapsed');
+            document.getElementById('panel-expand-btn').classList.add('show');
+        }
+    } catch(e) {}
+}
+function togglePanel() {
+    const panel = document.getElementById('annotation-panel');
+    const expandBtn = document.getElementById('panel-expand-btn');
+    const isCollapsed = panel.classList.toggle('collapsed');
+    expandBtn.classList.toggle('show', isCollapsed);
+    try { localStorage.setItem(PANEL_STATE_KEY, isCollapsed ? '1' : '0'); } catch(e) {}
+}
+function openEditMode() {
+    const data = getActiveAnnotations();
+    let listHtml = '<div style="display:flex;flex-direction:column;gap:0;">';
+    data.forEach(item => {
+        listHtml += `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #E4E7ED;">
+            <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;" onclick="closeManageModal();showDetail(${item.id})">
+                <div class="annotation-badge">${item.id}</div>
+                <div style="font-size:14px;font-weight:600;color:#333;">${item.title}</div>
+                <div style="font-size:12px;color:#999;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.summary}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+                <button class="btn btn-default" style="padding:4px 12px;font-size:12px;" onclick="closeManageModal();showDetail(${item.id});setTimeout(()=>toggleEdit(),100)">编辑</button>
+                ${item.id !== 1 ? `<button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="deleteAnnotationById(${item.id})">删除</button>` : ''}
+            </div>
+        </div>`;
+    });
+    listHtml += '</div>';
+    document.getElementById('manage-modal-body').innerHTML = listHtml;
+    document.getElementById('manage-modal').classList.add('show');
+}
+function closeManageModal() { document.getElementById('manage-modal').classList.remove('show'); }
+function deleteAnnotationById(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item || item.id === 1) return;
+    if (!confirm(`确定要删除标注「${item.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== id);
+    customAnnotations.forEach((a, i) => { a.id = i + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    openEditMode();
+}
+function addAnnotation() {
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const newId = customAnnotations.length + 1;
+    const newItem = {
+        id: newId, title: '新标注 ' + newId, summary: '点击编辑修改标注内容...',
+        target: '#anno-' + newId, showMarker: true, type: 'area',
+        detail: { feature: '请填写功能说明...' }
+    };
+    customAnnotations.push(newItem);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    closeManageModal();
+    currentAnnotation = newItem;
+    isEditing = true;
+    document.getElementById('modal-title').textContent = `${newItem.id}. ${newItem.title}`;
+    renderDetailTable(newItem);
+    document.getElementById('edit-btn').style.display = 'none';
+    document.getElementById('save-btn').style.display = 'inline-flex';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'inline-flex';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function deleteAnnotation() {
+    if (!currentAnnotation || currentAnnotation.id === 1) return;
+    if (!confirm(`确定要删除标注「${currentAnnotation.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== currentAnnotation.id);
+    customAnnotations.forEach((item, index) => { item.id = index + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    closeModal();
+    renderAnnotationList();
+}
+function exportAnnotatedHTML() {
+    const activeData = getActiveAnnotations();
+    const originalHTML = document.documentElement.outerHTML;
+    const dataStr = JSON.stringify(activeData, null, 2);
+    const replacement = 'const annotations = ' + dataStr + ';';
+    const newHTML = originalHTML.replace(/const annotations = \[[\s\S]*?\n\];/, replacement);
+    const blob = new Blob([newHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const title = document.title || '带标注原型';
+    const date = new Date().toISOString().slice(0,10).replace(/-/g, '');
+    a.download = `${title}_${date}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    const btn = document.getElementById('export-btn');
+    const original = btn.textContent;
+    btn.textContent = '导出成功 ✓';
+    setTimeout(() => { btn.textContent = original; }, 2000);
+}
+loadCustomAnnotations();
+renderAnnotationList();
+initPanelState();
+
+</script>
+<script>
+
+</script>
+</body>
+</html>
