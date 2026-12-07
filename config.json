@@ -3,7 +3,13 @@
     "id": "goods-category",
     "name": "商品库两级分类打通",
     "desc": "严格两级分类配置、商品唯一二级挂接与商城页联动；含后台配置、PC/移动商城及全部分类抽屉，PRD v1.3",
-    "docs": [],
+    "docs": [
+      {
+        "name": "商品库两级分类打通 PRD v1.3（飞书）",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/RJbIdtfEHoxqn3xAgalcx24snod",
+        "icon": "📄"
+      }
+    ],
     "groups": []
   },
   {
