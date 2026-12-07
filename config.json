@@ -38,6 +38,11 @@
             "name": "PC 商城页",
             "file": "docs/goods-category-v13-shop-pc.html",
             "icon": "🖥️"
+          },
+          {
+            "name": "移动端商城页",
+            "file": "docs/goods-category-v13-shop-mobile.html",
+            "icon": "📱"
           }
         ]
       }
