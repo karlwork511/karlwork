@@ -2,7 +2,7 @@
 {
   "id": "haul-review-reward",
   "name": "晒单返福利（营销工具）",
-  "desc": "运营中心营销工具新增晒单返福利：后台三 Tab（审核列表含审核/追加/详情/导出、规则配置、晒单返利黑名单）+ 用户端提交晒单与我的晒单；一期不含数据统计与活动排期，PRD v1.0",
+  "desc": "运营中心营销工具新增晒单返福利：后台三 Tab（审核列表含审核/追加/详情/导出、规则配置、晒单返利黑名单）+ 用户端晒单活动页与会员中心我的晒单；一期不含数据统计与活动排期，PRD v1.0",
   "docs": [
     {
       "name": "晒单返福利 PRD v1.0（飞书）",
@@ -12,12 +12,27 @@
   ],
   "groups": [
     {
-      "title": "原型",
+      "title": "运营后台",
       "pages": [
         {
           "name": "标注原型（入口页 + 四个 Tab + 业务弹窗）",
           "file": "docs/haul-review-reward-annotated-20261208.html",
           "icon": "🗂️"
+        }
+      ]
+    },
+    {
+      "title": "用户端",
+      "pages": [
+        {
+          "name": "晒单活动页（参与说明 + 提交晒单）",
+          "file": "docs/haul-reward-user-entry-20261208.html",
+          "icon": "📱"
+        },
+        {
+          "name": "会员中心 · 我的晒单",
+          "file": "docs/haul-reward-user-mine-20261208.html",
+          "icon": "📱"
         }
       ]
     }
