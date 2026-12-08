@@ -1,0 +1,2010 @@
+<!DOCTYPE html><html lang="zh-CN"><head><!-- Coze Coding Analytics -->
+<script>
+(function(){
+  function randomUUID(){
+    if(typeof crypto!=="undefined"&&typeof crypto.randomUUID==="function"){
+      return crypto.randomUUID();
+    }
+    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g,function(c){
+      return(+c^(crypto.getRandomValues(new Uint8Array(1))[0]&(15>>(+c/4)))).toString(16);
+    });
+  }
+
+  function encode(obj){return btoa(JSON.stringify(obj))}
+  function decode(str){try{return JSON.parse(atob(str))}catch(e){return null}}
+
+  function getDeviceId(){
+    var storageKey="__coze_coding_device_info";
+    try{
+      var info=decode(localStorage.getItem(storageKey));
+      if(info&&typeof info.did==="string"){return info.did}
+    }catch(e){}
+    var newInfo={did:randomUUID()};
+    try{localStorage.setItem(storageKey,encode(newInfo))}catch(e){}
+    return newInfo.did;
+  }
+
+  function sendPageViewEvent(){
+    var deviceId=getDeviceId();
+    var projectId="7714971061271609384";
+    var reportURL="https://code.coze.cn/api/coding/deployment/analytics/report?project_id="+encodeURIComponent(projectId)+"&did="+encodeURIComponent(deviceId);
+    try{
+      fetch(reportURL,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          events:[{
+            type:"page_view",
+            url:window.location.href,
+            path:window.location.pathname,
+            referrer:document.referrer,
+            timestamp:Date.now()
+          }]
+        })
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  if(document.readyState==="complete"){
+    sendPageViewEvent();
+  }else{
+    document.addEventListener("readystatechange",function(){
+      if(document.readyState==="complete"){sendPageViewEvent()}
+    });
+  }
+})();
+</script>
+<!-- WebPro SDK -->
+<script>
+(function(n,e,r,t,a,o,s,i,c,l,f,m,p,u){o="precollect";s="getAttribute";i="addEventListener";c="PerformanceObserver";l=function(e){f=[].slice.call(arguments);f.push(Date.now(),location.href);(e==o?l.p.a:l.q).push(f)};l.q=[];l.p={a:[]};n[a]=l;m=document.createElement("script");m.src=r+"?aid="+t+"&globalName="+a;m.crossOrigin="anonymous";e.getElementsByTagName("head")[0].appendChild(m);if(i in n){l.pcErr=function(e){e=e||n.event;p=e.target||e.srcElement;if(p instanceof Element||p instanceof HTMLElement){n[a](o,"st",{tagName:p.tagName,url:p[s]("href")||p[s]("src")})}else{n[a](o,"err",e.error||e.message)}};l.pcRej=function(e){e=e||n.event;n[a](o,"reject",e.reason||e.detail&&e.detail.reason)};n[i]("error",l.pcErr,true);n[i]("unhandledrejection",l.pcRej,true)}if("PerformanceLongTaskTiming"in n){u=l.pp={entries:[]};u.observer=new PerformanceObserver(function(e){u.entries=u.entries.concat(e.getEntries())});u.observer.observe({entryTypes:["longtask"]})}})(window,document,"https://apm.volccdn.com/mars-web/apmplus/web/browser.cn.js",1001891,"apmPlus");
+</script>
+<script>
+window.apmPlus("context.set", "project_id", "7714955432393048104");
+window.apmPlus("init",{
+  aid: 1001891,
+  token: '26a8704bd4d34b1698085c787d0c95d0'
+});
+window.apmPlus("start");
+</script>
+
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>晒单活动｜晒出你的 FalconGoo 订单，赢取最高 120 元</title>
+<meta name="description" content="FalconGoo 晒单活动一期：2026 年 12 月 3 日至 2027 年 1 月 24 日，在社交媒体分享你的真实购物体验，参与奖每篇 20 元，月度优质奖每条额外 100 元，最高可得 120 元。"/>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23412FE8'/%3E%3Cpath d='M20 24h24M20 32h16M20 40h20' stroke='%23FF8800' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E"/>
+<style>
+/* ========== 一、配色变量（与官网一致） ========== */
+:root{
+  --blue:       #412FE8;
+  --blue-2:     #4040FF;
+  --blue-soft:  #EEF0FF;
+  --orange:     #FF8800;
+  --orange-soft:#FFF4E6;
+  --ink:        #1A1A1A;
+  --ink-2:      #333333;
+  --ink-3:      #666666;
+  --muted:      #8A8F99;
+  --line:       #EAEAEA;
+  --line-2:     #F2F3F5;
+  --bg:         #FFFFFF;
+  --bg-soft:    #F7F8FA;
+  --dark:       #171D2B;
+  --dark-line:  #333A4A;
+  --dark-link:  #406CFF;
+  --radius:     14px;
+}
+
+/* ========== 二、基础重置 ========== */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+ul,ol{list-style:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fact .fs{display:block;font-size:13px;font-weight:400;color:var(--ink-3);margin-top:5px}
+
+/* ========== 三、顶部导航（复刻官网首页） ========== */
+.site-nav{
+  background:#fff;
+  border-bottom:1px solid var(--line-2);
+  position:relative;
+  z-index:90;
+}
+.site-nav .in{
+  display:flex;align-items:center;justify-content:space-between;
+  height:76px;
+}
+.logo{
+  display:flex;align-items:baseline;
+  font-size:27px;font-weight:900;font-style:italic;letter-spacing:-.02em;
+  cursor:pointer;
+}
+.logo .lf{color:var(--blue)}
+.logo .lg{color:var(--orange)}
+
+.site-menu{display:flex;gap:34px;font-size:15.5px;color:var(--ink-2)}
+.site-menu a{position:relative;padding:6px 0;transition:color .18s}
+.site-menu a:hover{color:var(--blue-2)}
+.site-menu a.on{color:var(--blue-2);font-weight:600}
+.site-menu a.on::after{
+  content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;
+  background:var(--blue-2);border-radius:2px;
+}
+
+.burger{display:none;width:40px;height:40px;border:none;background:none;cursor:pointer;padding:9px 6px}
+.burger span{display:block;height:2px;background:var(--ink-2);border-radius:2px;margin:5px 0;transition:.2s}
+
+.site-tools{display:flex;align-items:center;gap:20px;color:var(--ink-2)}
+.lang{display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.lang svg{opacity:.7}
+.tool-ic{
+  width:22px;height:22px;display:grid;place-items:center;
+  cursor:pointer;transition:opacity .18s;
+}
+.tool-ic:hover{opacity:.6}
+.avatar{
+  width:34px;height:34px;border-radius:50%;background:var(--bg-soft);
+  display:grid;place-items:center;cursor:pointer;
+}
+
+/* ========== 四、活动二级导航（吸顶） ========== */
+.sub-nav{
+  position:sticky;top:0;z-index:80;
+  background:rgba(255,255,255,.94);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line-2);
+}
+.sub-nav .in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:58px}
+.sub-links{display:flex;gap:30px;font-size:14.5px;color:var(--ink-2);overflow-x:auto;scrollbar-width:none}
+.sub-links::-webkit-scrollbar{display:none}
+.sub-links a{white-space:nowrap;padding:4px 0;transition:color .18s}
+.sub-links a:hover{color:var(--blue-2)}
+.sub-right{display:flex;align-items:center;gap:16px;flex-shrink:0}
+.countdown{font-size:13px;color:var(--muted);white-space:nowrap}
+.countdown b{color:var(--orange);font-weight:800;font-size:15px}
+.sub-mine{
+  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;
+  border:1px solid rgba(65,47,232,.28);border-radius:999px;background:#fff;
+  color:var(--blue);font-family:inherit;font-size:13.5px;font-weight:700;
+  cursor:pointer;white-space:nowrap;transition:all .18s;
+}
+.sub-mine:hover{background:rgba(65,47,232,.06);border-color:rgba(65,47,232,.5)}
+@media (max-width:720px){.sub-mine{padding:0 11px;font-size:12.5px;height:30px}}
+
+/* ========== 五、按钮 ========== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:52px;padding:0 26px;border-radius:10px;border:1px solid transparent;
+  font-size:15.5px;font-weight:600;cursor:pointer;transition:all .2s;
+  font-family:inherit;white-space:nowrap;
+}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:#3323c9;transform:translateY(-1px);box-shadow:0 8px 20px rgba(65,47,232,.24)}
+.btn-outline{background:#fff;color:var(--ink-2);border-color:var(--line)}
+.btn-outline:hover{border-color:var(--blue-2);color:var(--blue-2)}
+.btn-sm{height:40px;padding:0 18px;font-size:14px;border-radius:8px}
+.btn-lg{height:56px;padding:0 32px;font-size:16px}
+.arrow{font-size:17px;line-height:1}
+
+/* ========== 六、Hero ========== */
+.hero{
+  position:relative;
+  padding:78px 0 62px;
+  background:
+    radial-gradient(900px 460px at 82% -8%, rgba(65,47,232,.10), transparent 62%),
+    radial-gradient(620px 380px at 6% 104%, rgba(255,136,0,.09), transparent 66%),
+    #fff;
+  overflow:hidden;
+}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  height:32px;padding:0 14px;border-radius:999px;
+  background:var(--blue-soft);color:var(--blue);
+  font-size:13px;font-weight:600;letter-spacing:.02em;
+}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--blue);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}
+h1{
+  margin-top:22px;
+  font-size:45px;line-height:1.28;font-weight:900;letter-spacing:-.02em;
+  color:var(--ink);
+}
+h1 .l1{display:block;white-space:nowrap}
+h1 .l2{display:block;margin-top:2px}
+h1 em{font-style:normal;color:var(--blue);position:relative;white-space:nowrap}
+h1 em::after{
+  content:"";position:absolute;left:1px;right:1px;bottom:-3px;height:5px;
+  background:var(--orange);border-radius:3px;opacity:.9;
+}
+h1 .num{color:var(--orange)}
+.hero-sub{
+  margin-top:24px;font-size:16.5px;line-height:1.9;color:var(--ink-3);max-width:560px;
+}
+.hero-cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.mcnt{
+  display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;
+  border-radius:99px;background:var(--orange);color:#fff;
+  font-size:11.5px;font-weight:800;line-height:1;
+}
+
+/* Hero 右侧票券 */
+.hero-visual{position:relative;display:grid;place-items:center;min-height:400px}
+.ticket{
+  position:relative;width:100%;max-width:360px;
+  background:#fff;border-radius:22px;
+  border:1px solid rgba(65,47,232,.10);
+  box-shadow:0 28px 60px -18px rgba(30,22,110,.26), 0 4px 14px rgba(30,22,110,.06);
+  overflow:hidden;
+}
+.ticket::before{
+  content:"";position:absolute;inset:0 0 auto 0;height:5px;
+  background:linear-gradient(90deg,var(--blue) 0%,#6C5CFF 52%,var(--orange) 100%);
+}
+.ticket-top{padding:38px 34px 26px;text-align:center}
+.tk-label{font-size:13px;font-weight:600;letter-spacing:.14em;color:var(--muted)}
+.tk-amount{
+  display:flex;align-items:flex-start;justify-content:center;gap:2px;
+  margin-top:6px;color:var(--blue);font-weight:900;line-height:1;
+}
+.tk-amount .cur{font-size:30px;margin-top:12px}
+.tk-amount .val{font-size:82px;letter-spacing:-.04em}
+.tk-sub{display:block;margin-top:14px;font-size:13.5px;color:var(--ink-3)}
+.ticket-cut{
+  position:relative;height:0;border-top:1px dashed var(--line);margin:0 22px;
+}
+.ticket-cut::before,.ticket-cut::after{
+  content:"";position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;
+  background:#fff;border:1px solid rgba(65,47,232,.10);
+}
+.ticket-cut::before{left:-34px;box-shadow:inset -4px 0 8px -6px rgba(30,22,110,.3)}
+.ticket-cut::after{right:-34px;box-shadow:inset 4px 0 8px -6px rgba(30,22,110,.3)}
+.ticket-bot{padding:22px 34px 30px}
+.tk-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 0;font-size:14.5px;color:var(--ink-3);
+}
+.tk-row + .tk-row{border-top:1px solid var(--line-2)}
+.tk-row b{color:var(--ink);font-weight:700;font-size:15px}
+.tk-row b.hl{color:var(--orange)}
+
+/* ========== 七、通用区块 ========== */
+.sec{padding:88px 0}
+.sec-soft{background:var(--bg-soft)}
+.sec-head{max-width:760px;margin-bottom:48px}
+.sl{
+  display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.16em;
+  color:var(--blue);text-transform:uppercase;margin-bottom:14px;
+}
+.sl::before{content:"";display:inline-block;width:22px;height:2px;background:var(--blue);vertical-align:middle;margin-right:9px}
+h2{font-size:34px;line-height:1.32;font-weight:800;letter-spacing:-.01em}
+.sec-head p{margin-top:16px;font-size:15.5px;color:var(--ink-3);line-height:1.85}
+.sec-head.no-h2{margin-bottom:40px}
+.sec-head.no-h2 p{margin-top:0;font-size:16px;color:var(--ink-3);max-width:840px}
+.sec-head.no-h2 .sl{
+  font-size:24px;font-weight:800;letter-spacing:.02em;
+  text-transform:none;margin-bottom:16px;
+}
+.sec-head.no-h2 .sl::before{width:26px;height:3px;border-radius:2px;margin-right:12px}
+
+/* 活动玩法 · 规则三栏 */
+.play-facts{
+  display:grid;grid-template-columns:1fr 1.45fr 1.15fr;
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;margin-bottom:22px;
+}
+.fact{padding:26px 28px}
+.play-facts .fact + .fact{border-left:1px solid var(--line-2)}
+.fact .fk{font-size:12.5px;font-weight:600;letter-spacing:.1em;color:var(--muted);margin-bottom:10px}
+.fact .fv{font-size:16.5px;font-weight:700;color:var(--ink);line-height:1.5}
+.fact .fv small{display:block;font-size:13px;font-weight:400;color:var(--ink-3);margin-top:5px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{
+  font-size:12.5px;font-weight:600;color:var(--ink-2);
+  background:var(--bg-soft);border:1px solid var(--line);
+  padding:3px 10px;border-radius:6px;line-height:1.6;
+}
+.chip.tag{color:var(--blue);background:var(--blue-soft);border-color:rgba(65,47,232,.14)}
+
+/* ========== 八、奖励 ========== */
+.reward-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:920px}
+.rcard{
+  position:relative;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:34px 30px 30px;
+  transition:transform .22s,box-shadow .22s,border-color .22s;
+}
+.rcard:hover{transform:translateY(-3px);box-shadow:0 22px 44px -26px rgba(30,22,110,.28);border-color:rgba(65,47,232,.2)}
+.rcard.hot{
+  border-color:rgba(65,47,232,.42);
+  box-shadow:0 20px 46px -30px rgba(65,47,232,.45);
+}
+.rcard.hot:hover{border-color:var(--blue);box-shadow:0 26px 52px -28px rgba(65,47,232,.5)}
+.rk{
+  display:inline-block;font-size:12px;font-weight:700;letter-spacing:.1em;
+  color:var(--blue);background:var(--blue-soft);
+  padding:4px 11px;border-radius:6px;margin-bottom:22px;
+}
+.rcard.hot .rk{color:#fff;background:var(--blue)}
+.rv{display:flex;align-items:baseline;gap:3px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.rv .cur{font-size:22px}
+.rv .n{font-size:56px}
+.rv .unit{font-size:15px;font-weight:600;margin-left:8px;letter-spacing:0;color:var(--ink-3)}
+.rt{margin-top:14px;font-size:17px;font-weight:700}
+.rd{margin-top:10px;font-size:14px;color:var(--ink-3);line-height:1.8}
+.rfoot{
+  margin-top:22px;padding-top:18px;border-top:1px dashed var(--line);
+  font-size:13px;color:var(--muted);
+}
+.rnote{
+  display:flex;gap:12px;align-items:flex-start;
+  margin-top:28px;padding:20px 24px;border-radius:12px;
+  background:var(--orange-soft);border:1px solid rgba(255,136,0,.2);
+  font-size:14px;color:#8A5200;line-height:1.8;
+}
+.rnote .ic{flex:0 0 auto;font-weight:900;color:var(--orange);font-size:16px;line-height:1.5}
+
+/* ========== 九、晒单内容推荐 ========== */
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.gcard{
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:32px 30px;transition:transform .22s,box-shadow .22s,border-color .22s;
+}
+.gcard:hover{transform:translateY(-3px);box-shadow:0 22px 44px -28px rgba(30,22,110,.3);border-color:rgba(65,47,232,.2)}
+.gh{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.gn{
+  flex:0 0 auto;width:34px;height:34px;border-radius:10px;
+  display:grid;place-items:center;
+  background:var(--blue-soft);color:var(--blue);
+  font-size:14px;font-weight:800;
+}
+.gcard h3{font-size:18.5px;font-weight:800;line-height:1.4}
+.gcard p{font-size:14.5px;color:var(--ink-3);line-height:1.85}
+.gtags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+
+/* ========== 十、参与流程 ========== */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:st}
+.step{
+  position:relative;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:30px 26px 28px;
+}
+.step::before{
+  counter-increment:st;content:"0" counter(st);
+  display:block;font-size:13px;font-weight:900;letter-spacing:.14em;
+  color:var(--orange);margin-bottom:14px;
+}
+.step h3{font-size:16.5px;font-weight:800;margin-bottom:10px;line-height:1.4}
+.step p{font-size:14px;color:var(--ink-3);line-height:1.8}
+.step ul{margin-top:12px}
+.step ul li{
+  position:relative;padding-left:15px;font-size:13.5px;color:var(--ink-3);line-height:1.9;
+}
+.step ul li::before{
+  content:"";position:absolute;left:0;top:.78em;width:5px;height:5px;border-radius:50%;
+  background:var(--blue-2);opacity:.55;
+}
+.step .hl{color:var(--blue);font-weight:700}
+
+/* ========== 十一、活动玩法 · 作品内容要求 ========== */
+.req-block{
+  background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:26px 0 24px;overflow:hidden;
+}
+.req-h{
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  padding:0 26px 20px;border-bottom:1px solid var(--line-2);margin-bottom:0;
+}
+.rh-t{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.rh-s{font-size:13px;color:var(--muted)}
+.req-block .privacy{
+  margin:22px 26px 0;padding:18px 22px;
+  background:var(--bg-soft);border:none;
+  border-left:3px solid var(--orange);border-radius:8px;
+}
+.req-wrap{
+  background:#fff;overflow:hidden;
+}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+thead th{
+  text-align:left;padding:18px 24px;background:var(--bg-soft);
+  font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--ink-2);
+  border-bottom:1px solid var(--line);white-space:nowrap;
+}
+tbody td{padding:18px 24px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--ink-3);line-height:1.8}
+tbody tr:last-child td{border-bottom:none}
+tbody td:first-child{color:var(--ink);font-weight:700;white-space:nowrap;width:132px}
+tbody td b{color:var(--ink);font-weight:700}
+tbody tr:hover{background:#FCFCFE}
+
+/* 隐私提示 */
+.privacy{
+  display:flex;flex-direction:column;gap:14px;
+  margin-top:22px;padding:22px 26px;border-radius:12px;
+  background:#fff;border:1px solid var(--line);
+  border-left:3px solid var(--orange);
+}
+.pv-row{display:flex;gap:14px;align-items:flex-start}
+.pv-row + .pv-row{padding-top:14px;border-top:1px dashed var(--line)}
+.privacy .ic{flex:0 0 auto;font-size:18px;line-height:1.4}
+.privacy p{font-size:14px;color:var(--ink-3);line-height:1.85}
+.privacy p b{color:var(--ink)}
+
+/* ========== 十二、注意事项 ========== */
+.notes-list{counter-reset:nt;max-width:900px}
+.notes-list li{
+  counter-increment:nt;position:relative;
+  padding-left:34px;margin-bottom:16px;
+  font-size:14.5px;color:var(--ink-3);line-height:1.95;
+}
+.notes-list li:last-child{margin-bottom:0}
+.notes-list li::before{
+  content:counter(nt) ".";
+  position:absolute;left:0;top:0;
+  font-size:14.5px;font-weight:800;color:var(--blue);
+}
+.notes-list li b{color:var(--ink);font-weight:700}
+
+/* ========== 十三、底部 CTA ========== */
+.final{
+  padding:84px 0 88px;
+  background:var(--bg-soft);
+  border-top:1px solid var(--line);
+  text-align:center;
+}
+.final h2{font-size:34px;color:var(--ink)}
+.final p{margin:18px auto 0;max-width:620px;font-size:15.5px;color:var(--ink-3);line-height:1.9}
+.final .btn-primary{margin-top:32px}
+.final .sign{margin-top:24px;font-size:13px;color:var(--muted);letter-spacing:.06em}
+
+/* ========== 十四、页脚（复刻官网） ========== */
+.site-foot{background:var(--dark);color:#fff;padding:64px 0 0}
+.foot-top{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:36px;
+  padding-bottom:44px;
+}
+.foot-col h5{font-size:15px;font-weight:700;color:#fff;margin-bottom:22px}
+.foot-col ul{list-style:none}
+.foot-col li{margin-bottom:13px}
+.foot-col a{font-size:13.5px;color:var(--dark-link);transition:color .18s}
+.foot-col a:hover{color:#fff}
+.foot-divider{height:1px;background:var(--dark-line)}
+.foot-mid{
+  display:grid;grid-template-columns:1fr 1fr 132px;gap:56px;
+  padding:40px 0;
+}
+.foot-mid h5{font-size:15px;font-weight:700;margin-bottom:22px}
+.foot-info p{font-size:13.5px;color:#B9BFCB;line-height:2;margin-bottom:4px}
+.foot-info .k{color:#8A90A0}
+.foot-info .online{color:var(--dark-link);font-size:13.5px;display:inline-block;margin-top:6px}
+.pay-icons{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.pay-ic{
+  height:34px;padding:0 12px;border-radius:6px;background:#fff;
+  display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+}
+.pay-lines{font-size:13px;color:#B9BFCB;line-height:2}
+.qr{
+  width:132px;height:132px;background:#fff;border-radius:8px;padding:9px;
+  position:relative;
+}
+.qr-in{
+  width:100%;height:100%;border-radius:3px;position:relative;overflow:hidden;
+  background:
+    repeating-linear-gradient(0deg,#171D2B 0 5px,transparent 5px 9px),
+    repeating-linear-gradient(90deg,#171D2B 0 5px,transparent 5px 9px);
+  background-blend-mode:multiply;
+}
+.qr-in::before,.qr-in::after{
+  content:"";position:absolute;width:26px;height:26px;
+  border:4px solid #171D2B;border-radius:3px;background:#fff;
+  box-shadow:inset 0 0 0 4px #fff, inset 0 0 0 8px #171D2B;
+}
+.qr-in::before{left:0;top:0}
+.qr-in::after{right:0;top:0}
+.foot-bottom{
+  border-top:1px solid var(--dark-line);
+  padding:22px 0 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+}
+.foot-bottom .cr{font-size:13px;color:#8A90A0}
+.foot-bottom .links{display:flex;gap:24px;font-size:13px;color:#B9BFCB}
+.foot-bottom .links a:hover{color:var(--dark-link)}
+
+/* ========== 十五、响应式 ========== */
+@media(max-width:1080px){
+  h1{font-size:46px}
+  .hero-grid{gap:44px}
+  .reward-grid{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr 1fr}
+  .tk-amount .val{font-size:70px}
+}
+@media(max-width:860px){
+  .site-tools{display:none}
+  .burger{display:block}
+  .site-nav .in{height:64px}
+  .site-menu{
+    position:absolute;left:0;right:0;top:100%;z-index:99;
+    background:#fff;flex-direction:column;gap:0;
+    padding:4px 24px 14px;border-bottom:1px solid var(--line);
+    box-shadow:0 12px 24px rgba(20,20,60,.08);display:none;
+  }
+  .site-menu.open{display:flex}
+  .site-menu a{padding:14px 0;border-bottom:1px solid var(--line-2);font-size:16px}
+  .site-menu a:last-child{border-bottom:none}
+  .site-menu a.on::after{display:none}
+
+  .sub-right{display:none}
+  .sub-links{
+    width:100%;gap:24px;font-size:14px;
+    -webkit-mask-image:linear-gradient(to right,#000 88%,transparent 100%);
+    mask-image:linear-gradient(to right,#000 88%,transparent 100%);
+  }
+  .sub-nav .in{height:50px}
+
+  .hero{padding:48px 0 64px}
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero-sub{font-size:15px;max-width:none}
+  .hero-cta{margin-top:28px}
+  .hero-cta .btn{flex:1;height:50px;padding:0 16px;font-size:15px}
+  .hero-visual{min-height:auto;order:2}
+  .ticket{max-width:100%}
+
+  h1{font-size:32px;line-height:1.34}
+  h1 .l1{white-space:normal;display:inline}
+  h1 .l2{display:inline;margin-top:0}
+  h2{font-size:27px}
+  .sec{padding:64px 0}
+  .sec-head{margin-bottom:34px}
+  .play-facts{grid-template-columns:1fr}
+  .play-facts .fact + .fact{border-left:none;border-top:1px solid var(--line-2)}
+  .req-block{padding:22px 0 20px}
+  .req-h{padding:0 20px 16px;gap:6px}
+  .req-block .privacy{margin:18px 20px 0;padding:16px 18px}
+  .reward-grid,.guide-grid{grid-template-columns:1fr}
+  .notes-list li{padding-left:28px;font-size:14px}
+  .steps{grid-template-columns:1fr}
+  .final{padding:64px 0}
+  .final h2{font-size:28px}
+
+  .foot-top{grid-template-columns:1fr 1fr;gap:28px}
+  .foot-mid{grid-template-columns:1fr;gap:32px}
+  .qr{width:110px;height:110px}
+
+  .req-wrap{overflow-x:auto}
+  table{min-width:600px}
+}
+@media(max-width:520px){
+  .foot-top{grid-template-columns:1fr}
+  h1{font-size:28px}
+  .tk-amount .val{font-size:64px}
+  .gcard,.rcard{padding:26px 22px}
+}
+
+/* ========== 十六、动效降级 & 打印 ========== */
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media print{
+  :root{--bg-soft:#fff}
+  body{background:#fff;color:#000;font-size:11pt}
+  .site-nav,.sub-nav,.burger,.hero-cta,.final .btn,.qr{display:none!important}
+  .hero,.final{background:#fff!important;color:#000!important;padding:0 0 12pt;border-top:none}
+  .final h2,.final p,.final .sign{color:#000!important}
+  .rcard,.gcard,.step,.req-block,.privacy{border:1px solid #ccc!important;box-shadow:none!important;break-inside:avoid}
+  .notes-list li{break-inside:avoid}
+  .rcard.hot{border-color:#bbb!important;box-shadow:none!important}
+  .rcard.hot .rk{color:#333!important;background:transparent!important}
+  h1,h2,h3{break-after:avoid}
+  .sec{padding:14pt 0;break-inside:avoid}
+  .site-foot{background:#fff!important;color:#000!important;border-top:1px solid #ccc}
+  .foot-col h5,.foot-col a,.foot-info p,.foot-bottom .cr,.foot-bottom .links{color:#333!important}
+}
+
+/* ==================================================
+   十七、申请弹窗 / 我的晒单（本页追加）
+   ================================================== */
+body.locked{overflow:hidden}
+
+.ovl{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(20,22,38,.52);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;
+}
+.ovl.on{opacity:1;visibility:visible}
+
+.mp{
+  width:100%;max-width:600px;max-height:calc(100vh - 48px);
+  background:#fff;border-radius:18px;
+  box-shadow:0 40px 90px -30px rgba(15,16,40,.5);
+  display:flex;flex-direction:column;overflow:hidden;
+  transform:translateY(10px) scale(.99);transition:transform .22s;
+}
+.ovl.on .mp{transform:none}
+.mp-h{
+  flex:0 0 auto;padding:22px 26px 18px;
+  border-bottom:1px solid var(--line-2);
+  display:flex;align-items:flex-start;gap:14px;
+}
+.mp-h .ttl{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.4}
+.mp-h .sub{margin-top:6px;font-size:13px;color:var(--muted);line-height:1.65}
+.mp-x{
+  margin-left:auto;flex:0 0 auto;width:32px;height:32px;border:none;border-radius:8px;
+  background:var(--bg-soft);color:var(--ink-3);font-size:18px;line-height:1;
+  display:grid;place-items:center;cursor:pointer;transition:.16s;font-family:inherit;
+}
+.mp-x:hover{background:#EDEFF3;color:var(--ink)}
+.mp-b{flex:1 1 auto;overflow-y:auto;padding:22px 26px 26px}
+.mp-f{
+  flex:0 0 auto;padding:16px 26px;
+  border-top:1px solid var(--line-2);background:#FCFCFD;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.mp-f .tip{font-size:12px;color:var(--muted);line-height:1.55;flex:1 1 250px;min-width:0}
+.mp-f .btn{height:44px;padding:0 22px;font-size:15px;border-radius:9px}
+
+.fstep{margin-bottom:26px}
+.fstep:last-child{margin-bottom:0}
+.fstep-h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.fstep-h .no{
+  flex:0 0 auto;width:20px;height:20px;border-radius:5px;
+  background:var(--blue-soft);color:var(--blue);
+  font-size:11.5px;font-weight:800;display:grid;place-items:center;
+}
+.fstep-h .lb{font-size:14.5px;font-weight:700;color:var(--ink)}
+.fstep-h .req{font-size:11.5px;color:var(--orange);font-weight:600;margin-left:-3px}
+.fstep-h .cnt{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+
+.otype{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;
+  padding:4px;border-radius:11px;background:var(--bg-soft);
+  border:1px solid var(--line);margin-bottom:11px;
+}
+.otype .knob{
+  position:absolute;top:4px;left:4px;height:calc(100% - 8px);width:calc(50% - 4px);
+  background:#fff;border-radius:8px;
+  box-shadow:0 2px 8px rgba(20,22,60,.1),0 0 0 1px rgba(65,47,232,.12);
+  transition:transform .24s cubic-bezier(.4,1.2,.5,1);z-index:0;
+}
+.otype[data-type="parcel"] .knob{transform:translateX(100%)}
+.otype button{
+  position:relative;z-index:1;height:38px;border:none;background:none;
+  font-size:14px;font-weight:600;color:var(--ink-3);cursor:pointer;
+  font-family:inherit;border-radius:8px;transition:color .18s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.otype button[aria-pressed="true"]{color:var(--blue)}
+.otype button .dotmark{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+
+.picker{position:relative}
+.pk-btn{
+  width:100%;min-height:54px;padding:10px 14px;
+  display:flex;align-items:center;gap:12px;text-align:left;
+  background:#fff;border:1px solid var(--line);border-radius:10px;
+  cursor:pointer;font-family:inherit;transition:border-color .18s,box-shadow .18s;
+}
+.pk-btn:hover{border-color:rgba(65,47,232,.4)}
+.pk-btn[aria-expanded="true"]{border-color:var(--blue-2);box-shadow:0 0 0 3px rgba(65,47,232,.1)}
+.pk-btn .ph{font-size:14.5px;color:var(--muted)}
+.pk-btn .cur{min-width:0;flex:1}
+.pk-btn .cur .no2{
+  display:block;font-size:14.5px;font-weight:700;color:var(--ink);
+  letter-spacing:.01em;font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pk-btn .cur .meta{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-btn .caret{flex:0 0 auto;color:var(--muted);transition:transform .2s}
+.pk-btn[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.pk-panel{
+  position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;
+  background:#fff;border:1px solid var(--line);border-radius:12px;
+  box-shadow:0 24px 48px -20px rgba(20,22,60,.28);
+  max-height:286px;overflow-y:auto;padding:6px;display:none;
+}
+.pk-panel.on{display:block}
+.pk-item{
+  display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:8px;
+  cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit;
+}
+.pk-item:hover{background:var(--bg-soft)}
+.pk-item[aria-selected="true"]{background:var(--blue-soft)}
+.pk-item .k{
+  flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  padding:2px 6px;border-radius:4px;background:#EEF0FF;color:var(--blue);
+}
+.pk-item .k.parcel{background:var(--orange-soft);color:#B45C00}
+.pk-item .body{min-width:0;flex:1}
+.pk-item .n{display:block;font-size:13.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-item .d{display:block;margin-top:2px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-item .amt{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pk-load{padding:22px 14px;text-align:center;font-size:13px;color:var(--muted)}
+.pk-empty{padding:24px 16px 22px;text-align:center}
+.pk-empty svg{width:40px;height:40px;display:block;margin:0 auto 10px}
+.pk-empty .e1{font-size:13.5px;font-weight:700;color:var(--ink-2);line-height:1.5}
+.pk-empty .e2{margin-top:4px;font-size:12px;color:var(--muted);line-height:1.6}
+.pk-foot{padding:9px 4px 3px;margin-top:6px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted);line-height:1.6}
+.pk-load .bar{
+  width:120px;height:3px;border-radius:2px;margin:0 auto 12px;
+  background:linear-gradient(90deg,var(--line-2) 0%,var(--blue-2) 50%,var(--line-2) 100%);
+  background-size:200% 100%;animation:pkflow 1s linear infinite;
+}
+@keyframes pkflow{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.picked{
+  margin-top:9px;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;
+  font-size:12.5px;color:var(--ink-3);line-height:1.6;
+}
+.picked .ok{color:#12805A;font-weight:600}
+.picked .mono{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);font-size:12px;word-break:break-all}
+.picked .hint2{flex:1 1 100%;font-size:11.5px;color:var(--muted)}
+.picked .warn{color:#B45C00;font-weight:600}
+
+.plats{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{
+  height:34px;padding:0 14px;border-radius:8px;
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;transition:.16s;
+}
+.pchip:hover{border-color:rgba(65,47,232,.4);color:var(--blue)}
+.pchip[aria-pressed="true"]{
+  background:var(--blue);border-color:var(--blue);color:#fff;
+}
+.pchip .idx{
+  display:none;font-size:10.5px;font-weight:800;width:15px;height:15px;border-radius:50%;
+  background:rgba(255,255,255,.24);place-items:center;
+}
+.pchip[aria-pressed="true"] .idx{display:grid}
+
+.links{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.links-empty{
+  margin-top:14px;padding:16px;border:1px dashed var(--line);border-radius:10px;
+  font-size:13px;color:var(--muted);text-align:center;background:#FCFCFD;
+}
+.lrow{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px 9px 12px;border:1px solid var(--line);border-radius:10px;
+  background:#FCFCFD;
+}
+.lrow .pf{
+  flex:0 0 auto;min-width:82px;font-size:12.5px;font-weight:700;color:var(--ink);
+  display:flex;align-items:center;gap:6px;
+}
+.lrow .pf i{width:6px;height:6px;border-radius:2px;background:var(--blue);flex:0 0 auto}
+.lrow input{
+  flex:1 1 auto;min-width:0;height:38px;padding:0 11px;
+  border:1px solid var(--line);border-radius:8px;background:#fff;
+  font-size:14px;font-family:inherit;color:var(--ink);outline:none;transition:.16s;
+}
+.lrow input::placeholder{color:#B4B9C2}
+.lrow input:focus{border-color:var(--blue-2);box-shadow:0 0 0 3px rgba(65,47,232,.1)}
+.lrow .del{
+  flex:0 0 auto;width:30px;height:30px;border:none;border-radius:7px;background:none;
+  color:var(--muted);font-size:16px;line-height:1;cursor:pointer;font-family:inherit;
+}
+.lrow .del:hover{background:#F0F2F6;color:#C0392B}
+.lrow.bad input{border-color:#E5A3A3;background:#FFFBFB}
+
+.inp{
+  width:100%;height:50px;padding:0 14px;
+  border:1px solid var(--line);border-radius:10px;background:#fff;
+  font-size:14.5px;font-family:inherit;color:var(--ink);outline:none;transition:.16s;
+}
+.inp::placeholder{color:#B4B9C2}
+.inp:focus{border-color:var(--blue-2);box-shadow:0 0 0 3px rgba(65,47,232,.1)}
+.fhint{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.65}
+.ferr{
+  margin-top:10px;padding:10px 12px;border-radius:8px;
+  background:#FDF2F2;border:1px solid #F3C9C9;color:#A32B2B;
+  font-size:13px;line-height:1.7;display:none;
+}
+.ferr.on{display:block}
+
+.sh{
+  width:100%;max-width:980px;height:calc(100vh - 48px);
+  background:#fff;border-radius:18px;overflow:hidden;
+  display:flex;flex-direction:column;
+  box-shadow:0 40px 90px -30px rgba(15,16,40,.5);
+  transform:translateY(12px);transition:transform .24s;
+}
+.ovl.on .sh{transform:none}
+.sh-h{
+  flex:0 0 auto;padding:20px 26px;border-bottom:1px solid var(--line-2);
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.sh-h .ttl{font-size:18.5px;font-weight:800;letter-spacing:-.01em}
+.sh-h .sub{font-size:12.5px;color:var(--muted)}
+.sh-h .btn{margin-left:auto}
+.sh-b{flex:1 1 auto;overflow-y:auto;padding:20px 26px 26px}
+
+.sbar{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.sbox{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.sbox .k{font-size:12px;color:var(--muted);letter-spacing:.02em}
+.sbox .v{margin-top:6px;font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sbox .v small{font-size:12.5px;font-weight:500;color:var(--muted);margin-left:4px;letter-spacing:0}
+.sbox .v.amber{color:var(--orange)}
+
+.ftabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.ftab{
+  height:32px;padding:0 13px;border-radius:7px;border:1px solid var(--line);
+  background:#fff;color:var(--ink-3);font-size:13px;font-family:inherit;cursor:pointer;transition:.16s;
+}
+.ftab:hover{border-color:rgba(65,47,232,.35);color:var(--blue)}
+.ftab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+
+.rtable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px}
+.rtable th{
+  text-align:left;padding:10px;border-bottom:1px solid var(--line);
+  font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--muted);
+  background:#fff;white-space:nowrap;
+}
+.rtable td{padding:14px 10px;border-bottom:1px solid var(--line-2);vertical-align:top;color:var(--ink-2);line-height:1.6}
+.rtable tbody tr:hover{background:#FCFCFE}
+.rtable .oid{font-variant-numeric:tabular-nums;font-size:11.5px;font-weight:700;color:var(--ink);word-break:break-all;letter-spacing:0}
+.rtable .when{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rtable .lnk{display:block;font-size:12px;color:var(--blue-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtable .lnk + .lnk{margin-top:3px}
+.rtable .rew{display:block;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.rtable .rew small{display:block;margin-top:2px;font-size:10.5px;font-weight:600;color:var(--orange);letter-spacing:0;white-space:normal;line-height:1.45}
+.tagk{
+  display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.02em;
+  padding:1px 5px;border-radius:4px;background:#EEF0FF;color:var(--blue);margin-bottom:4px;
+}
+.tagk.parcel{background:var(--orange-soft);color:#B45C00}
+.bdg{
+  display:inline-flex;align-items:center;gap:5px;height:23px;padding:0 8px;border-radius:6px;
+  font-size:11.5px;font-weight:700;white-space:nowrap;
+}
+.bdg::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.bdg.wait{background:#FFF6E6;color:#9A6208}
+.bdg.paid{background:#E9F7F1;color:#0F7A55}
+.bdg.fail{background:#FBEFF0;color:#A32B2B}
+.bdg.void{background:#F1F2F5;color:#6B7280}
+.ract{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.act{
+  border:none;background:none;padding:0;font-family:inherit;font-size:12.5px;font-weight:600;
+  color:var(--blue);cursor:pointer;border-bottom:1px solid rgba(65,47,232,.3);line-height:1.5;
+}
+.act:hover{color:var(--blue-2);border-bottom-color:var(--blue-2)}
+.act.ghost{color:var(--muted);border-bottom-color:transparent;font-weight:500}
+.act.ghost:hover{color:var(--ink-2)}
+.reason{font-size:11.5px;color:#A32B2B;line-height:1.6;margin-top:3px}
+
+.inflow td{padding:0;border-bottom:1px solid var(--line-2);background:#FAFBFD}
+.rtable tr.inflow td{white-space:normal;width:auto}
+.ifw{padding:16px 12px 18px;display:flex;gap:18px;align-items:flex-start}
+.ifw>*{flex:1 1 0;min-width:0;max-width:100%}
+.ifcard{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px 16px}
+.ifcard + .ifcard{margin-top:9px}
+.ifcard .amt{font-size:21px;font-weight:900;letter-spacing:-.02em;color:#0F7A55;font-variant-numeric:tabular-nums}
+.ifcard .amt.neg{color:#A32B2B}
+.ifcard .k2{font-size:12px;color:var(--muted);margin-top:2px}
+.ifcard dl{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;font-size:12px}
+.ifcard dt{color:var(--muted);white-space:nowrap}
+.ifcard dd{color:var(--ink-2);font-variant-numeric:tabular-nums;word-break:break-all}
+.ifnote{font-size:12px;color:var(--muted);line-height:1.8;overflow-wrap:anywhere}
+.ifnote b{color:var(--ink-2)}
+
+.empty{padding:58px 20px;text-align:center}
+.empty .e1{font-size:15px;font-weight:700;color:var(--ink)}
+.empty .e2{margin-top:8px;font-size:13px;color:var(--muted)}
+.empty .btn{margin-top:18px;height:42px}
+
+.toast{
+  position:fixed;left:50%;bottom:34px;z-index:300;transform:translate(-50%,14px);
+  background:rgba(22,24,40,.94);color:#fff;font-size:13.5px;
+  padding:11px 18px;border-radius:9px;box-shadow:0 14px 32px rgba(10,12,30,.3);
+  opacity:0;pointer-events:none;transition:.24s;max-width:calc(100vw - 40px);
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:860px){
+  .hero-cta{gap:10px}
+  .hero-cta .btn{font-size:14.5px;padding:0 12px;gap:6px}
+  .mcnt{min-width:17px;height:17px;font-size:10.5px;padding:0 4px}
+  table{min-width:0}
+  thead th{padding:14px 12px;font-size:12px}
+  tbody td{padding:14px 12px;font-size:13.5px}
+  tbody td:first-child{width:88px;white-space:normal;font-size:13px}
+  .ovl{padding:0;align-items:flex-end}
+  .mp{max-width:none;max-height:92vh;border-radius:18px 18px 0 0}
+  .mp-h{padding:18px 18px 14px}
+  .mp-b{padding:18px}
+  .mp-f{padding:14px 18px 20px;gap:10px}
+  .mp-f .btn{flex:1}
+  .mp-f .tip{flex:1 1 100%;order:-1}
+  .sh{max-width:none;height:92vh;border-radius:18px 18px 0 0}
+  .sh-h{padding:16px 18px}
+  .sh-b{padding:16px 18px 24px}
+  .sbar{grid-template-columns:1fr 1fr}
+  .lrow{flex-wrap:wrap}
+  .lrow .pf{min-width:0;width:100%}
+  .rtable{display:block;table-layout:auto}
+  .rtable colgroup,.rtable col{display:none}
+  .rtable tbody,.rtable tr,.rtable td{display:block;width:auto}
+  .rtable thead{display:none}
+  .rtable tr{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#fff}
+  .rtable td{border:none;padding:4px 0}
+  .rtable td::before{
+    content:attr(data-l);display:inline-block;font-size:11px;color:var(--muted);
+    min-width:62px;margin-right:8px;
+  }
+  .rtable td.actcell{display:flex;gap:14px;flex-wrap:wrap;padding-top:10px;border-top:1px dashed var(--line-2);margin-top:8px}
+  .rtable td.actcell::before{display:none}
+  .rtable td.actcell .ract{flex-direction:row;gap:14px}
+  .inflow td{padding:0}
+  .inflow td::before{display:none}
+  .rtable tr.inflow{background:none;border:none;padding:0;margin:-8px 0 14px}
+  .rtable tr.inflow td{display:block;width:auto;background:#FAFBFD;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .ifw{display:flex;flex-direction:column;gap:12px;padding:14px;align-items:stretch}
+  .ifw>*{flex:none;width:100%}
+}
+@media(max-width:520px){
+  .mp-h .ttl{font-size:17px}
+  .sbar{grid-template-columns:1fr}
+  .pchip{padding:0 11px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================================================
+     顶部导航：复刻官网首页
+     ================================================== -->
+<header class="site-nav">
+  <div class="wrap in">
+    <a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer" class="logo">
+      <span class="lf">Falcon</span><span class="lg">Goo</span>
+    </a>
+
+    <nav class="site-menu" id="siteMenu" aria-label="主导航">
+      <a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">首页</a>
+      <a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">代购</a>
+      <a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">转运</a>
+      <a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">手工下单</a>
+    </nav>
+
+    <button class="burger" id="burger" aria-label="菜单" aria-expanded="false" aria-controls="siteMenu"><span></span><span></span><span></span></button>
+
+    <div class="site-tools">
+      <div class="lang">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9h18M9 4v16"></path></svg>
+        <span>简体中文/CNY</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+      </div>
+      <div class="tool-ic" title="购物车">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle><path d="M2 3h3l2.4 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6"></path></svg>
+      </div>
+      <div class="tool-ic" title="运费计算">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2"></rect><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M16 15h0"></path></svg>
+      </div>
+      <div class="tool-ic" title="通知">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>
+      </div>
+      <div class="avatar">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.6"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ==================================================
+     活动二级导航（吸顶）
+     ================================================== -->
+<div class="sub-nav">
+  <div class="wrap in">
+    <nav class="sub-links" aria-label="活动页面导航">
+      <a href="#play">活动玩法</a>
+      <a href="#reward">活动奖励</a>
+      <a href="#join">如何参与</a>
+      <a href="#guide">晒单内容推荐</a>
+      <a href="#notes">注意事项</a>
+    </nav>
+    <div class="sub-right">
+      <button type="button" class="sub-mine" data-open="mine">我的晒单<span class="mcnt" id="navMineCount">2</span></button>
+      <button type="button" class="btn btn-primary btn-sm" data-open="apply">立即申请</button>
+    </div>
+  </div>
+</div>
+
+<main>
+
+<!-- ==================================================
+     Hero
+     ================================================== -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="dot"></span>FalconGoo 晒单活动 · 第一期</div>
+      <h1>
+        <span class="l1">晒出你的 FalconGoo 订单</span>
+        <span class="l2"><em>赢取最高 <span class="num">120</span> 元</em></span>
+      </h1>
+      <p class="hero-sub">
+        你已经通过 FalconGoo 买到了心仪的中国好物？现在，是时候晒出你的战利品了。在 Instagram、TikTok 等社交媒体平台分享真实购物体验，让更多人发现中国好物，最高可领取 120 元奖励。
+      </p>
+      <div class="hero-cta">
+        <button type="button" class="btn btn-primary btn-lg" data-open="apply">立即申请 <span class="arrow">→</span></button>
+        <button type="button" class="btn btn-outline btn-lg" data-open="mine">我的晒单<span class="mcnt" id="heroMineCount">2</span></button>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="ticket">
+        <div class="ticket-top">
+          <span class="tk-label">单条作品最高可得</span>
+          <div class="tk-amount"><span class="cur">¥</span><span class="val">120</span></div>
+          <span class="tk-sub">参与奖 20 元 + 月度优质奖 100 元</span>
+        </div>
+        <div class="ticket-cut"></div>
+        <div class="ticket-bot">
+          <div class="tk-row"><span>参与奖</span><b>20 元 / 篇</b></div>
+          <div class="tk-row"><span>月度优质奖</span><b class="hl">+100 元 / 条</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================================================
+     活动玩法（规则 + 平台 + 作品要求）
+     ================================================== -->
+<section class="sec" id="play">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sl">活动玩法</span>
+      <h2>活动规则说明</h2>
+      <p>在社交媒体上分享你在 FalconGoo 的真实购物体验，符合活动要求即可获奖，奖金最高达 CNY 120。</p>
+    </div>
+
+    <div class="play-facts">
+      <div class="fact">
+        <div class="fk">活动时间</div>
+        <div class="fv">2026.12.03 — 2027.01.24</div>
+      </div>
+      <div class="fact">
+        <div class="fk">参与平台</div>
+        <div class="chips">
+          <span class="chip">Facebook</span>
+          <span class="chip">Instagram</span>
+          <span class="chip">Reddit</span>
+          <span class="chip">TikTok</span>
+          <span class="chip">VKontakte</span>
+          <span class="chip">YouTube</span>
+          <span class="chip">X</span>
+          <span class="chip">Pinterest</span>
+        </div>
+        <div class="fs">包括但不限于以上平台</div>
+      </div>
+      <div class="fact">
+        <div class="fk">活动话题</div>
+        <div class="chips">
+          <span class="chip tag">#FalconGoo</span>
+          <span class="chip tag">#ShopFromChina</span>
+          <span class="chip tag">#FalconGooFinds</span>
+        </div>
+        <div class="fs">三选二，至少添加 2 个</div>
+      </div>
+    </div>
+
+    <div class="req-block">
+      <div class="req-h">
+        <span class="rh-t">作品内容要求</span>
+        <span class="rh-s">以下为审核硬性标准，缺一项都可能被打回</span>
+      </div>
+
+      <div class="req-wrap">
+      <table>
+        <caption class="visually-hidden">晒单作品内容要求一览</caption>
+        <thead>
+          <tr><th scope="col">项目</th><th scope="col">具体要求</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>视频要求</td>
+            <td>视频时长<b>至少 15 秒</b>，建议 30 秒 ~ 90 秒。</td>
+          </tr>
+          <tr>
+            <td>图文要求</td>
+            <td>至少上传 <b>3 张图片</b>；中文配文<b>不少于 50 字</b>，英文 / 俄语<b>不少于 25 词</b>。</td>
+          </tr>
+          <tr>
+            <td>账号要求</td>
+            <td>审核期间，社交媒体账号需<b>保持公开状态</b>。</td>
+          </tr>
+          <tr>
+            <td>内容保留</td>
+            <td>发布的作品需<b>至少保留 3 个月</b>。</td>
+          </tr>
+          <tr>
+            <td>真实性要求</td>
+            <td>分享内容必须基于本人<b>真实的 FalconGoo 代购订单及实际购物体验</b>。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+      <div class="privacy">
+        <div class="pv-row">
+          <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8800" stroke-width="1.9"><rect x="4" y="10.5" width="16" height="10" rx="2.2"></rect><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"></path></svg></span>
+          <p><b>温馨提示：</b>公开分享截图或录屏时，请注意遮挡个人隐私信息，包括订单号、姓名、收货地址及物流运单条码等。</p>
+        </div>
+        <div class="pv-row">
+          <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8800" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.1 4.6 5 .6-3.7 3.5 1 4.9-4.4-2.5-4.4 2.5 1-4.9L4.9 8.7l5-.6z"></path></svg></span>
+          <p><b>奖励提示：</b>真人出镜的优质视频，更有机会获得额外奖励哦！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-soft" id="reward">
+  <div class="wrap">
+    <div class="sec-head no-h2">
+      <span class="sl">活动奖励</span>
+      <p>所有符合要求的晒单作品都能拿到参与奖；每月再从当月作品中评选最多 3 条优质内容，额外奖励 100 元。两者可以叠加，单条作品最高可得 120 元。</p>
+    </div>
+
+    <div class="reward-grid">
+      <div class="rcard">
+        <span class="rk">参与奖</span>
+        <div class="rv"><span class="cur">¥</span><span class="n">20</span><span class="unit">/ 篇</span></div>
+        <div class="rt">符合要求即有</div>
+        <p class="rd">只要作品满足内容要求并通过审核，每篇即可获得 20 元奖励，不限名额、不按平台数叠加。</p>
+        <div class="rfoot">每位用户每 7 天限参加领取一次</div>
+      </div>
+
+      <div class="rcard hot">
+        <span class="rk">月度优质奖</span>
+        <div class="rv"><span class="cur">¥</span><span class="n">100</span><span class="unit">/ 条</span></div>
+        <div class="rt">每月最多 3 条</div>
+        <p class="rd">每月从当月已通过审核的作品中评选最多 3 条优质内容，每条额外奖励 100 元，可与参与奖叠加。</p>
+        <div class="rfoot">评审看传播效果：曝光量与互动量</div>
+      </div>
+
+    </div>
+
+    <div class="rnote">
+      <span class="ic">!</span>
+      <p><b>发放说明：</b>奖励将充值至你的 FalconGoo 账户，不可提现。活动团队每周四统一审核上一周的参与作品，每周五发放奖励；审核通过后，奖励将自动发放至你的 FalconGoo 账户。每位用户每 7 天限参加领取一次奖励。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="join">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sl">如何参与</span>
+      <h2>只需简单 4 步，即可参与晒单活动</h2>
+      <p>从下单到拿到奖励，全程只需要四步。审核周期按周走，每周四审核、每周五发放。</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <h3>提交订单</h3>
+        <p>访问 falcongoo.com，提交你的订单并完成支付。代购订单或者国际包裹订单均可。</p>
+        <ul>
+          <li>代购订单</li>
+          <li>国际包裹订单</li>
+        </ul>
+      </div>
+
+      <div class="step">
+        <h3>发布晒单内容</h3>
+        <p>在社交媒体平台发布你的购物分享，记得完成以下要求：</p>
+        <ul>
+          <li>添加至少 <span class="hl">2 个</span>官方活动话题</li>
+          <li>内容中需包含 FalconGoo 的<span class="hl">官网录屏及标识 LOGO</span></li>
+        </ul>
+      </div>
+
+      <div class="step">
+        <h3>提交活动申请</h3>
+        <p>填写活动申请表，提交以下信息：</p>
+        <ul>
+          <li>FalconGoo 订单号</li>
+          <li>社交媒体帖子链接</li>
+          <li>发布平台</li>
+          <li>社交媒体账号 ID</li>
+        </ul>
+      </div>
+
+      <div class="step">
+        <h3>审核通过，领取奖励</h3>
+        <p>活动团队每周四统一审核上一周的参与作品，每周五发放奖励。</p>
+        <ul>
+          <li>审核通过后奖励自动发放</li>
+          <li>直接充值至 FalconGoo 账户</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-soft" id="guide">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sl">晒单内容推荐</span>
+      <h2>分享你的购物故事，记录每一个精彩瞬间</h2>
+      <p>以下四个方向都可以作为你的晒单主题，选一个你最有话可说的角度即可，不必面面俱到。</p>
+    </div>
+
+    <div class="guide-grid">
+      <article class="gcard">
+        <div class="gh"><span class="gn">01</span><h3>我从中国买了什么？</h3></div>
+        <p>晒出你的中国购物战利品！无论是潮流潮玩、时尚单品，还是闲鱼淘到的二手宝藏，都可以分享。告诉大家你买了什么，以及为什么喜欢它。</p>
+        <div class="gtags"><span class="chip">潮玩</span><span class="chip">时尚单品</span><span class="chip">闲鱼二手</span><span class="chip">中古好物</span></div>
+      </article>
+
+      <article class="gcard">
+        <div class="gh"><span class="gn">02</span><h3>验货照片里有什么惊喜？</h3></div>
+        <p>分享 FalconGoo 仓库验货照片，展示商品细节。商品的颜色、尺寸、成色或包装是否符合预期？说说你在验货过程中发现的小细节。</p>
+        <div class="gtags"><span class="chip">仓库验货照</span><span class="chip">细节核对</span><span class="chip">成色对比</span></div>
+      </article>
+
+      <article class="gcard">
+        <div class="gh"><span class="gn">03</span><h3>我的包裹是如何寄到手的？</h3></div>
+        <p>分享你的国际物流体验，包括线路选择、合包过程、运费账单等。如果已经收到包裹，欢迎拍摄开箱视频，和大家一起分享拆包的快乐。</p>
+        <div class="gtags"><span class="chip">线路选择</span><span class="chip">合包过程</span><span class="chip">运费账单</span><span class="chip">开箱视频</span></div>
+      </article>
+
+      <article class="gcard">
+        <div class="gh"><span class="gn">04</span><h3>记录我的购物全过程！</h3></div>
+        <p>拍摄一段短视频，记录你使用 FalconGoo 的购物体验。可以展示商品页面、订单记录、仓库验货照片，也可以分享真实开箱过程。告诉大家你发现了什么好物，以及为什么想从中国购买它。</p>
+        <div class="gtags"><span class="chip">短视频</span><span class="chip">商品页面</span><span class="chip">订单记录</span><span class="chip">全流程</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="notes">
+  <div class="wrap">
+    <div class="sec-head no-h2">
+      <span class="sl">注意事项</span>
+    </div>
+
+    <ol class="notes-list">
+      <li>仅 <b>已入库的代购订单</b>或<b>已收货的提包单</b>可以参与活动，运输中、已取消或全额退款的订单不符合参与资格。</li>
+      <li>每位用户<b>每 7 天限领取一次奖励</b>，所有晒单内容均需关联有效订单。</li>
+      <li>与 FalconGoo 无关、<b>抄袭、重复</b>或不符合活动要求的内容，将无法获得奖励。</li>
+      <li>参与活动即代表您授权 FalconGoo 将您的分享作品用于品牌推广，包括但不限于内容修改、编辑、二次创作及跨平台发布。</li>
+      <li>获得奖励后，若<b>删除已提交的晒单内容</b>，将永久取消后续活动申请资格。</li>
+      <li>本次活动最终解释权归 FalconGoo 官方所有。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ==================================================
+     底部 CTA
+     ================================================== -->
+<section class="final">
+  <div class="wrap">
+    <h2>晒出你的中国好物，最高领取 120 元</h2>
+    <p>从发现心仪好物，到等待包裹抵达，再到拆开包裹的惊喜，每一段购物体验都值得记录与分享。现在就发布你的晒单内容，让更多人看到你的精彩发现。</p>
+    <button type="button" class="btn btn-primary btn-lg" data-open="apply">立即申请 <span class="arrow">→</span></button>
+    <div class="sign">FalconGoo 团队</div>
+  </div>
+</section>
+
+</main>
+
+<!-- ==================================================
+     页脚：复刻官网首页
+     ================================================== -->
+<footer class="site-foot">
+  <div class="wrap">
+
+    <div class="foot-top">
+      <div class="foot-col">
+        <h5>客服服务</h5>
+        <ul>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">帮助中心</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">联系我们</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">专家服务</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">集运细则</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">代购注意事项</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>代购指南</h5>
+        <ul>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">代购演示</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">服务与费用</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">订单状态</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">退换货服务</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>配送相关</h5>
+        <ul>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">物流运费</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">邮寄限制</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">海关及税项</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">收货注意事项</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>售后服务</h5>
+        <ul>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">商品保管期</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">验货规则</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">售后政策</a></li>
+          <li><a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">运输异常与补偿</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="foot-divider"></div>
+
+    <div class="foot-mid">
+      <div class="foot-info">
+        <h5>联系我们</h5>
+        <p><span class="k">服务邮箱：</span>support@falcongoo.com</p>
+        <p><span class="k">商务合作：</span>business@falcongoo.com</p>
+        <p><span class="k">在线客服工作时间：</span>9:00-18:00（法定节假日休息）</p>
+        <p><span class="k">公司地址：</span>香港九龙尖沙咀广东道30号新港中心2座701-702室</p>
+        <a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer" class="online">联系在线客服 →</a>
+      </div>
+
+      <div>
+        <h5>支付方式</h5>
+        <div class="pay-icons">
+          <div class="pay-ic" style="color:#00A0E9">ECPay</div>
+          <div class="pay-ic" style="color:#E4002B">JKOPay</div>
+          <div class="pay-ic" style="color:#1677FF">Alipay</div>
+          <div class="pay-ic" style="color:#07C160">WeChat</div>
+        </div>
+        <div class="pay-lines">
+          ECPay ｜ JKOPay<br/>
+          Alipay ｜ WeChat Pay<br/>
+          支持多种支付方式：信用卡支付 Googlepay Applepay Alipay
+        </div>
+      </div>
+
+      <div class="qr" aria-hidden="true">
+        <div class="qr-in"></div>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <div class="cr">© 2020-2026 香港天馬匯通有限公司 ｜ CR No. 2944663</div>
+      <div class="links">
+        <a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">关于我们</a>
+        <a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">服务协议</a>
+        <a href="https://falcongoo.com/" target="_blank" rel="noopener noreferrer">隐私声明</a>
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<!-- ==================================================
+     晒单申请弹窗
+     ================================================== -->
+<div class="ovl" id="applyOvl" aria-hidden="true">
+  <div class="mp" role="dialog" aria-modal="true" aria-labelledby="applyTitle">
+    <div class="mp-h">
+      <div>
+        <div class="ttl" id="applyTitle">晒单申请</div>
+        <div class="sub">关联一笔已付款订单，提交你在社媒发布的分享链接。每周四审核、每周五到账。</div>
+      </div>
+      <button type="button" class="mp-x" data-close aria-label="关闭">×</button>
+    </div>
+
+    <div class="mp-b">
+      <!-- 1 关联订单 -->
+      <div class="fstep">
+        <div class="fstep-h">
+          <span class="no">1</span><span class="lb">关联订单</span><span class="req">必选</span>
+        </div>
+
+        <div class="otype" data-type="self" id="otype" role="group" aria-label="订单类型">
+          <span class="knob" aria-hidden="true"></span>
+          <button type="button" data-ot="self" aria-pressed="true"><span class="dotmark"></span>代购订单</button>
+          <button type="button" data-ot="parcel" aria-pressed="false"><span class="dotmark"></span>提包单</button>
+        </div>
+
+        <div class="picker" id="picker">
+          <button type="button" class="pk-btn" id="pkBtn" aria-expanded="false" aria-haspopup="listbox">
+            <span class="cur" id="pkCur"><span class="ph">选择代购订单</span></span>
+            <svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+          <div class="pk-panel" id="pkPanel" role="listbox" aria-label="订单列表"></div>
+        </div>
+
+        <div class="picked" id="picked"></div>
+      </div>
+
+      <!-- 2 分享平台与链接 -->
+      <div class="fstep">
+        <div class="fstep-h">
+          <span class="no">2</span><span class="lb">分享平台与链接</span><span class="req">必选</span>
+          <span class="cnt" id="platCnt">0 / 5</span>
+        </div>
+        <div class="plats" id="plats"></div>
+        <div class="links" id="links"></div>
+        <div class="links-empty" id="linksEmpty">先选平台，一个平台对应 1 条分享链接，最多 3 条</div>
+      </div>
+
+      <!-- 3 社媒账号 -->
+      <div class="fstep">
+        <div class="fstep-h">
+          <span class="no">3</span><span class="lb">社交媒体账号 ID</span><span class="req">必填</span>
+        </div>
+        <input type="text" class="inp" id="acct" placeholder="@your_handle" autocomplete="off">
+        <div class="fhint">审核期间该账号需保持公开；如多平台使用同一账号，填一个即可。</div>
+      </div>
+
+      <div class="ferr" id="applyErr"></div>
+    </div>
+
+    <div class="mp-f">
+      <div class="tip">参与奖 20 元 / 篇，不按平台数叠加；每人每 7 天限领 1 次。</div>
+      <button type="button" class="btn btn-outline" data-close>取消</button>
+      <button type="button" class="btn btn-primary" id="applySubmit">提交申请</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================================================
+     我的晒单
+     ================================================== -->
+<div class="ovl" id="mineOvl" aria-hidden="true">
+  <div class="sh" role="dialog" aria-modal="true" aria-labelledby="mineTitle">
+    <div class="sh-h">
+      <div>
+        <div class="ttl" id="mineTitle">我的晒单</div>
+        <div class="sub">奖励入账后可在 FalconGoo 账户余额明细中查看。</div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" data-open="apply">+ 提交晒单</button>
+      <button type="button" class="mp-x" data-close aria-label="关闭">×</button>
+    </div>
+
+    <div class="sh-b">
+      <div class="sbar">
+        <div class="sbox">
+          <div class="k">累计已奖励</div>
+          <div class="v amber" id="stPaid">¥0</div>
+        </div>
+        <div class="sbox">
+          <div class="k">审核中</div>
+          <div class="v" id="stWait">0<small>条</small></div>
+        </div>
+      </div>
+
+      <div class="ftabs" id="ftabs" role="tablist"></div>
+      <div id="mineBody"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  /* 移动端菜单 */
+  var burger = document.getElementById('burger');
+  var menu = document.getElementById('siteMenu');
+  if (burger && menu) {
+    burger.addEventListener('click', function(){
+      var open = menu.classList.toggle('open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', function(e){
+      if (e.target.tagName === 'A') {
+        menu.classList.remove('open');
+        burger.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  /* 倒计时：活动 2026-12-03 至 2027-01-24（UTC+8） */
+  var START = Date.parse('2026-12-03T00:00:00+08:00');
+  var END = Date.parse('2027-01-24T23:59:59+08:00');
+  var el = document.getElementById('countdown');
+  var DAY = 86400000;
+
+  function render(){
+    if (!el) return;
+    var now = Date.now();
+    if (now < START) {
+      var d1 = Math.ceil((START - now) / DAY);
+      el.innerHTML = '距开始 <b>' + d1 + '</b> 天';
+    } else if (now <= END) {
+      var d2 = Math.ceil((END - now) / DAY);
+      el.innerHTML = '距结束 <b>' + d2 + '</b> 天';
+    } else {
+      el.innerHTML = '活动已结束';
+    }
+  }
+  render();
+  setInterval(render, 60000);
+})();
+</script>
+
+<script>
+/* ==================================================
+   晒单申请弹窗 & 我的晒单
+   ================================================== */
+(function(){
+  var $  = function(s,r){ return (r||document).querySelector(s); };
+  var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+
+  var TYPE = {
+    self:   {label:'代购订单', tag:'代购单', cls:''},
+    parcel: {label:'提包单',   tag:'提包单', cls:'parcel'}
+  };
+
+  /* 后台配置：两套订单，按类型分别查询；只在各自前置状态后才允许关联 */
+  var ORDER_RULE = {
+    self:   {st:'已入库', name:'已入库的代购订单', tip:'仅展示已入库的代购订单，包裹还在路上的订单入库后再来关联。'},
+    parcel: {st:'已收货', name:'已收货的提包单',   tip:'仅展示已收货的提包单，包裹签收后再来关联。'}
+  };
+
+  var ORDERS = {
+    self: [
+      {id:'FFGICJ261228791', d:'泡泡玛特 SKULLPANDA 系列 ×2', amt:'¥486.00',   st:'已入库'},
+      {id:'FFGICJ261214382', d:'闲鱼 · 中古 LV Speedy 手袋',  amt:'¥3,200.00', st:'已入库'},
+      {id:'FFGICJ261201550', d:'淘宝 · 汉服套装 1 套',        amt:'¥268.00',   st:'已入库'},
+      {id:'FFGICJ261230016', d:'京东 · 小家电组合',           amt:'¥399.00',   st:'待发货'}
+    ],
+    parcel: [
+      {id:'B20261129092005DDC67C9414', d:'合包 6 件 · 2.35 kg · 澳洲专线', amt:'¥412.00', st:'已收货'},
+      {id:'B20261118061233AA81F2C0D9', d:'合包 3 件 · 1.02 kg · 台湾专线', amt:'¥168.00', st:'已收货'},
+      {id:'B20261201093011BB0E4F2A77', d:'合包 2 件 · 0.84 kg · 日本专线', amt:'¥196.00', st:'运输中'}
+    ]
+  };
+
+  var PLATFORMS = [
+    {n:'Facebook',  host:['facebook.com'],            ph:'https://www.facebook.com/.../posts/...'},
+    {n:'Instagram', host:['instagram.com'],           ph:'https://www.instagram.com/p/...'},
+    {n:'Reddit',    host:['reddit.com'],              ph:'https://www.reddit.com/r/.../comments/...'},
+    {n:'TikTok',    host:['tiktok.com'],              ph:'https://www.tiktok.com/@you/video/...'},
+    {n:'VKontakte', host:['vk.com'],                  ph:'https://vk.com/wall-000000_0000'},
+    {n:'YouTube',   host:['youtube.com','youtu.be'],  ph:'https://www.youtube.com/watch?v=...'},
+    {n:'X',         host:['x.com','twitter.com'],     ph:'https://x.com/you/status/...'},
+    {n:'Pinterest', host:['pinterest.com'],           ph:'https://www.pinterest.com/pin/...'}
+  ];
+
+  var MAXLINK = 3;
+
+  var RECS = [
+    {no:'AP-2612-0702', when:'2026-12-06 21:04', type:'self', oid:'FFGICJ261201550',
+     links:[{p:'YouTube',u:'https://www.youtube.com/watch?v=9xKq2Lm4tAw'},
+            {p:'Instagram',u:'https://www.instagram.com/p/Cz4hRkQpXbA/'}],
+     reward:20, bonus:0, status:'wait'},
+    {no:'AP-2612-0608', when:'2026-12-05 19:12', type:'parcel', oid:'B20261118061233AA81F2C0D9',
+     links:[{p:'Instagram',u:'https://www.instagram.com/reel/Cz2mB7TpLqk/'},
+            {p:'Reddit',u:'https://www.reddit.com/r/FalconGoo/comments/zb1x9k/'}],
+     reward:20, bonus:0, status:'wait'},
+    {no:'AP-2611-0411', when:'2026-11-26 22:40', type:'self', oid:'FFGICJ261214382',
+     links:[{p:'X',u:'https://x.com/meizhu_tw/status/1790332157740912384'}],
+     reward:0, bonus:0, status:'fail', reason:'R3 · 图文 2 张，需 ≥3 张'},
+    {no:'AP-2611-0337', when:'2026-11-17 12:30', type:'self', oid:'FFGICJ261228791',
+     links:[{p:'Instagram',u:'https://www.instagram.com/reel/Czu8pQrLmNo/'}],
+     reward:20, bonus:100, status:'paid',
+     inflow:[
+       {amt:20,  t:'参与奖 · 11 月批次', sn:'CR-20261120-0064', time:'2026-11-20 14:02', from:'72.00',  to:'92.00',  exp:'2027-05-19'},
+       {amt:100, t:'月度优质奖 · 11 月评选第 2 名', sn:'CR-20261202-0018', time:'2026-12-02 15:30', from:'92.00', to:'192.00', exp:'2027-05-31'}
+     ]}
+  ];
+
+  var ST = {
+    wait:{t:'待审核', c:'wait'},
+    paid:{t:'已奖励', c:'paid'},
+    fail:{t:'未通过', c:'fail'}
+  };
+
+  /* ---------- 小工具 ---------- */
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  var toastEl = $('#toast'), toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2600);
+  }
+  function shortUrl(u){
+    var s = String(u).replace(/^https?:\/\//,'').replace(/^www\./,'');
+    return s.length > 30 ? s.slice(0,29) + '…' : s;
+  }
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function dateOnly(str){ return new Date(String(str).slice(0,10).replace(/-/g,'/') + ' 00:00:00'); }
+  function weekStart(){
+    var d = new Date();
+    var wd = (d.getDay() + 6) % 7;
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - wd);
+  }
+
+  /* ---------- 浮层通用 ---------- */
+  var OPENED = null;
+  function openOvl(id){
+    var ovl = document.getElementById(id);
+    if (!ovl) return;
+    ovl.classList.add('on');
+    ovl.setAttribute('aria-hidden','false');
+    document.body.classList.add('locked');
+    OPENED = ovl;
+  }
+  function closeOvl(ovl){
+    ovl = ovl || OPENED;
+    if (!ovl) return;
+    ovl.classList.remove('on');
+    ovl.setAttribute('aria-hidden','true');
+    if (!$('.ovl.on')) document.body.classList.remove('locked');
+    OPENED = $('.ovl.on');
+    if (ovl.id === 'applyOvl') closePanel();
+  }
+  document.addEventListener('click', function(e){
+    var op = e.target.closest('[data-open]');
+    if (op){
+      e.preventDefault();
+      if (op.dataset.open === 'apply') openApply();
+      else if (op.dataset.open === 'mine') { renderMine(); openOvl('mineOvl'); }
+      return;
+    }
+    var cl = e.target.closest('[data-close]');
+    if (cl){ e.preventDefault(); closeOvl(cl.closest('.ovl')); return; }
+    var ovl = e.target.classList && e.target.classList.contains('ovl') ? e.target : null;
+    if (ovl) closeOvl(ovl);
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && OPENED) closeOvl(OPENED);
+  });
+
+  /* ---------- 表单状态 ---------- */
+  var fs = { type:'self', order:null, picked:[], links:{}, acct:'' };
+
+  var pkBtn = $('#pkBtn'), pkPanel = $('#pkPanel'), pkCur = $('#pkCur');
+
+  function orderById(t, id){
+    var list = ORDERS[t] || [];
+    for (var i=0;i<list.length;i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function renderPicked(){
+    var box = $('#picked');
+    if (!fs.order){ box.innerHTML = '<span>' + ORDER_RULE[fs.type].tip + '</span>'; return; }
+    var o = orderById(fs.type, fs.order);
+    var tag = TYPE[fs.type].tag;
+    box.innerHTML = '<span class="ok">已关联 ' + esc(tag) + '</span>'
+      + '<span class="mono">' + esc(o.id) + '</span>'
+      + '<span>· ' + esc(o.st) + '</span>'
+      + '<span class="hint2">同一订单全站只能关联一次；已取消或全额退款的订单不可用。</span>';
+  }
+
+  function setPkBtn(){
+    if (!fs.order){
+      pkCur.innerHTML = '<span class="ph">请选择' + ORDER_RULE[fs.type].name + '</span>';
+      return;
+    }
+    var o = orderById(fs.type, fs.order);
+    pkCur.innerHTML = '<span class="no2">' + esc(o.id) + '</span>'
+      + '<span class="meta">' + esc(o.d) + ' · ' + esc(o.amt) + ' · ' + esc(o.st) + '</span>';
+  }
+
+  function renderPanel(){
+    var rule = ORDER_RULE[fs.type];
+    var all = ORDERS[fs.type] || [];
+    var list = all.filter(function(o){ return o.st === rule.st; });
+    var html = list.map(function(o){
+      return '<button type="button" class="pk-item" role="option" data-oid="' + esc(o.id) + '" aria-selected="' + (fs.order === o.id) + '">'
+        + '<span class="k ' + TYPE[fs.type].cls + '">' + TYPE[fs.type].tag + '</span>'
+        + '<span class="body"><span class="n">' + esc(o.id) + '</span><span class="d">' + esc(o.d) + ' · ' + esc(o.st) + '</span></span>'
+        + '<span class="amt">' + esc(o.amt) + '</span>'
+        + '</button>';
+    }).join('');
+    if (!html){
+      pkPanel.innerHTML = '<div class="pk-empty">'
+        + '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 16l16-8 16 8-16 8-16-8z" fill="none" stroke="#C7CBD6" stroke-width="2" stroke-linejoin="round"/>'
+        + '<path d="M8 16v16l16 8 16-8V16M24 24v16" fill="none" stroke="#C7CBD6" stroke-width="2" stroke-linejoin="round"/></svg>'
+        + '<p class="e1">您还没有' + rule.name + '</p>'
+        + '<p class="e2">不要忘记收到包裹后分享晒单哦</p>'
+        + '</div>';
+      return;
+    }
+    pkPanel.innerHTML = html + '<div class="pk-foot">' + rule.tip + '</div>';
+  }
+
+  function openPanel(){ pkPanel.classList.add('on'); pkBtn.setAttribute('aria-expanded','true'); }
+  function closePanel(){ pkPanel.classList.remove('on'); pkBtn.setAttribute('aria-expanded','false'); }
+
+  pkBtn.addEventListener('click', function(){
+    if (pkPanel.classList.contains('on')) { closePanel(); return; }
+    renderPanel(); openPanel();
+  });
+  pkPanel.addEventListener('click', function(e){
+    var it = e.target.closest('.pk-item');
+    if (!it) return;
+    fs.order = it.dataset.oid;
+    setPkBtn(); renderPicked(); closePanel();
+  });
+  document.addEventListener('click', function(e){
+    if (!e.target.closest('#picker')) closePanel();
+  });
+
+  $$('#otype button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.dataset.ot;
+      if (t === fs.type) return;
+      fs.type = t;
+      fs.order = null;
+      $('#otype').dataset.type = t;
+      $$('#otype button').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.ot === t)); });
+      setPkBtn(); renderPicked();
+      /* 切换类型 = 重新查询后台配置的订单列表 */
+      pkPanel.innerHTML = '<div class="pk-load"><div class="bar"></div>正在查询' + TYPE[t].label + '…</div>';
+      openPanel();
+      setTimeout(function(){ if (fs.type === t) renderPanel(); }, 420);
+    });
+  });
+
+  /* ---------- 平台 + 链接 ---------- */
+  function renderPlats(){
+    $('#plats').innerHTML = PLATFORMS.map(function(p){
+      var i = fs.picked.indexOf(p.n);
+      var on = i > -1;
+      return '<button type="button" class="pchip" data-p="' + p.n + '" aria-pressed="' + on + '">'
+        + (on ? '<span class="idx">' + (i+1) + '</span>' : '') + p.n + '</button>';
+    }).join('');
+    $('#platCnt').textContent = fs.picked.length + ' / ' + MAXLINK;
+  }
+
+  function renderLinks(){
+    var box = $('#links'), empty = $('#linksEmpty');
+    if (!fs.picked.length){
+      box.innerHTML = '';
+      empty.style.display = '';
+      return;
+    }
+    empty.style.display = 'none';
+    box.innerHTML = fs.picked.map(function(n){
+      var p = PLATFORMS.filter(function(x){ return x.n === n; })[0];
+      return '<div class="lrow" data-row="' + n + '">'
+        + '<span class="pf"><i></i>' + p.n + '</span>'
+        + '<input type="url" inputmode="url" data-p="' + n + '" placeholder="' + esc(p.ph) + '" value="' + esc(fs.links[n] || '') + '">'
+        + '<button type="button" class="del" data-del="' + n + '" aria-label="移除 ' + p.n + '">×</button>'
+        + '</div>';
+    }).join('');
+  }
+
+  $('#plats').addEventListener('click', function(e){
+    var b = e.target.closest('.pchip');
+    if (!b) return;
+    var n = b.dataset.p, i = fs.picked.indexOf(n);
+    if (i > -1){
+      fs.picked.splice(i,1);
+      delete fs.links[n];
+    } else {
+      if (fs.picked.length >= MAXLINK){ toast('最多选择 ' + MAXLINK + ' 个平台'); return; }
+      fs.picked.push(n);
+      fs.links[n] = fs.links[n] || '';
+    }
+    renderPlats(); renderLinks();
+  });
+
+  $('#links').addEventListener('input', function(e){
+    var inp = e.target;
+    if (inp.tagName !== 'INPUT') return;
+    fs.links[inp.dataset.p] = inp.value;
+    inp.closest('.lrow').classList.remove('bad');
+  });
+
+  $('#links').addEventListener('click', function(e){
+    var d = e.target.closest('[data-del]');
+    if (!d) return;
+    var n = d.dataset.del, i = fs.picked.indexOf(n);
+    if (i > -1){ fs.picked.splice(i,1); delete fs.links[n]; }
+    renderPlats(); renderLinks();
+  });
+
+  function hostOk(u, hosts){
+    var url;
+    try { url = new URL(u); } catch(e){ return false; }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    var h = url.hostname.toLowerCase();
+    return hosts.some(function(x){ return h === x || h.slice(-(x.length+1)) === '.' + x; });
+  }
+
+  function showErr(msg){
+    var el = $('#applyErr');
+    if (!msg){ el.classList.remove('on'); el.textContent = ''; return; }
+    el.textContent = msg;
+    el.classList.add('on');
+  }
+
+  function resetForm(){
+    fs = { type:'self', order:null, picked:[], links:{}, acct:'' };
+    $('#otype').dataset.type = 'self';
+    $$('#otype button').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.ot === 'self')); });
+    $('#acct').value = '';
+    setPkBtn(); renderPicked(); renderPlats(); renderLinks(); showErr('');
+    closePanel();
+  }
+
+  function openApply(){
+    renderPlats(); renderLinks(); setPkBtn(); renderPicked();
+    showErr('');
+    openOvl('applyOvl');
+  }
+
+  /* ---------- 提交 ---------- */
+  $('#applySubmit').addEventListener('click', function(){
+    if (!fs.order){ showErr('请先关联一笔订单：先切换代购单 / 提包单，再从列表中选择。'); return; }
+    if (!fs.picked.length){ showErr('请至少选择一个发布平台，并填写对应的分享链接。'); return; }
+
+    var bad = null, missing = [];
+    fs.picked.forEach(function(n){
+      var u = (fs.links[n] || '').trim();
+      var p = PLATFORMS.filter(function(x){ return x.n === n; })[0];
+      if (!u){ missing.push(n); bad = bad || n; return; }
+      if (!hostOk(u, p.host)){ bad = bad || n; }
+    });
+    if (bad){
+      $$('#links .lrow').forEach(function(row){
+        var n = row.dataset.row, u = (fs.links[n] || '').trim();
+        var p = PLATFORMS.filter(function(x){ return x.n === n; })[0];
+        row.classList.toggle('bad', !u || !hostOk(u, p.host));
+      });
+      showErr('『' + bad + '』的链接无效：需填该平台的完整帖子地址（https:// 开头），不要填主页或短链。');
+      return;
+    }
+
+    var acct = $('#acct').value.trim();
+    if (!acct){ showErr('请填写社交媒体账号 ID，审核期间账号需保持公开。'); return; }
+
+    var now = new Date();
+    var no = 'AP-' + String(now.getFullYear()).slice(2) + pad(now.getMonth()+1) + '-' + String(1000 + Math.floor(Math.random()*9000));
+    RECS.unshift({
+      no:no,
+      when: now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+' '+pad(now.getHours())+':'+pad(now.getMinutes()),
+      type: fs.type,
+      oid: fs.order,
+      links: fs.picked.map(function(n){ return {p:n, u:(fs.links[n]||'').trim()}; }),
+      reward: 20, bonus: 0, status:'wait', acct: acct
+    });
+
+    closeOvl($('#applyOvl'));
+    resetForm();
+    renderMine();
+    openOvl('mineOvl');
+    toast('已提交，本周四审核、周五到账');
+  });
+
+  /* ---------- 我的晒单 ---------- */
+  var filter = 'all';
+
+  function stats(){
+    var paid = 0, wait = 0;
+    RECS.forEach(function(r){
+      if (r.status === 'paid') paid += r.reward + (r.bonus || 0);
+      if (r.status === 'wait') wait++;
+    });
+    return {paid:paid, wait:wait};
+  }
+
+  function actionsHtml(r, i){
+    var a = [];
+    if (r.status === 'paid'){
+      a.push('<button type="button" class="act ghost" data-order="1">去下单</button>');
+    } else if (r.status === 'wait'){
+      a.push('<button type="button" class="act" data-del2="1">撤回</button>');
+    } else {
+      a.push('<button type="button" class="act" data-resub="1">重新提交</button>');
+      a.push('<button type="button" class="act ghost" data-prog="1">查看原因</button>');
+    }
+    return '<div class="ract">' + a.join('') + '</div>';
+  }
+
+  function linkCell(r){
+    return r.links.map(function(l){
+      return '<a class="lnk" href="' + esc(l.u) + '" target="_blank" rel="noopener noreferrer" title="' + esc(l.u) + '">'
+        + esc(l.p) + ' · ' + esc(shortUrl(l.u)) + '</a>';
+    }).join('');
+  }
+
+  function rewardCell(r){
+    if (r.status === 'fail') return '<span class="rew" style="color:#9CA3AF">—</span>';
+    var s = '<span class="rew">' + (r.status === 'wait' ? '预计 ¥' : '¥') + (r.reward + (r.bonus||0));
+    if (r.bonus) s += '<small>含优质奖 +¥' + r.bonus + '</small>';
+    return s + '</span>';
+  }
+
+  function renderMine(){
+    var s = stats();
+    $('#stPaid').textContent = '¥' + s.paid;
+    $('#stWait').innerHTML = s.wait + '<small>条</small>';
+    var badges = document.querySelectorAll('.mcnt');
+    for (var bi = 0; bi < badges.length; bi++){ badges[bi].textContent = s.wait; badges[bi].style.display = s.wait ? '' : 'none'; }
+
+    var counts = {all:RECS.length, wait:0, paid:0, fail:0};
+    RECS.forEach(function(r){ counts[r.status]++; });
+    var tabs = [['all','全部'],['wait','待审核'],['paid','已奖励'],['fail','未通过']];
+    $('#ftabs').innerHTML = tabs.map(function(t){
+      return '<button type="button" class="ftab" role="tab" data-f="' + t[0] + '" aria-selected="' + (filter === t[0]) + '">'
+        + t[1] + ' ' + counts[t[0]] + '</button>';
+    }).join('');
+
+    var rows = [];
+    RECS.forEach(function(r, i){ if (filter === 'all' || r.status === filter) rows.push([r,i]); });
+
+    var body = $('#mineBody');
+    if (!rows.length){
+      body.innerHTML = '<div class="empty">'
+        + '<div class="e1">' + (RECS.length ? '这个状态下还没有记录' : '还没有晒单申请') + '</div>'
+        + '<div class="e2">发满 15 秒视频或 3 张图，加上 2 个官方话题，就能提交第一条晒单。</div>'
+        + '<button type="button" class="btn btn-primary" data-open="apply">立即申请</button>'
+        + '</div>';
+      return;
+    }
+
+    var html = '<table class="rtable">'
+      + '<colgroup><col style="width:14%"><col style="width:22%"><col style="width:24%"><col style="width:12%"><col style="width:14%"><col style="width:14%"></colgroup>'
+      + '<thead><tr><th>申请 / 时间</th><th>关联订单</th><th>平台与分享链接</th><th>奖励</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+
+    rows.forEach(function(pair){
+      var r = pair[0], i = pair[1];
+      html += '<tr>'
+        + '<td data-l="申请"><div class="oid">' + esc(r.no) + '</div><div class="when">' + esc(r.when) + '</div></td>'
+        + '<td data-l="订单"><span class="tagk ' + TYPE[r.type].cls + '">' + TYPE[r.type].tag + '</span><div class="oid">' + esc(r.oid) + '</div></td>'
+        + '<td data-l="分享">' + linkCell(r) + '</td>'
+        + '<td data-l="奖励">' + rewardCell(r) + '</td>'
+        + '<td data-l="状态"><span class="bdg ' + ST[r.status].c + '">' + ST[r.status].t + '</span>'
+        + (r.reason ? '<div class="reason">' + esc(r.reason) + '</div>' : '') + '</td>'
+        + '<td data-l="操作" class="actcell">' + actionsHtml(r, i) + '</td>'
+        + '</tr>';
+    });
+
+    html += '</tbody></table>';
+    body.innerHTML = html;
+  }
+
+  $('#ftabs').addEventListener('click', function(e){
+    var b = e.target.closest('.ftab');
+    if (!b) return;
+    filter = b.dataset.f;
+    renderMine();
+  });
+
+  $('#mineBody').addEventListener('click', function(e){
+    var t;
+    if (e.target.closest('[data-order]')){ toast('跳转 FalconGoo 下单页（演示）'); return; }
+    if (e.target.closest('[data-prog]')){ toast('本轮周四 10:00 生成审核批次（演示）'); return; }
+    if (e.target.closest('[data-del2]')){ toast('撤回后需等满 7 天才能再次领取奖励（演示）'); return; }
+    if (e.target.closest('[data-resub]')){
+      closeOvl($('#mineOvl'));
+      resetForm();
+      openApply();
+      toast('已带上原订单，补齐内容后可重新提交');
+      return;
+    }
+  });
+
+  /* ---------- 初始化 ---------- */
+  $$('.lang').forEach(function(el){
+    el.addEventListener('click', function(){ toast('语言 / 币种切换（演示）'); });
+  });
+  $$('.tool-ic, .avatar').forEach(function(el){
+    el.addEventListener('click', function(){ toast('该入口沿用官网（演示）'); });
+  });
+  renderPlats();
+  renderLinks();
+  setPkBtn();
+  renderPicked();
+  renderMine();
+})();
+</script>
+
+
+</body></html>
