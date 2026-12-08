@@ -1,5 +1,29 @@
 [
-  {
+{
+  "id": "haul-review-reward",
+  "name": "晒单返福利（营销工具）",
+  "desc": "运营中心营销工具新增晒单返福利：后台三 Tab（审核列表含审核/追加/详情/导出、规则配置、晒单返利黑名单）+ 用户端提交晒单与我的晒单；一期不含数据统计与活动排期，PRD v1.0",
+  "docs": [
+    {
+      "name": "晒单返福利 PRD v1.0（飞书）",
+      "file": "https://my.feishu.cn/docx/TD0mdVJaJo3iytxytPqcHSz0nQl",
+      "icon": "📄"
+    }
+  ],
+  "groups": [
+    {
+      "title": "原型",
+      "pages": [
+        {
+          "name": "标注原型（入口页 + 四个 Tab + 业务弹窗）",
+          "file": "docs/haul-review-reward-annotated-20261208.html",
+          "icon": "🗂️"
+        }
+      ]
+    }
+  ]
+},
+{
     "id": "goods-category",
     "name": "商品库两级分类打通",
     "desc": "严格两级分类配置、商品唯一二级挂接与商城页联动；含后台配置、PC/移动商城及全部分类抽屉，PRD v1.3",
