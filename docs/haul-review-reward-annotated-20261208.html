@@ -600,9 +600,9 @@
                   <tr><th>用户 ID</th><th>社媒账号</th><th>加入原因</th><th>操作人</th><th>加入时间</th><th>状态</th><th>操作</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td class="c-no">U55210</td><td>@kate_deals</td><td>疑似搬运他人晒单图片</td><td>运营-李工</td><td>2026-12-04 10:12</td><td><span class="st no">生效中</span></td><td><div class="rowops"><button class="lk gray" onclick="openBlackRec('U55210','@kate_deals','疑似搬运他人晒单图片','运营-李工','2026-12-04 10:12')">记录</button><button class="lk gray" onclick="askRemove('U55210','@kate_deals')">移出</button></div></td></tr>
-                  <tr><td class="c-no">U12093</td><td>@x_mia</td><td>两次提交内容与订单不符</td><td>运营-王敏</td><td>2026-11-28 15:40</td><td><span class="st no">生效中</span></td><td><div class="rowops"><button class="lk gray" onclick="openBlackRec('U12093','@x_mia','两次提交内容与订单不符','运营-王敏','2026-11-28 15:40')">记录</button><button class="lk gray" onclick="askRemove('U12093','@x_mia')">移出</button></div></td></tr>
-                  <tr><td class="c-no">U77821</td><td>—</td><td>恶意刷单关联账号</td><td>运营-陈</td><td>2026-11-20 09:05</td><td><span class="st">已移出</span></td><td><button class="lk gray" onclick="openBlackRec('U77821','—','恶意刷单关联账号','运营-陈','2026-11-20 09:05')">记录</button></td></tr>
+                  <tr><td class="c-no">U55210</td><td>@kate_deals</td><td>疑似搬运他人晒单图片</td><td>运营-李工</td><td>2026-12-04 10:12</td><td><span class="st no">生效中</span></td><td><button class="lk gray" onclick="askRemove('U55210','@kate_deals')">移出</button></td></tr>
+                  <tr><td class="c-no">U12093</td><td>@x_mia</td><td>两次提交内容与订单不符</td><td>运营-王敏</td><td>2026-11-28 15:40</td><td><span class="st no">生效中</span></td><td><button class="lk gray" onclick="askRemove('U12093','@x_mia')">移出</button></td></tr>
+                  <tr><td class="c-no">U77821</td><td>—</td><td>恶意刷单关联账号</td><td>运营-陈</td><td>2026-11-20 09:05</td><td><span class="st">已移出</span></td><td>—</td></tr>
                 </tbody>
               </table>
             </div>
@@ -964,7 +964,7 @@
       "detail": {
         "feature": "把搬运、刷单、内容不实的用户挡在活动之外，减少反复审核与奖励损失。",
         "display": "列表展示用户 ID、社媒账号、加入原因、操作人、加入时间、状态；支持按关键词与状态筛选、导出。",
-        "interaction": "新增时必填用户 ID 与原因，用户 ID 支持批量粘贴；点「记录」打开只读弹窗，展示用户信息、加入原因与加入/拦截/移出记录；「移出」先弹二次确认，确认后才生效并记录操作人。",
+        "interaction": "新增时必填用户 ID 与原因，用户 ID 支持批量粘贴；行内只保留「移出」，不提供查看操作记录的入口；「移出」先弹二次确认，确认后才生效并记录操作人与时间。",
         "business": "命中黑名单后，用户端提交入口直接拦截，提示「您的账号暂不支持参与本活动，如有疑问请联系客服」，不向用户展示具体原因、不追回已发放奖励。",
         "exception": "重复录入同一用户时提示「该用户已在黑名单中」；只有运营手动录入与移出，系统不做自动风控识别，客服只读。"
       }
