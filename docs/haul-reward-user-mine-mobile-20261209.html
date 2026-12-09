@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>我的晒单 · FalconGoo 移动端</title>
+<style>
+  :root{
+    --brand:#4f46e5; --brand-weak:#eef0ff;
+    --ink:#111827; --ink2:#4b5563; --ink3:#9ca3af;
+    --line:#eef0f3; --bg:#f4f5f7;
+    --ok:#0f9d58; --ok-bg:#e9f7ef;
+    --warn:#b45309; --warn-bg:#fef3e2;
+    --no:#d93025; --no-bg:#fdecea;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font-size:14px; line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .phone{max-width:430px;margin:0 auto;min-height:100vh;background:#fff;position:relative;
+    box-shadow:0 0 0 1px rgba(17,24,39,.04),0 12px 40px rgba(17,24,39,.06);display:flex;flex-direction:column}
+
+  /* 顶部栏 */
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.6) blur(8px);
+    border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;
+    padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+  .iconbtn{width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;border-radius:12px;color:var(--ink)}
+  .iconbtn:active{background:#f2f3f6}
+  .topbar h1{font-size:16px;font-weight:600;margin:0;flex:1;text-align:center;letter-spacing:.2px}
+  .btn{border:0;font-family:inherit;font-size:14px;font-weight:600;border-radius:999px;padding:0 16px;height:36px;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;background:#f2f3f6;color:var(--ink)}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.primary:active{background:#4338ca}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink2);font-weight:500}
+  .btn.sm{height:32px;font-size:13px;padding:0 12px}
+
+  .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+
+  /* 概览 */
+  .overview{padding:14px 14px 0}
+  .ovhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .ovhead h2{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+  .ovhead p{margin:4px 0 0;font-size:12px;color:var(--ink3);line-height:1.5}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:#fafbfc;border:1px solid var(--line);border-radius:var(--radius);padding:12px}
+  .stat .k{font-size:12px;color:var(--ink3)}
+  .stat .v{font-size:20px;font-weight:700;margin-top:2px;letter-spacing:.2px}
+  .stat .v small{font-size:12px;font-weight:500;color:var(--ink3);margin-left:4px}
+  .stat .n{font-size:11px;color:var(--ink3);margin-top:2px}
+
+  /* 规则条 */
+  .notice{margin:12px 14px 0;background:#fffbeb;border:1px solid #fde9c8;border-radius:12px;
+    padding:10px 12px;font-size:12px;line-height:1.6;color:#8a5a00;display:flex;gap:8px}
+  .notice svg{flex:0 0 auto;margin-top:2px}
+
+  /* 分段标签 */
+  .tabs{position:sticky;top:60px;z-index:15;background:#fff;padding:10px 0 8px;border-bottom:1px solid var(--line)}
+  .tabs .inner{display:flex;gap:8px;overflow-x:auto;padding:0 14px;scrollbar-width:none}
+  .tabs .inner::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;
+    color:var(--ink2);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+  .tab .c{font-size:11px;color:var(--ink3)}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+  .tab.on .c{color:rgba(255,255,255,.66)}
+
+  /* 卡片 */
+  .list{padding:12px 14px 0;display:flex;flex-direction:column;gap:10px}
+  .item{border:1px solid var(--line);border-radius:var(--radius);background:#fff;overflow:hidden}
+  .item:active{background:#fcfcfd}
+  .ih{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 0}
+  .no{font-size:13px;font-weight:600;letter-spacing:.2px}
+  .badge{font-size:11px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .badge.wait{background:var(--warn-bg);color:var(--warn)}
+  .badge.ok{background:var(--ok-bg);color:var(--ok)}
+  .badge.no{background:var(--no-bg);color:var(--no)}
+  .ib{padding:8px 12px 0;display:flex;flex-direction:column;gap:6px}
+  .row{display:flex;gap:8px;font-size:12px;color:var(--ink2);align-items:flex-start}
+  .row .lb{color:var(--ink3);flex:0 0 auto}
+  .row .vv{flex:1;min-width:0;word-break:break-all;color:var(--ink2)}
+  .tagk{display:inline-block;font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;background:#eef2ff;color:#3730a3;margin-right:6px}
+  .tagk.parcel{background:#fff7ed;color:#b45309}
+  .money{font-size:13px;font-weight:600;color:var(--ink)}
+  .money .sub{font-size:11px;font-weight:500;color:var(--ok);margin-left:4px}
+  .reject{background:#fdf2f1;border-radius:9px;padding:7px 9px;font-size:12px;color:#a4342c;line-height:1.5}
+  .if{display:flex;gap:8px;padding:10px 12px 12px;justify-content:flex-end;flex-wrap:wrap}
+  .stamp{font-size:11px;color:var(--ink3)}
+  .if .spacer{flex:1}
+
+  /* 底部说明 */
+  .foot{padding:16px 14px 4px;border-top:1px solid var(--line);margin:16px 14px 0}
+  .foot h3{font-size:13px;margin:0 0 8px}
+  .foot ul{margin:0;padding-left:18px;font-size:12px;color:var(--ink2);line-height:1.75}
+  .foot li{margin-bottom:2px}
+
+  /* 空态 */
+  .empty{padding:56px 24px;text-align:center;color:var(--ink3)}
+  .empty p{margin:10px 0 16px;font-size:13px}
+
+  /* 浮层 */
+  .mask{position:fixed;inset:0;background:rgba(17,24,39,.45);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+  .mask.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-radius:18px 18px 0 0;
+    transform:translateY(102%);transition:transform .26s cubic-bezier(.22,.61,.36,1);
+    max-height:86vh;display:flex;flex-direction:column}
+  .sheet.on{transform:translateY(0)}
+  .sheet .handle{width:36px;height:4px;border-radius:2px;background:#e5e7eb;margin:8px auto 0}
+  .sheet .sh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px}
+  .sheet .sh h3{margin:0;font-size:15px}
+  .sheet .sb{overflow-y:auto;padding:4px 14px 8px;flex:1}
+  .sheet .sf{padding:12px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:10px}
+  .sheet .sf .btn{flex:1;height:44px;border-radius:12px;font-size:15px}
+  .sheet{max-width:430px;margin:0 auto}
+
+  /* 详情 */
+  .dl{display:flex;flex-direction:column;gap:10px;padding-bottom:6px}
+  .dl .line{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:9px 0;border-bottom:1px dashed #f0f1f4}
+  .dl .line .k{color:var(--ink3);flex:0 0 auto}
+  .dl .line .v{text-align:right;color:var(--ink);word-break:break-all}
+  .lnk{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:12px;color:#2563eb;
+    text-decoration:none;margin-top:8px;word-break:break-all}
+  .lnk .pf{font-weight:600;color:var(--ink2);flex:0 0 auto}
+
+  /* 表单 */
+  .fld{margin-bottom:12px}
+  .fld label{display:block;font-size:12px;color:var(--ink3);margin-bottom:6px}
+  .fld select,.fld input{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;background:#fafbfc;
+    font-family:inherit;font-size:14px;color:var(--ink);padding:0 12px;outline:none}
+  .fld input:focus,.fld select:focus{border-color:var(--brand);background:#fff}
+  .linkrow{display:flex;gap:8px;margin-bottom:8px}
+  .linkrow select{flex:0 0 38%;height:44px;border:1px solid var(--line);border-radius:12px;background:#fafbfc;font-family:inherit;font-size:13px;padding:0 8px}
+  .linkrow input{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;background:#fafbfc;font-family:inherit;font-size:13px;padding:0 12px;min-width:0}
+  .addmore{display:flex;align-items:center;gap:6px;height:40px;color:var(--brand);font-size:13px;background:none;border:0;padding:0}
+  .addmore[disabled]{color:var(--ink3)}
+  .hint{font-size:11px;color:var(--ink3);margin:2px 0 12px;line-height:1.6}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:76px;transform:translate(-50%,10px);background:rgba(17,24,39,.92);color:#fff;
+    font-size:13px;padding:10px 16px;border-radius:999px;opacity:0;transition:.22s;z-index:80;max-width:82%;text-align:center}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  @media (min-width:431px){
+    body{background:#eceef2;padding:0}
+    .phone{min-height:100vh}
+    .mask{max-width:430px;margin:0 auto}
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <header class="topbar">
+    <button class="iconbtn" aria-label="返回" onclick="toast('返回会员中心（演示）')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <h1>我的晒单</h1>
+    <button class="btn primary sm" onclick="openSubmit()">提交晒单</button>
+  </header>
+
+  <div class="scroll" id="scroll">
+
+    <section class="overview">
+      <div class="ovhead">
+        <div>
+          <h2>我的晒单</h2>
+          <p>关联已入库的代购单或已收货的提包单，提交社媒分享链接，审核通过后奖励自动发放到账户余额。</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="k">累计已奖励</div>
+          <div class="v">¥120<small>含优质奖 +¥100</small></div>
+          <div class="n">已到账 · 余额明细可查</div>
+        </div>
+        <div class="stat">
+          <div class="k">审核中</div>
+          <div class="v">2<small>条</small></div>
+          <div class="n">周四统一审核，周五发放</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="notice">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+      <span>每位用户每 7 天限领取一次奖励；参与奖 20 元/篇，不按平台数叠加；同一订单全站只能关联一次。</span>
+    </div>
+
+    <nav class="tabs">
+      <div class="inner" id="tabs">
+        <button class="tab on" data-f="all">全部 <span class="c">4</span></button>
+        <button class="tab" data-f="wait">待审核 <span class="c">2</span></button>
+        <button class="tab" data-f="ok">已通过 <span class="c">1</span></button>
+        <button class="tab" data-f="no">已驳回 <span class="c">1</span></button>
+      </div>
+    </nav>
+
+    <div class="list" id="list"></div>
+
+    <div class="foot">
+      <h3>奖励发放说明</h3>
+      <ul>
+        <li>奖励以账户余额形式发放，不可提现、不可转让、无有效期，可用于代购订单、国际运费与增值服务。</li>
+        <li>到账记录在「我的资产 · 余额明细」，类型标记为「晒单奖励」。</li>
+        <li>仅已入库的代购订单、已收货的提包单可以参与；运输中、已取消或全额退款的订单不符合资格。</li>
+        <li>审核通过即发放，不设待发放环节，也不支持撤回或改判。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 遮罩 -->
+<div class="mask" id="mask" onclick="closeAll()"></div>
+
+<!-- 详情 -->
+<section class="sheet" id="sheetDetail" aria-hidden="true">
+  <div class="handle"></div>
+  <div class="sh"><h3>晒单详情</h3>
+    <button class="iconbtn" onclick="closeAll()" aria-label="关闭">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sb" id="detailBody"></div>
+  <div class="sf" id="detailFoot"></div>
+</section>
+
+<!-- 提交晒单 -->
+<section class="sheet" id="sheetSubmit" aria-hidden="true">
+  <div class="handle"></div>
+  <div class="sh"><h3>提交晒单</h3>
+    <button class="iconbtn" onclick="closeAll()" aria-label="关闭">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sb">
+    <div class="fld">
+      <label>关联订单（已入库 / 已收货）</label>
+      <select id="orderSel">
+        <option value="">请选择订单</option>
+        <option>代购单 · FFGICJ261228791</option>
+        <option>代购单 · FFGICJ261201550</option>
+        <option>提包单 · B20261118061233AA81F2C0D9</option>
+      </select>
+    </div>
+    <div class="fld">
+      <label>分享的平台与链接（最多 3 组）</label>
+      <div id="linkBox">
+        <div class="linkrow">
+          <select><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Reddit</option><option>X</option><option>Facebook</option><option>Pinterest</option><option>VK</option></select>
+          <input type="url" placeholder="粘贴作品链接">
+        </div>
+      </div>
+      <button class="addmore" id="addBtn" onclick="addLink()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        再加一组
+      </button>
+    </div>
+    <p class="hint">内容需包含官网录屏或品牌 LOGO，账号需公开，内容保留不少于 3 个月；图文不少于 3 张、视频不少于 15 秒，中文不少于 50 字、英俄不少于 25 词，话题三选二。</p>
+  </div>
+  <div class="sf">
+    <button class="btn ghost" onclick="closeAll()">取消</button>
+    <button class="btn primary" onclick="submitApply()">提交申请</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = [
+  {no:'AP-2612-0702', time:'2026-12-06 21:04', type:'代购单', order:'FFGICJ261201550', st:'wait',
+   links:[['YouTube','youtube.com/watch?v=3bM7kQ1a'],['Instagram','instagram.com/p/Cz4h2Lm9']], money:'预计 ¥20', moneySub:''},
+  {no:'AP-2612-0608', time:'2026-12-05 19:12', type:'提包单', order:'B20261118061233AA81F2C0D9', st:'wait',
+   links:[['Instagram','instagram.com/reel/Cz1n8Kp'],['Reddit','reddit.com/r/FalconGoo/comments/9x']], money:'预计 ¥20', moneySub:''},
+  {no:'AP-2611-0411', time:'2026-11-26 22:40', type:'代购单', order:'FFGICJ261214382', st:'no',
+   links:[['X','x.com/meizhu_tw/status/1790']], money:'—', moneySub:'', reason:'图文 2 张，需 ≥3 张'},
+  {no:'AP-2611-0337', time:'2026-11-17 12:30', type:'代购单', order:'FFGICJ261228791', st:'ok',
+   links:[['Instagram','instagram.com/reel/Bk9q2Hn']], money:'¥120', moneySub:'含优质奖 +¥100'}
+];
+const ST = {wait:{t:'待审核',c:'wait'}, ok:{t:'已通过',c:'ok'}, no:{t:'已驳回',c:'no'}};
+let filter = 'all';
+
+function cardHtml(d){
+  const s = ST[d.st];
+  let inner = `
+    <div class="ih"><span class="no">${d.no}</span><span class="badge ${s.c}">${s.t}</span></div>
+    <div class="ib">
+      <div class="row"><span class="lb">订单</span><span class="vv"><span class="tagk ${d.type==='提包单'?'parcel':''}">${d.type}</span>${d.order}</span></div>
+      <div class="row"><span class="lb">分享</span><span class="vv">${d.links.map(l=>l[0]+' · '+l[1]).join('<br>')}</span></div>
+      <div class="row"><span class="lb">奖励</span><span class="vv"><span class="money">${d.money}${d.moneySub?`<span class="sub">${d.moneySub}</span>`:''}</span></span></div>
+      ${d.st==='no'?`<div class="reject">驳回原因：${d.reason}</div>`:''}
+      <div class="row"><span class="lb">提交</span><span class="vv">${d.time}</span></div>
+    </div>`;
+  let acts = '';
+  if(d.st==='no'){ acts = `<button class="btn sm ghost" onclick="event.stopPropagation();toast('打开重新提交（演示）')">重新提交</button>`; }
+  if(d.st==='ok'){ acts = `<button class="btn sm ghost" onclick="event.stopPropagation();toast('去下单（演示）')">去下单</button>`; }
+  const foot = d.st==='ok' ? '已发放至账户余额' : d.st==='no' ? '可修正内容后重新提交' : '审核通过后自动发放';
+  return `<article class="item" onclick="openDetail('${d.no}')">${inner}
+    <div class="if"><span class="stamp">${foot}</span><span class="spacer"></span>
+      ${acts}<button class="btn sm ghost" onclick="event.stopPropagation();openDetail('${d.no}')">详情</button>
+    </div></article>`;
+}
+
+function render(){
+  const box = document.getElementById('list');
+  const arr = DATA.filter(d=>filter==='all'||d.st===filter);
+  box.innerHTML = arr.length ? arr.map(cardHtml).join('') :
+    `<div class="empty">
+       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#c7cbd1" stroke-width="1.5"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+       <p>还没有这一类晒单</p>
+       <button class="btn primary sm" onclick="openSubmit()">去提交晒单</button>
+     </div>`;
+}
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const b = e.target.closest('.tab'); if(!b) return;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  b.classList.add('on'); filter = b.dataset.f; render();
+});
+
+function openDetail(no){
+  const d = DATA.find(x=>x.no===no); if(!d) return;
+  const s = ST[d.st];
+  document.getElementById('detailBody').innerHTML = `
+    <div class="dl">
+      <div class="line"><span class="k">状态</span><span class="v"><span class="badge ${s.c}">${s.t}</span></span></div>
+      <div class="line"><span class="k">申请号</span><span class="v">${d.no}</span></div>
+      <div class="line"><span class="k">提交时间</span><span class="v">${d.time}</span></div>
+      <div class="line"><span class="k">关联订单</span><span class="v">${d.type} · ${d.order}</span></div>
+      <div class="line"><span class="k">奖励</span><span class="v"><span class="money">${d.money}${d.moneySub?`<span class="sub">${d.moneySub}</span>`:''}</span></span></div>
+      ${d.st==='no'?`<div class="line"><span class="k">驳回原因</span><span class="v" style="color:#a4342c">${d.reason}</span></div>`:''}
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:#9ca3af">分享链接</div>
+    ${d.links.map(l=>`<a class="lnk" href="https://example.com" onclick="event.preventDefault();toast('打开 ${l[0]} 作品（演示）')"><span class="pf">${l[0]}</span>${l[1]}</a>`).join('')}
+    <p class="hint" style="margin-top:14px">${d.st==='ok'?'奖励已发放至账户余额，可在「我的资产 · 余额明细」查看，类型为「晒单奖励」。':d.st==='no'?'驳回为终态，不支持改判；可修正内容后重新提交，但同一订单全站只能关联一次。':'审核通过后奖励自动发放，无需再次操作。'}</p>`;
+  document.getElementById('detailFoot').innerHTML =
+    `<button class="btn ghost" onclick="closeAll()">关闭</button>` +
+    (d.st==='no'?`<button class="btn primary" onclick="closeAll();openSubmit()">重新提交</button>`:'');
+  show('sheetDetail');
+}
+
+let linkCount = 1;
+function addLink(){
+  if(linkCount>=3){ toast('最多 3 组平台与链接'); return; }
+  linkCount++;
+  const row = document.createElement('div');
+  row.className='linkrow';
+  row.innerHTML = `<select><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Reddit</option><option>X</option><option>Facebook</option><option>Pinterest</option><option>VK</option></select><input type="url" placeholder="粘贴作品链接">`;
+  document.getElementById('linkBox').appendChild(row);
+  document.getElementById('addBtn').disabled = linkCount>=3;
+}
+function openSubmit(){
+  if(linkCount>=3) document.getElementById('addBtn').disabled = true;
+  show('sheetSubmit');
+}
+function submitApply(){
+  const o = document.getElementById('orderSel').value;
+  if(!o){ toast('请先选择关联订单'); return; }
+  const link = document.querySelector('#linkBox input').value.trim();
+  if(!link){ toast('请粘贴作品链接'); return; }
+  closeAll(); toast('已提交，待审核（演示）');
+}
+
+function show(id){
+  document.getElementById('mask').classList.add('on');
+  document.getElementById(id).classList.add('on');
+}
+function closeAll(){
+  document.getElementById('mask').classList.remove('on');
+  document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));
+}
+
+let tt;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(tt); tt = setTimeout(()=>el.classList.remove('on'), 1800);
+}
+
+render();
+</script>
+</body>
+</html>
