@@ -265,6 +265,9 @@
   table.list td{overflow-wrap:anywhere}
   .tagk{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;background:#eef2ff;color:#3730a3}
   .tagk.parcel{background:#fff7ed;color:#b45309}
+  .ptag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:6px;
+    background:#fff1e0;color:#b45309;border:1px solid #ffd9ac;vertical-align:1px;white-space:nowrap}
+  .rmk-input .auto{color:#b45309;font-weight:600}
   .lnks a{display:inline-block;font-size:12px;color:#2563eb;text-decoration:none;border-bottom:1px dashed #bfd3ff;margin:0 8px 2px 0}
   .lnks a:hover{color:#1d4ed8}
   .st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;border:1px solid #fde68a;background:#fffbeb;color:#b45309;white-space:nowrap}
@@ -474,11 +477,11 @@
                 <tbody id="rows">
                   <tr>
                     <td><div class="c-no">AP-2612-0715</div><div class="c-sub">12-07 10:22</div></td>
-                    <td><div>Kate C.</div><div class="c-sub">U88231</div></td><td class="mail">kate.chen@gmail.com</td>
+                    <td><div>Kate C.<span class="ptag">推广员</span></div><div class="c-sub">U88231</div></td><td class="mail">kate.chen@gmail.com</td>
                     <td><span class="tagk">代购单</span><div class="c-sub">FFGICJ261228791</div></td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /p/Cz9k1a…</a><br><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube · /watch?v=9xKq2…</a></td>
                     <td><span class="st">待审核</span></td>
-                    <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
+                    <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"><span class="auto">【推广员】</span>推广联盟推广员提交，本身在做社媒宣传，请重点核对内容真实性、品牌露出与是否本人真实订单。</div></td>
                     <td><div class="rowops"><button class="lk" onclick="openReview('AP-2612-0715')">审核</button><button class="lk gray" onclick="openInfo('AP-2612-0715')">详情</button></div></td>
                   </tr>
                   <tr>
@@ -918,7 +921,7 @@
       "type": "state",
       "detail": {
         "feature": "承载全部晒单申请的处理与追溯，是运营每天主要使用的区域。",
-        "display": "按提交时间倒序，每页 20 条；每行展示申请号与提交时间、用户（昵称 + ID 同列）、用户邮箱、订单类型与订单号、分享链接（最多展示 2 条，其余收进详情）、状态、内部备注、操作。已通过行在状态下方展示已发放金额（基础奖励 + 追加，未追加时为 ¥20），有追加的标注「追加 N 次」。",
+        "display": "按提交时间倒序，每页 20 条；每行展示申请号与提交时间、用户（昵称 + ID 同列）、用户邮箱、订单类型与订单号、分享链接（最多展示 2 条，其余收进详情）、状态、内部备注、操作。来自推广联盟的推广员，在用户昵称后带一个橙色「推广员」标记，内部备注由系统预填一行提示文案。已通过行在状态下方展示已发放金额（基础奖励 + 追加，未追加时为 ¥20），有追加的标注「追加 N 次」。",
         "state": "三态：待审核 → 已通过（通过即发放，金额已入用户余额）或 已驳回（不选原因，用户端只看到驳回结论）。已通过与已驳回都是终态，不支持撤回、不支持改判，也不再存在「待发放」环节。",
         "business": "链接均新窗口打开原帖用于人工核验；已驳回行不可再次审核，用户需重新提交生成新申请。",
         "exception": "订单在待审核期间退款或取消时，该行置为失效并提示，审核按钮置灰。"
@@ -978,7 +981,7 @@
       "detail": {
         "feature": "运营在列表页就能给某条申请记一句备注，交接、说明特殊情况不用再打开详情。",
         "interaction": "点击单元格直接编辑，回车或点空白处保存；清空内容视为删除备注；已填写的备注悬停可看全文。",
-        "business": "备注只是内部信息，用户端不可见、不进奖励流水、不改变申请状态；待审核、已通过、已驳回三种状态都可以补写；每条记录同时留操作人与保存时间。",
+        "business": "备注只是内部信息，用户端不可见、不进奖励流水、不改变申请状态；待审核、已通过、已驳回三种状态都可以补写；每条记录同时留操作人与保存时间。用户属于推广联盟推广员时，提交成功即在该行内部备注自动写入一行提示：「【推广员】推广联盟推广员提交，本身在做社媒宣传，请重点核对内容真实性、品牌露出与是否本人真实订单。」该行由系统写入、前置带橙色「推广员」前缀，运营可在此基础上继续补充，但不能清空这行提示；判定标准与奖励金额不因此调整，标记本身也不向用户展示。",
         "exception": "超过 200 字截断并提示；多人同时编辑同一行时以最后一次保存为准，并提示「该备注已被他人更新」。"
       }
     }
