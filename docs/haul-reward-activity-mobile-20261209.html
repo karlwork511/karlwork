@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#412FE8">
+<title>晒单有奖 · FalconGoo 移动端</title>
+<style>
+:root{
+  --blue:#412FE8; --blue-2:#5B4CF5; --blue-soft:#EEECFF;
+  --orange:#FF8800; --orange-soft:#FFF4E5; --orange-ink:#B45C00;
+  --ink:#15161C; --ink2:#3F4451; --ink3:#6B7280; --muted:#9AA0AE;
+  --line:#ECEEF4; --bg:#F5F6FA; --card:#fff;
+  --green:#0F7A55; --green-soft:#E7F5EF; --red:#C0312C;
+  --r:16px;
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background:rgba(255,255,255,.92);backdrop-filter:saturate(1.6) blur(10px);border-bottom:1px solid var(--line)}
+.iconbtn{width:40px;height:40px;border:0;background:transparent;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.iconbtn:active{background:#F1F2F7}
+.topbar .tt{flex:1;text-align:center;font-size:15px;font-weight:700;letter-spacing:.2px}
+.tlink{font-size:13px;font-weight:600;color:var(--blue);padding:8px 10px;border-radius:10px;background:var(--blue-soft);white-space:nowrap}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(150deg,#4B39F0 0%,#6A54FF 46%,#8B6BFF 100%);color:#fff;padding:22px 16px 20px}
+.hero::after{content:"";position:absolute;width:280px;height:280px;right:-110px;top:-120px;border-radius:50%;background:rgba(255,255,255,.14)}
+.hero::before{content:"";position:absolute;width:180px;height:180px;left:-90px;bottom:-100px;border-radius:50%;background:rgba(255,136,0,.28)}
+.hero .eyebrow{position:relative;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;letter-spacing:.04em;
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 10px}
+.hero .eyebrow i{width:6px;height:6px;border-radius:50%;background:#FFC46B;display:inline-block}
+.hero h1{position:relative;margin:12px 0 0;font-size:25px;line-height:1.35;font-weight:900;letter-spacing:-.3px}
+.hero h1 em{font-style:normal;color:#FFD79A}
+.hero h1 .num{font-size:31px;letter-spacing:-1px}
+.hero p{position:relative;margin:10px 0 0;font-size:13px;line-height:1.75;color:rgba(255,255,255,.9)}
+.hero-stat{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.hero-stat .s{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:9px 8px;text-align:center}
+.hero-stat .s b{display:block;font-size:17px;font-weight:900;letter-spacing:-.2px}
+.hero-stat .s span{font-size:11px;color:rgba(255,255,255,.82)}
+
+/* 通用区块 */
+.sec{padding:18px 16px 0}
+.sec-h{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.sec-h .sl{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 7px}
+.sec-h h2{margin:0;font-size:17px;font-weight:800;letter-spacing:-.2px}
+.sec p.lead{margin:0 0 12px;font-size:12.5px;color:var(--ink3);line-height:1.75}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card + .card{margin-top:10px}
+
+/* 奖励 */
+.rw{display:flex;align-items:flex-start;gap:12px}
+.rw .amt{flex:0 0 auto;text-align:center;min-width:74px;border-radius:12px;padding:8px 6px;background:var(--blue-soft);color:var(--blue)}
+.rw .amt b{display:block;font-size:22px;font-weight:900;letter-spacing:-.5px;line-height:1.2}
+.rw .amt b small{font-size:12px;font-weight:700}
+.rw .amt span{font-size:11px;opacity:.8}
+.rw.hot .amt{background:var(--orange-soft);color:var(--orange-ink)}
+.rw .body h3{margin:0;font-size:14.5px;font-weight:800}
+.rw .body p{margin:5px 0 0;font-size:12.5px;color:var(--ink3);line-height:1.7}
+.rw .body .foot{margin-top:7px;font-size:11.5px;color:var(--muted);text-align:left;line-height:1.6}
+
+.note-line{display:flex;gap:8px;margin-top:12px;background:var(--orange-soft);border:1px solid #FFE3C0;border-radius:12px;padding:10px 12px;font-size:12px;color:var(--orange-ink);line-height:1.7}
+
+/* 步骤 */
+.steps{position:relative;padding-left:30px}
+.steps::before{content:"";position:absolute;left:11px;top:6px;bottom:10px;width:2px;background:linear-gradient(#D8D3FF,#EEE9FF)}
+.step{position:relative;padding-bottom:14px}
+.step:last-child{padding-bottom:0}
+.step .no{position:absolute;left:-30px;top:0;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #fff}
+.step h3{margin:0 0 4px;font-size:14px;font-weight:800}
+.step p{margin:0;font-size:12.5px;color:var(--ink3);line-height:1.75}
+.step .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.step .tags span{font-size:11px;color:var(--ink2);background:#F4F5F9;border-radius:6px;padding:3px 8px}
+
+/* 要求清单 */
+.chk li{list-style:none;display:flex;gap:9px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px;color:var(--ink2);line-height:1.7}
+.chk li:last-child{border-bottom:none;padding-bottom:0}
+.chk li b{color:var(--ink);font-weight:700}
+.chk{margin:0;padding:0}
+.chk .tick{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:var(--green-soft);color:var(--green);font-size:11px;
+  display:flex;align-items:center;justify-content:center;margin-top:3px;font-weight:800}
+
+/* 话题 / 平台 chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12px;color:var(--ink2);background:#F4F5F9;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.chip.tag{background:var(--blue-soft);border-color:#DCD6FF;color:var(--blue);font-weight:700}
+.chip.copy:active{transform:scale(.97)}
+.hintx{margin-top:9px;font-size:11.5px;color:var(--muted)}
+
+/* 灵感 */
+.ideas{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 16px 4px;margin:0 -16px;scrollbar-width:none}
+.ideas::-webkit-scrollbar{display:none}
+.idea{flex:0 0 78%;scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.idea .gn{font-size:11px;font-weight:900;color:var(--orange);letter-spacing:.06em}
+.idea h3{margin:4px 0 6px;font-size:14px;font-weight:800;line-height:1.5}
+.idea p{margin:0;font-size:12.5px;color:var(--ink3);line-height:1.75}
+.idea .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.idea .tags span{font-size:11px;color:var(--blue);background:var(--blue-soft);border-radius:6px;padding:2px 7px}
+.swipe-hint{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-size:11px;color:var(--muted);margin-top:8px}
+
+/* 注意事项 */
+.acc .item{border-bottom:1px solid var(--line)}
+.acc .item:last-child{border-bottom:none}
+.acc summary{display:flex;align-items:flex-start;gap:8px;padding:11px 0;font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer;list-style:none}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .i{flex:0 0 auto;width:18px;height:18px;border-radius:6px;background:var(--blue-soft);color:var(--blue);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.acc summary .c{margin-left:auto;color:var(--muted);transition:transform .2s}
+.acc details[open] summary .c{transform:rotate(180deg)}
+.acc .ans{padding:0 0 12px 26px;font-size:12.5px;color:var(--ink3);line-height:1.8}
+
+/* 推广员卡 */
+.promo{border:1px solid #FFE0B8;background:#FFFBF3;border-radius:var(--r);padding:13px 14px;margin-top:12px}
+.promo h3{margin:0 0 5px;font-size:13.5px;font-weight:800;color:var(--orange-ink);display:flex;align-items:center;gap:6px}
+.promo p{margin:0;font-size:12px;color:#8A5A00;line-height:1.75}
+
+/* 底部条 */
+.btm{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;max-width:430px;margin:0 auto}
+.btm .btn{flex:1;height:46px;border-radius:13px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink2)}
+.btm .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 20px rgba(65,47,232,.24)}
+.btm .btn:active{opacity:.9}
+
+.foot{padding:22px 16px 8px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.8}
+
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);background:rgba(21,22,28,.92);color:#fff;font-size:13px;
+  padding:10px 16px;border-radius:999px;opacity:0;transition:.2s;z-index:80;max-width:84%;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:431px){
+  body{background:#E9EAF0}
+  .phone{box-shadow:0 0 0 1px rgba(21,22,28,.04),0 18px 50px rgba(21,22,28,.08)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <header class="topbar">
+    <button class="iconbtn" aria-label="返回" onclick="toast('返回上一页（演示）')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="tt">晒单有奖</div>
+    <a class="tlink" href="haul-reward-user-mine-mobile-20261209.html">我的晒单</a>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <span class="eyebrow"><i></i>FalconGoo 晒单活动 · 第一期</span>
+    <h1>晒出你的 FalconGoo 订单<br><em>赢取最高 <span class="num">120</span> 元</em></h1>
+    <p>晒出在 FalconGoo 买到的中国好物，在 Instagram、TikTok 等平台分享真实购物体验，审核通过奖励直接进账户余额。</p>
+    <div class="hero-stat">
+      <div class="s"><b>¥20</b><span>参与奖 / 篇</span></div>
+      <div class="s"><b>¥120</b><span>单条最高</span></div>
+      <div class="s"><b>7 天</b><span>领取间隔</span></div>
+    </div>
+  </section>
+
+  <!-- 奖励 -->
+  <section class="sec">
+    <div class="sec-h"><span class="sl">奖励</span><h2>两笔钱，可以叠加</h2></div>
+    <div class="card">
+      <div class="rw">
+        <div class="amt"><b><small>¥</small>20</b><span>每篇</span></div>
+        <div class="body">
+          <h3>参与奖</h3>
+          <p>作品满足内容要求并通过审核，每篇即可获得 20 元，不限名额、不按平台数叠加。</p>
+          <div class="foot">每位用户每 7 天限领取一次</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="rw hot">
+        <div class="amt"><b><small>¥</small>100</b><span>每次追加</span></div>
+        <div class="body">
+          <h3>内容追加奖</h3>
+          <p>内容真实、画面与叙事突出的作品，审核同事会在通过时追加奖励，默认每次 100 元。</p>
+          <div class="foot">无需单独申请，单条累计不超过 120 元</div>
+        </div>
+      </div>
+    </div>
+    <div class="note-line">
+      <span aria-hidden="true">!</span>
+      <span>奖励充值到 FalconGoo 账户余额，不可提现、不可转让、<b>无有效期</b>；审核通过即发放，没有固定的发放日，也不会停留在「待发放」。</span>
+    </div>
+  </section>
+
+  <!-- 参与流程 -->
+  <section class="sec">
+    <div class="sec-h"><span class="sl">玩法</span><h2>4 步拿到奖励</h2></div>
+    <div class="card">
+      <div class="steps">
+        <div class="step">
+          <span class="no">1</span>
+          <h3>有一笔符合条件的订单</h3>
+          <p>已入库的代购单，或已收货的提包单。运输中、已取消、全额退款的订单不符合资格。</p>
+          <div class="tags"><span>代购单 · 已入库</span><span>提包单 · 已收货</span></div>
+        </div>
+        <div class="step">
+          <span class="no">2</span>
+          <h3>发布晒单内容</h3>
+          <p>添加至少 2 个官方话题，内容中要出现 FalconGoo 的官网录屏或品牌 LOGO。</p>
+          <div class="tags"><span>至少 2 个话题</span><span>含录屏 / LOGO</span></div>
+        </div>
+        <div class="step">
+          <span class="no">3</span>
+          <h3>提交晒单申请</h3>
+          <p>在「我的晒单」关联订单，填最多 3 组平台与链接，系统自动带出你的账号信息。</p>
+          <div class="tags"><span>订单号</span><span>平台 + 链接</span><span>最多 3 组</span></div>
+        </div>
+        <div class="step">
+          <span class="no">4</span>
+          <h3>审核通过，奖励到账</h3>
+          <p>运营会打开链接核对内容与账号公开状态，通过后奖励立即发放到余额。</p>
+          <div class="tags"><span>无待发放环节</span><span>进度在「我的晒单」</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 内容要求 -->
+  <section class="sec">
+    <div class="sec-h"><span class="sl">要求</span><h2>审核硬标准</h2></div>
+    <p class="lead">以下任意一项不满足都可能被驳回，提交前对照一遍。</p>
+    <div class="card">
+      <ul class="chk">
+        <li><span class="tick">✓</span><span>视频时长<b>不少于 15 秒</b>，建议 30–90 秒。</span></li>
+        <li><span class="tick">✓</span><span>图文作品<b>不少于 3 张图</b>；中文配文不少于 50 字，英 / 俄文不少于 25 词。</span></li>
+        <li><span class="tick">✓</span><span>账号在审核期间<b>保持公开</b>，不要设为私密或仅好友可见。</span></li>
+        <li><span class="tick">✓</span><span>内容<b>至少保留 3 个月</b>，中途删除会取消后续资格。</span></li>
+        <li><span class="tick">✓</span><span>必须是<b>本人真实订单与真实体验</b>，搬运、拼接、AI 生成内容不通过。</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 话题与平台 -->
+  <section class="sec">
+    <div class="sec-h"><span class="sl">话题</span><h2>三选二，点一下复制</h2></div>
+    <div class="card">
+      <div class="chips">
+        <button class="chip tag copy" data-tag="#FalconGoo">#FalconGoo</button>
+        <button class="chip tag copy" data-tag="#ShopFromChina">#ShopFromChina</button>
+        <button class="chip tag copy" data-tag="#FalconGooFinds">#FalconGooFinds</button>
+      </div>
+      <div class="hintx">任意 2 个即可，写在文案里或评论区都算。</div>
+      <div style="height:1px;background:var(--line);margin:13px 0"></div>
+      <div class="chips">
+        <span class="chip">Instagram</span><span class="chip">TikTok</span><span class="chip">YouTube</span>
+        <span class="chip">Facebook</span><span class="chip">Reddit</span><span class="chip">X</span>
+        <span class="chip">VKontakte</span><span class="chip">Pinterest</span>
+      </div>
+      <div class="hintx">以上平台均可，也可用其它公开社媒平台。</div>
+    </div>
+  </section>
+
+  <!-- 灵感 -->
+  <section class="sec">
+    <div class="sec-h"><span class="sl">灵感</span><h2>不知道拍什么？</h2></div>
+    <div class="ideas" id="ideas">
+      <article class="idea">
+        <div class="gn">01 / 开箱</div>
+        <h3>我从中国买了什么</h3>
+        <p>晒出你的战利品：潮玩、时尚单品、闲鱼二手、中古好物，说说为什么喜欢它。</p>
+        <div class="tags"><span>潮玩</span><span>时尚单品</span><span>中古</span></div>
+      </article>
+      <article class="idea">
+        <div class="gn">02 / 验货</div>
+        <h3>验货照片里的惊喜</h3>
+        <p>用仓库验货照展示细节：颜色、尺寸、成色、包装是否跟描述一致。</p>
+        <div class="tags"><span>验货照</span><span>细节核对</span></div>
+      </article>
+      <article class="idea">
+        <div class="gn">03 / 物流</div>
+        <h3>包裹是怎么寄到手的</h3>
+        <p>线路选择、合包过程、运费账单，以及拆包那一刻的快乐。</p>
+        <div class="tags"><span>合包</span><span>运费</span><span>开箱</span></div>
+      </article>
+      <article class="idea">
+        <div class="gn">04 / 全流程</div>
+        <h3>记录我的购物全过程</h3>
+        <p>从商品页面、下单、验货到收货，用一条短视频把体验讲完整。</p>
+        <div class="tags"><span>短视频</span><span>全流程</span></div>
+      </article>
+    </div>
+    <div class="swipe-hint">左右滑动查看更多 →</div>
+  </section>
+
+  <!-- 推广员 -->
+  <section class="sec">
+    <div class="promo">
+      <h3>推广联盟推广员也能参与</h3>
+      <p>推广员本身就在做社媒内容，同样可以提交晒单。提交后系统会自动在申请单上标注你的推广员身份，审核同事会重点核对内容真实性与品牌露出；奖励标准与普通用户完全一致，无需额外选择。</p>
+    </div>
+  </section>
+
+  <!-- 注意事项 -->
+  <section class="sec">
+    <div class="sec-h"><span class="sl">须知</span><h2>注意事项</h2></div>
+    <div class="card acc">
+      <div class="item"><details open>
+        <summary><span class="i">1</span><span>哪些订单可以参与？</span><span class="c">⌄</span></summary>
+        <div class="ans">仅已入库的代购单、已收货的提包单可以参与；运输中、已取消或全额退款的订单不符合资格。<b>同一订单全站只能关联一次</b>，驳回后也不会释放。</div>
+      </details></div>
+      <div class="item"><details>
+        <summary><span class="i">2</span><span>提交后可以撤回或改判吗？</span><span class="c">⌄</span></summary>
+        <div class="ans">不支持撤回，也不支持改判。驳回为终态，你可以修正内容后换一笔符合条件的订单重新提交。</div>
+      </details></div>
+      <div class="item"><details>
+        <summary><span class="i">3</span><span>奖励什么时候到账？</span><span class="c">⌄</span></summary>
+        <div class="ans">审核通过即发放，直接进账户余额，没有固定发放日；余额明细里类型标记为「晒单奖励」，附带余额变动单号。</div>
+      </details></div>
+      <div class="item"><details>
+        <summary><span class="i">4</span><span>分享时要注意隐私吗？</span><span class="c">⌄</span></summary>
+        <div class="ans">请遮挡订单号、姓名、收货地址与物流运单条码等个人信息，再公开分享截图或录屏。</div>
+      </details></div>
+      <div class="item"><details>
+        <summary><span class="i">5</span><span>内容授权与最终解释</span><span class="c">⌄</span></summary>
+        <div class="ans">参与活动即授权 FalconGoo 将作品用于品牌推广（含修改、二次创作与跨平台发布）；活动最终解释权归 FalconGoo 官方所有。</div>
+      </details></div>
+    </div>
+  </section>
+
+  <div class="foot">© 香港天馬匯通有限公司 ｜ FalconGoo 晒单活动 · 第一期</div>
+</div>
+
+<div class="btm">
+  <a class="btn" href="haul-reward-user-mine-mobile-20261209.html">我的晒单</a>
+  <a class="btn primary" href="haul-reward-user-mine-mobile-20261209.html" id="goApply">立即参与 →</a>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var el = document.getElementById('toast'), t;
+  window.toast = function(m){
+    el.textContent = m; el.classList.add('on');
+    clearTimeout(t); t = setTimeout(function(){ el.classList.remove('on'); }, 1800);
+  };
+
+  document.querySelectorAll('[data-tag]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var tag = b.dataset.tag;
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(tag).then(function(){ toast('已复制 ' + tag); }, function(){ toast(tag); });
+      } else { toast('长按复制 ' + tag); }
+    });
+  });
+
+  /* 从活动页进入「我的晒单」时默认落在全部页签，并提示提交入口 */
+  document.getElementById('goApply').addEventListener('click', function(){
+    try { sessionStorage.setItem('haul:openSubmit', '1'); } catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
