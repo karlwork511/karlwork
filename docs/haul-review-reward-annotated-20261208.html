@@ -455,15 +455,14 @@
             <div class="tbwrap" id="anno-4">
               <table class="list">
                 <colgroup>
-                  <col style="width:11%"><col style="width:7%"><col style="width:9%"><col style="width:13%">
-                  <col style="width:12%"><col style="width:15%"><col style="width:8%">
-                  <col style="width:16%"><col style="width:9%">
+                  <col style="width:12%"><col style="width:11%"><col style="width:13%">
+                  <col style="width:13%"><col style="width:15%"><col style="width:8%">
+                  <col style="width:18%"><col style="width:10%">
                 </colgroup>
                 <thead>
                   <tr>
                     <th>申请 / 提交时间</th>
-                    <th>用户 ID</th>
-                    <th>用户昵称</th>
+                    <th>用户（昵称 / ID）</th>
                     <th>用户邮箱</th>
                     <th>关联订单</th>
                     <th>分享链接</th>
@@ -475,7 +474,7 @@
                 <tbody id="rows">
                   <tr>
                     <td><div class="c-no">AP-2612-0715</div><div class="c-sub">12-07 10:22</div></td>
-                    <td>U88231</td><td>Kate C.</td><td class="mail">kate.chen@gmail.com</td>
+                    <td><div>Kate C.</div><div class="c-sub">U88231</div></td><td class="mail">kate.chen@gmail.com</td>
                     <td><span class="tagk">代购单</span><div class="c-sub">FFGICJ261228791</div></td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /p/Cz9k1a…</a><br><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube · /watch?v=9xKq2…</a></td>
                     <td><span class="st">待审核</span></td>
@@ -484,7 +483,7 @@
                   </tr>
                   <tr>
                     <td><div class="c-no">AP-2612-0702</div><div class="c-sub">12-06 21:04</div></td>
-                    <td>U30485</td><td>Lena Petrova</td><td class="mail">lena.petrova@mail.ru</td>
+                    <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td><td class="mail">lena.petrova@mail.ru</td>
                     <td><span class="tagk">代购单</span><div class="c-sub">FFGICJ261201550</div></td>
                     <td class="lnks"><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube · /watch?v=3bM7…</a><br><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /p/Cz4h2…</a></td>
                     <td><span class="st">待审核</span></td>
@@ -493,7 +492,7 @@
                   </tr>
                   <tr>
                     <td><div class="c-no">AP-2612-0608</div><div class="c-sub">12-05 19:12</div></td>
-                    <td>U30485</td><td>Lena Petrova</td><td class="mail">lena.petrova@mail.ru</td>
+                    <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td><td class="mail">lena.petrova@mail.ru</td>
                     <td><span class="tagk parcel">提包单</span><div class="c-sub">B20261118061233AA81F2C0D9</div></td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /reel/Cz1…</a><br><a href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit · /r/FalconGoo…</a></td>
                     <td><span class="st ok">已通过</span><div class="c-sub">已发放 ¥20</div></td>
@@ -502,7 +501,7 @@
                   </tr>
                   <tr>
                     <td><div class="c-no">AP-2611-0337</div><div class="c-sub">11-17 12:30</div></td>
-                    <td>U30485</td><td>Lena Petrova</td><td class="mail">lena.petrova@mail.ru</td>
+                    <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td><td class="mail">lena.petrova@mail.ru</td>
                     <td><span class="tagk">代购单</span><div class="c-sub">FFGICJ261228791</div></td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /reel/Bk9…</a></td>
                     <td><span class="st ok">已通过</span><div class="c-sub">已发放 ¥120<br>追加 1 次</div></td>
@@ -511,7 +510,7 @@
                   </tr>
                   <tr>
                     <td><div class="c-no">AP-2611-0411</div><div class="c-sub">11-26 22:40</div></td>
-                    <td>U12093</td><td>Mia Xu</td><td class="mail">mia.xu@outlook.com</td>
+                    <td><div>Mia Xu</div><div class="c-sub">U12093</div></td><td class="mail">mia.xu@outlook.com</td>
                     <td><span class="tagk">代购单</span><div class="c-sub">FFGICJ261214382</div></td>
                     <td class="lnks"><a href="https://x.com/" target="_blank" rel="noopener">X · /status/1790…</a></td>
                     <td><span class="st no">已驳回</span><div class="c-sub">图文 2 张，需 ≥3 张</div></td>
@@ -535,10 +534,6 @@
               <h3>活动与奖励</h3>
               <p class="hint">只保留活动级参数：金额与可关联订单类型。代购单只允许关联「已入库」，提包单只允许「已收货」。</p>
               <div class="grid2">
-                <div class="f">
-                  <label>活动名称<em>*</em></label>
-                  <input type="text" value="FalconGoo 晒单返福利 · 第一期">
-                </div>
                 <div class="f">
                   <label>基础奖励金额<em>*</em></label>
                   <div class="unit"><input type="number" value="20"><span class="u">元 / 篇</span></div>
@@ -599,14 +594,14 @@
 
             <div class="tbwrap">
               <table class="list">
-                <colgroup><col style="width:8%"><col style="width:9%"><col style="width:13%"><col style="width:12%"><col style="width:21%"><col style="width:10%"><col style="width:14%"><col style="width:7%"><col style="width:6%"></colgroup>
+                <colgroup><col style="width:11%"><col style="width:13%"><col style="width:12%"><col style="width:23%"><col style="width:10%"><col style="width:15%"><col style="width:8%"><col style="width:8%"></colgroup>
                 <thead>
-                  <tr><th>用户 ID</th><th>用户昵称</th><th>用户邮箱</th><th>社媒账号</th><th>加入原因</th><th>操作人</th><th>加入时间</th><th>状态</th><th>操作</th></tr>
+                  <tr><th>用户（昵称 / ID）</th><th>用户邮箱</th><th>社媒账号</th><th>加入原因</th><th>操作人</th><th>加入时间</th><th>状态</th><th>操作</th></tr>
                 </thead>
                 <tbody>
-                  <tr><td class="c-no">U55210</td><td>Kate</td><td class="mail">kate.deals@gmail.com</td><td>@kate_deals</td><td>疑似搬运他人晒单图片</td><td>运营-李工</td><td>2026-12-04 10:12</td><td><span class="st no">生效中</span></td><td><button class="lk gray" onclick="askRemove('U55210','@kate_deals')">移出</button></td></tr>
-                  <tr><td class="c-no">U12093</td><td>Mia Xu</td><td class="mail">mia.xu@outlook.com</td><td>@x_mia</td><td>两次提交内容与订单不符</td><td>运营-王敏</td><td>2026-11-28 15:40</td><td><span class="st no">生效中</span></td><td><button class="lk gray" onclick="askRemove('U12093','@x_mia')">移出</button></td></tr>
-                  <tr><td class="c-no">U77821</td><td>—</td><td class="mail">—</td><td>—</td><td>恶意刷单关联账号</td><td>运营-陈</td><td>2026-11-20 09:05</td><td><span class="st">已移出</span></td><td>—</td></tr>
+                  <tr><td><div>Kate</div><div class="c-sub">U55210</div></td><td class="mail">kate.deals@gmail.com</td><td>@kate_deals</td><td>疑似搬运他人晒单图片</td><td>运营-李工</td><td>2026-12-04 10:12</td><td><span class="st no">生效中</span></td><td><button class="lk gray" onclick="askRemove('U55210','@kate_deals')">移出</button></td></tr>
+                  <tr><td><div>Mia Xu</div><div class="c-sub">U12093</div></td><td class="mail">mia.xu@outlook.com</td><td>@x_mia</td><td>两次提交内容与订单不符</td><td>运营-王敏</td><td>2026-11-28 15:40</td><td><span class="st no">生效中</span></td><td><button class="lk gray" onclick="askRemove('U12093','@x_mia')">移出</button></td></tr>
+                  <tr><td><div>—</div><div class="c-sub">U77821</div></td><td class="mail">—</td><td>—</td><td>恶意刷单关联账号</td><td>运营-陈</td><td>2026-11-20 09:05</td><td><span class="st">已移出</span></td><td>—</td></tr>
                 </tbody>
               </table>
             </div>
@@ -923,7 +918,7 @@
       "type": "state",
       "detail": {
         "feature": "承载全部晒单申请的处理与追溯，是运营每天主要使用的区域。",
-        "display": "按提交时间倒序，每页 20 条；每行展示申请号与提交时间、用户 ID、用户昵称、用户邮箱、订单类型与订单号、分享链接（最多展示 2 条，其余收进详情）、状态、内部备注、操作。已通过行在状态下方展示已发放金额（基础奖励 + 追加，未追加时为 ¥20），有追加的标注「追加 N 次」。",
+        "display": "按提交时间倒序，每页 20 条；每行展示申请号与提交时间、用户（昵称 + ID 同列）、用户邮箱、订单类型与订单号、分享链接（最多展示 2 条，其余收进详情）、状态、内部备注、操作。已通过行在状态下方展示已发放金额（基础奖励 + 追加，未追加时为 ¥20），有追加的标注「追加 N 次」。",
         "state": "三态：待审核 → 已通过（通过即发放，金额已入用户余额）或 已驳回（不选原因，用户端只看到驳回结论）。已通过与已驳回都是终态，不支持撤回、不支持改判，也不再存在「待发放」环节。",
         "business": "链接均新窗口打开原帖用于人工核验；已驳回行不可再次审核，用户需重新提交生成新申请。",
         "exception": "订单在待审核期间退款或取消时，该行置为失效并提示，审核按钮置灰。"
@@ -952,7 +947,7 @@
       "type": "area",
       "detail": {
         "feature": "运营自助调整活动周期与奖励金额；其余口径固定在系统内，避免改错标准导致审核口径漂移。",
-        "display": "可配项：活动名称、基础奖励金额、每人领取周期、默认追加奖励金额、可关联订单类型（代购单/提包单勾选）、活动启用开关；最高奖励上限为自动合计只读；活动周期不在后台配置。",
+        "display": "可配项：基础奖励金额、每人领取周期、默认追加奖励金额、可关联订单类型（代购单/提包单勾选）、活动启用开关；活动名称与最高奖励上限不在这里维护（名称为工具固定名称，上限为自动合计只读）；活动周期不在后台配置。",
         "business": "代购单只允许关联「已入库」，提包单只允许「已收货」，两类可分别开关、至少保留一项；内容要求、分享平台、审核方式、奖励入账方式不在后台展示也不开放配置；奖励无有效期、不可提现，发放即到账，不设发放节奏。",
         "interaction": "改金额需二次确认并写操作日志；保存只对之后提交的申请生效，已提交的按提交时快照结算；不提供还原到线上版本的操作。",
         "exception": "金额为 0 或负数、每人领取周期小于 1 天时禁止保存并定位到该字段。"
@@ -967,7 +962,7 @@
       "type": "area",
       "detail": {
         "feature": "把搬运、刷单、内容不实的用户挡在活动之外，减少反复审核与奖励损失。",
-        "display": "列表展示用户 ID、用户昵称、用户邮箱、社媒账号、加入原因、操作人、加入时间、状态；关键词支持按用户 ID、用户邮箱、社媒账号搜索，另可按状态筛选，支持导出。",
+        "display": "列表展示用户（昵称 + ID 同列）、用户邮箱、社媒账号、加入原因、操作人、加入时间、状态；关键词支持按用户 ID、用户邮箱、社媒账号搜索，另可按状态筛选，支持导出。",
         "interaction": "新增时必填用户 ID 与原因，用户 ID 支持批量粘贴；行内只保留「移出」，不提供查看操作记录的入口；「移出」先弹二次确认，确认后才生效并记录操作人与时间。",
         "business": "命中黑名单后，用户端提交入口直接拦截，提示「您的账号暂不支持参与本活动，如有疑问请联系客服」，不向用户展示具体原因、不追回已发放奖励。",
         "exception": "重复录入同一用户时提示「该用户已在黑名单中」；只有运营手动录入与移出，系统不做自动风控识别，客服只读。"
