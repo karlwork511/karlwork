@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的晒单 · FalconGoo 会员中心</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23412FE8'/%3E%3Cpath d='M8 11h16M8 16h11M8 21h7' stroke='%23FF8800' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --blue:#412FE8; --blue-soft:#EEECFF; --blue-line:#D8D3FF;
+  --orange:#FF8800; --orange-soft:#FFF4E5; --orange-ink:#B45C00;
+  --ink:#1A1A1A; --ink-2:#3F4451; --ink-3:#6B7280; --muted:#8A90A0;
+  --line:#E9EBF2; --line-2:#F1F2F7; --bg:#F6F7FB; --card:#FFFFFF;
+  --green:#0F7A55; --green-soft:#E7F5EF; --red:#C0312C; --red-soft:#FDECEC;
+  --r:12px;
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.ic{width:18px;height:18px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* 顶部导航 */
+.hd{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.hd-in{max-width:1280px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:900;letter-spacing:-.6px;font-style:italic;color:var(--blue);white-space:nowrap}
+.logo span{color:var(--orange)}
+.search{display:flex;align-items:center;gap:6px;flex:1 1 320px;min-width:0;background:var(--line-2);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px}
+.search input{flex:1;min-width:0;border:none;background:none;outline:none;font-size:16px;color:var(--ink);font-family:inherit;padding:7px 0}
+.search input::placeholder{color:var(--muted)}
+.search .go{border:none;border-radius:999px;background:var(--blue);color:#fff;font-size:13px;font-weight:700;padding:7px 16px}
+.hd-r{display:flex;align-items:center;gap:4px;margin-left:auto}
+.iconbtn{width:36px;height:36px;border:none;background:none;border-radius:9px;color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center}
+.iconbtn:hover{background:var(--line-2)}
+.langbtn{border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12.5px;color:var(--ink-2);padding:6px 10px;white-space:nowrap}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(140deg,#5B4CF5,#8F7BFF);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:none}
+
+/* 面包屑 */
+.crumb{max-width:1280px;margin:0 auto;padding:12px 16px 0;font-size:12.5px;color:var(--muted);display:flex;gap:7px;flex-wrap:wrap}
+.crumb .sep{opacity:.5}
+.crumb .cur{color:var(--ink-2)}
+
+/* 布局 */
+.wrap{max-width:1280px;margin:0 auto;padding:14px 16px 56px;display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+.side{background:var(--card);border-radius:var(--r);padding:12px 10px;border:1px solid var(--line)}
+.grp{font-size:12px;color:var(--muted);padding:10px 10px 6px;letter-spacing:.02em}
+.navitem{display:flex;align-items:center;gap:10px;padding:10px;border-radius:9px;color:var(--ink-2);font-size:14px;border:none;background:none;width:100%;text-align:left}
+.navitem:hover{background:var(--line-2)}
+.navitem .txt{flex:1;min-width:0}
+.navitem .chev{width:14px;height:14px;stroke:var(--muted)}
+.navitem.is-active{background:var(--blue-soft);color:var(--blue);font-weight:700;position:relative}
+.navitem.is-active .ic{stroke:var(--blue)}
+.navitem.is-active::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--blue)}
+.sub{overflow:hidden;max-height:0;transition:max-height .22s ease}
+.sub.open{max-height:140px}
+.subitem{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 38px;border-radius:8px;font-size:13.5px;color:var(--ink-3);border:none;background:none;width:100%;text-align:left}
+.subitem:hover{background:var(--line-2);color:var(--ink-2)}
+.newtag{font-size:10.5px;font-weight:800;color:#fff;background:var(--orange);border-radius:4px;padding:1px 5px;flex:0 0 auto}
+.numbadge{min-width:18px;height:18px;border-radius:9px;background:var(--orange);color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;flex:0 0 auto}
+
+/* 主区 */
+.main{min-width:0;display:flex;flex-direction:column;gap:14px}
+.phead{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.phead h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.2px}
+.phead p{margin:6px 0 0;font-size:13px;color:var(--ink-3);max-width:64ch}
+.phead .act{margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:13.5px;font-weight:600;padding:9px 16px;white-space:nowrap}
+.btn:hover{border-color:var(--blue-line);color:var(--blue)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{filter:brightness(1.06);color:#fff}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+
+.metrics{display:grid;grid-template-columns:1fr;gap:12px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px}
+.mcard .k{font-size:12.5px;color:var(--muted)}
+.mcard .v{font-size:26px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:2px}
+.mcard .v small{font-size:13px;font-weight:600;color:var(--ink-3);margin-left:2px}
+.mcard.amber .v{color:var(--orange)}
+.mcard .foot{margin-top:4px;font-size:12px;color:var(--muted)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-h .t{font-size:15px;font-weight:800}
+.card-h .s{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.tabs{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:999px;font-size:13px;font-weight:600;padding:6px 13px;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab .n{opacity:.62;margin-left:2px;font-weight:700}
+
+.tw{padding:2px 16px 8px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:12px 8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:14px 8px;border-bottom:1px solid var(--line-2);vertical-align:top;font-size:13px}
+tr:last-child td{border-bottom:none}
+.no{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.when{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+.tagk{display:inline-block;font-size:11px;font-weight:800;border-radius:4px;padding:1px 6px;background:var(--blue-soft);color:#3B2BC9}
+.tagk.parcel{background:var(--orange-soft);color:var(--orange-ink)}
+.oid{font-size:12px;letter-spacing:-.15px;font-variant-numeric:tabular-nums;color:var(--ink-2);margin-top:4px;word-break:break-all}
+.lnk{display:block;font-size:12px;color:#3B2BC9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.lnk:hover{text-decoration:underline}
+.more{font-size:11.5px;color:var(--muted)}
+.rew{display:block;font-weight:800;font-variant-numeric:tabular-nums}
+.rew small{display:block;font-size:11px;font-weight:600;color:var(--orange);line-height:1.4}
+.rew.dash{color:#9CA3AF}
+.bdg{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.bdg::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.bdg.wait{background:var(--orange-soft);color:var(--orange-ink)}
+.bdg.paid{background:var(--green-soft);color:var(--green)}
+.bdg.fail{background:var(--red-soft);color:var(--red)}
+.memo{margin-top:5px;font-size:11.5px;color:var(--ink-3);line-height:1.5}
+.memo b{color:var(--ink-2);font-weight:600}
+.ract{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.act{border:none;background:none;padding:0;font-size:13px;font-weight:600;color:var(--blue);text-align:left}
+.act:hover{text-decoration:underline}
+.act.ghost{color:var(--ink-3);font-weight:500}
+
+.empty{padding:46px 20px;text-align:center}
+.empty .e1{font-size:14px;font-weight:700;color:var(--ink-2)}
+.empty .e2{font-size:13px;color:var(--muted);margin:5px 0 14px}
+
+.note{padding:16px 18px}
+.note h3{margin:0 0 8px;font-size:13.5px;font-weight:800}
+.note ul{margin:0;padding-left:18px;color:var(--ink-3);font-size:12.5px;line-height:1.9}
+.note .link{color:var(--blue);font-weight:600}
+.note .link:hover{text-decoration:underline}
+.rulebar{display:flex;gap:8px;align-items:flex-start;background:var(--orange-soft);border-radius:10px;padding:11px 13px;font-size:12.5px;color:var(--orange-ink);line-height:1.7}
+.rulebar .ic{width:16px;height:16px;stroke:var(--orange-ink);margin-top:2px}
+
+/* 遮罩 / 弹窗 / 抽屉 */
+.mask{position:fixed;inset:0;background:rgba(18,20,34,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.mask.on{opacity:1;pointer-events:auto}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%) scale(.98);width:min(620px,calc(100vw - 32px));max-height:86vh;overflow:hidden;
+  background:#fff;border-radius:16px;z-index:70;opacity:0;pointer-events:none;transition:all .2s;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(18,20,34,.22)}
+.modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.modal .mh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal .mh h3{margin:0;font-size:16px;font-weight:800}
+.modal .mh .x{margin-left:auto;border:none;background:none;color:var(--muted);font-size:20px;line-height:1;padding:2px 4px;border-radius:6px}
+.modal .mh .x:hover{background:var(--line-2);color:var(--ink)}
+.modal .mb{padding:18px 20px;overflow-y:auto}
+.modal .mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:#fff;z-index:70;transform:translateX(102%);transition:transform .26s cubic-bezier(.22,.61,.36,1);display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(18,20,34,.14)}
+.drawer.on{transform:translateX(0)}
+.drawer .dh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.drawer .dh h3{margin:0;font-size:16px;font-weight:800}
+.drawer .dh .x{margin-left:auto;border:none;background:none;color:var(--muted);font-size:20px;line-height:1;padding:2px 4px;border-radius:6px}
+.drawer .dh .x:hover{background:var(--line-2);color:var(--ink)}
+.drawer .db{padding:16px 20px;overflow-y:auto;flex:1}
+.drawer .df{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px}
+
+/* 表单 */
+.fld{margin-bottom:16px}
+.fld>label{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:7px}
+.fld .sub{font-weight:500;color:var(--muted);margin-left:4px}
+.sel,.inp{width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;font-family:inherit;font-size:13.5px;color:var(--ink);padding:10px 12px;outline:none}
+.sel:focus,.inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.linkrow{display:flex;gap:8px;margin-bottom:8px}
+.linkrow .sel{flex:0 0 132px;padding:10px 8px}
+.linkrow .inp{flex:1;min-width:0}
+.linkrow .del{width:38px;border:1px solid var(--line);background:#fff;border-radius:9px;color:var(--muted);flex:0 0 auto}
+.linkrow .del:hover{color:var(--red);border-color:var(--red-soft);background:var(--red-soft)}
+.addmore{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--blue-line);background:var(--blue-soft);color:var(--blue);font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px}
+.addmore[disabled]{opacity:.45;cursor:not-allowed;border-style:solid}
+.hint{font-size:12px;color:var(--muted);line-height:1.75;background:var(--line-2);border-radius:9px;padding:10px 12px;margin:0}
+.err{font-size:12px;color:var(--red);margin-top:6px;min-height:0}
+
+/* 详情行 */
+.dl{display:flex;flex-direction:column}
+.dline{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.dline:last-child{border-bottom:none}
+.dline .k{flex:0 0 88px;color:var(--muted);font-size:12.5px}
+.dline .vv{flex:1;min-width:0;word-break:break-all;color:var(--ink-2)}
+.dsec{margin:16px 0 8px;font-size:12px;font-weight:800;color:var(--ink-3);letter-spacing:.02em}
+.dlnk{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12.5px;color:#3B2BC9;margin-bottom:8px}
+.dlnk .pf{flex:0 0 auto;font-weight:700;color:var(--ink-2)}
+.dlnk .u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlnk:hover{border-color:var(--blue-line);background:var(--blue-soft)}
+.memobox{background:var(--line-2);border-radius:9px;padding:11px 12px;font-size:12.5px;color:var(--ink-2);line-height:1.7}
+.notebox{margin-top:14px;font-size:12px;color:var(--muted);line-height:1.75}
+
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,14px);background:rgba(20,22,38,.94);color:#fff;font-size:13px;padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:all .22s;z-index:90;max-width:88vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:900px){
+  .wrap{grid-template-columns:236px minmax(0,1fr);gap:18px}
+  .metrics{grid-template-columns:1fr 1fr}
+  .phead{padding:20px 22px}
+  .phead h1{font-size:22px}
+}
+.side-h{display:none}
+@media (max-width:899px){
+  .side-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px 8px}
+  .side-h .st{font-size:13.5px;font-weight:800}
+  .side-toggle{border:1px solid var(--line);background:#fff;border-radius:8px;font-size:13px;color:var(--ink-2);padding:6px 11px}
+  .side .grp,.side .navitem:not(.is-active),.side .sub{display:none}
+  .side.open .grp,.side.open .navitem,.side.open .sub{display:flex}
+  .side.open .grp{display:block}
+}
+@media (max-width:760px){
+  .tw{padding:0 12px 6px}
+  table,tbody,tr,td{display:block;width:auto}
+  thead,colgroup{display:none}
+  tr{border:1px solid var(--line);border-radius:10px;padding:12px 12px 8px;margin:12px 0}
+  td{border:none;padding:6px 0;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:flex-start}
+  td::before{content:attr(data-l);flex:0 0 62px;font-size:12px;color:var(--muted);padding-top:2px}
+  td>*{min-width:0}
+  .lnk{max-width:calc(100% - 70px);flex:1 1 calc(100% - 70px)}
+  .ract{flex-direction:row;gap:14px;flex-wrap:wrap}
+  .phead .act{margin-left:0;width:100%}
+  .phead .act .btn{width:100%}
+  .linkrow .sel{flex:0 0 108px}
+  .modal{width:calc(100vw - 24px);max-height:90vh}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.4 3.7-5 7-5s5.8 1.6 7 5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3.2 2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4.6l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 10.3l5.4-.8z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="12" rx="2.4"/><path d="M3.5 10.5h17"/><circle cx="16.5" cy="14.5" r="1.1"/></symbol>
+  <symbol id="i-coupon" viewBox="0 0 24 24"><path d="M4 8.5h16v2.2a1.8 1.8 0 000 3.6v2.2H4v-2.2a1.8 1.8 0 000-3.6z"/><path d="M12 9.4v6.2" stroke-dasharray="1.6 1.8"/></symbol>
+  <symbol id="i-order" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8.6 9h6.8M8.6 13h6.8M8.6 17h4"/></symbol>
+  <symbol id="i-ware" viewBox="0 0 24 24"><path d="M4 9.6L12 5l8 4.6v7.8L12 22 4 17.4z"/><path d="M4 9.6L12 14l8-4.4M12 14v8"/></symbol>
+  <symbol id="i-pack" viewBox="0 0 24 24"><rect x="4" y="7.5" width="16" height="11" rx="1.8"/><path d="M4 12h16M9.5 7.5v11"/></symbol>
+  <symbol id="i-refund" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 101.9-5"/><path d="M4.2 4.6v4h4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M9.7 9.4a2.4 2.4 0 114 1.8c-.9.7-1.6 1.2-1.6 2.4"/><path d="M12 17.2h.01"/></symbol>
+  <symbol id="i-addr" viewBox="0 0 24 24"><path d="M12 21s6.4-5.6 6.4-10A6.4 6.4 0 105.6 11c0 4.4 6.4 10 6.4 10z"/><circle cx="12" cy="10.6" r="2.2"/></symbol>
+  <symbol id="i-haul" viewBox="0 0 24 24"><path d="M12 4.5l2.1 4.3 4.7.7-3.4 3.3.8 4.7L12 15.3l-4.2 2.2.8-4.7L5.2 9.5l4.7-.7z"/><path d="M4 20.4h16"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="17.5" cy="6.3" r="2.6"/><circle cx="6.4" cy="12" r="2.6"/><circle cx="17.5" cy="17.7" r="2.6"/><path d="M8.7 10.7l6.6-3.3M8.7 13.3l6.6 3.3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 6.5l6 5.5-6 5.5"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M4 5h2.2l2 9.2h8.9L19 7.6H7"/><circle cx="9.4" cy="18.4" r="1.4"/><circle cx="16.6" cy="18.4" r="1.4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.6 16.4V11a5.4 5.4 0 0110.8 0v5.4l1.4 1.8H5.2z"/><path d="M10.2 20.2a2 2 0 003.6 0"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 11v5.2M12 8.2h.01"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8.6h3l1.4-2.1h7.2L17 8.6h3v10H4z"/><circle cx="12" cy="13.4" r="2.8"/></symbol>
+</svg>
+
+<header class="hd">
+  <div class="hd-in">
+    <a class="logo" href="#" onclick="return demo('返回首页（演示）')">Falcon<span>Goo</span></a>
+    <div class="search">
+      <input type="text" placeholder="请输入商品名称/链接" aria-label="搜索商品">
+      <button class="iconbtn" aria-label="拍照搜索" onclick="return demo('拍照搜索（演示）')"><svg class="ic"><use href="#i-cam"/></svg></button>
+      <button class="go" onclick="return demo('搜索（演示）')">搜索</button>
+    </div>
+    <div class="hd-r">
+      <button class="langbtn" onclick="return demo('语言 / 币种切换（演示）')">简体中文/CNY</button>
+      <button class="iconbtn" aria-label="购物车" onclick="return demo('购物车（演示）')"><svg class="ic"><use href="#i-cart"/></svg></button>
+      <button class="iconbtn" aria-label="我的订单" onclick="return demo('我的订单（演示）')"><svg class="ic"><use href="#i-order"/></svg></button>
+      <button class="iconbtn" aria-label="消息" onclick="return demo('消息中心（演示）')"><svg class="ic"><use href="#i-bell"/></svg></button>
+      <button class="avatar" aria-label="账户" onclick="return demo('账户菜单（演示）')">30</button>
+    </div>
+  </div>
+</header>
+
+<nav class="crumb" aria-label="面包屑">
+  <a href="#" onclick="return demo('返回首页（演示）')">首页</a><span class="sep">/</span>
+  <a href="#" onclick="return demo('会员中心首页（演示）')">会员中心</a><span class="sep">/</span>
+  <span class="cur">我的晒单</span>
+</nav>
+
+<div class="wrap">
+
+  <aside class="side" id="side" aria-label="会员中心导航">
+    <div class="side-h">
+      <span class="st">会员中心</span>
+      <button class="side-toggle" id="sideToggle" aria-expanded="false">全部菜单</button>
+    </div>
+    <div class="grp">个人中心</div>
+    <button class="navitem" onclick="return demo('用户中心（演示）')"><svg class="ic"><use href="#i-user"/></svg><span class="txt">用户中心</span></button>
+    <button class="navitem" onclick="return demo('浏览记录（演示）')"><svg class="ic"><use href="#i-clock"/></svg><span class="txt">浏览记录</span></button>
+    <button class="navitem" onclick="return demo('我的收藏（演示）')"><svg class="ic"><use href="#i-star"/></svg><span class="txt">我的收藏</span></button>
+    <button class="navitem" id="assetToggle" aria-expanded="false">
+      <svg class="ic"><use href="#i-wallet"/></svg><span class="txt">我的资产</span>
+      <svg class="ic chev"><use href="#i-chev"/></svg>
+    </button>
+    <div class="sub" id="assetSub">
+      <button class="subitem" onclick="return demo('余额与余额明细（演示）')"><svg class="ic" style="width:15px;height:15px"><use href="#i-wallet"/></svg>余额</button>
+      <button class="subitem" onclick="return demo('优惠券（演示）')"><svg class="ic" style="width:15px;height:15px"><use href="#i-coupon"/></svg>优惠券</button>
+    </div>
+
+    <div class="grp">业务中心</div>
+    <button class="navitem" onclick="return demo('我的订单（演示）')"><svg class="ic"><use href="#i-order"/></svg><span class="txt">我的订单</span></button>
+    <button class="navitem" onclick="return demo('我的仓库（演示）')"><svg class="ic"><use href="#i-ware"/></svg><span class="txt">我的仓库</span></button>
+    <button class="navitem" onclick="return demo('我的包裹（演示）')"><svg class="ic"><use href="#i-pack"/></svg><span class="txt">我的包裹</span></button>
+    <button class="navitem" onclick="return demo('退款/售后（演示）')"><svg class="ic"><use href="#i-refund"/></svg><span class="txt">退款/售后</span></button>
+    <button class="navitem" onclick="return demo('问题反馈（演示）')"><svg class="ic"><use href="#i-help"/></svg><span class="txt">问题反馈</span></button>
+    <button class="navitem" onclick="return demo('收货地址（演示）')"><svg class="ic"><use href="#i-addr"/></svg><span class="txt">收货地址</span></button>
+
+    <button class="navitem is-active" aria-current="page" onclick="return demo('当前已在「我的晒单」页')">
+      <svg class="ic"><use href="#i-haul"/></svg>
+      <span class="txt">我的晒单</span>
+      <span class="newtag">新</span>
+      <span class="numbadge" id="navBadge">2</span>
+    </button>
+
+    <button class="navitem" onclick="return demo('推广联盟（演示）')"><svg class="ic"><use href="#i-share"/></svg><span class="txt">推广联盟</span><svg class="ic chev"><use href="#i-chev"/></svg></button>
+  </aside>
+
+  <main class="main">
+
+    <section class="phead">
+      <div>
+        <h1>我的晒单</h1>
+        <p>关联一笔已入库的代购单或已收货的提包单，提交你在社媒发布的分享链接，审核通过后奖励自动发放到账户余额。</p>
+      </div>
+      <div class="act">
+        <button class="btn primary" onclick="openSubmit()">
+          <svg class="ic" style="width:16px;height:16px"><use href="#i-haul"/></svg>提交晒单
+        </button>
+      </div>
+    </section>
+
+    <section class="metrics">
+      <div class="mcard amber">
+        <div class="k">累计已奖励</div>
+        <div class="v" id="mPaid">¥120</div>
+        <div class="foot">含追加奖励 +¥100 · 已到账，余额明细可查</div>
+      </div>
+      <div class="mcard">
+        <div class="k">审核中</div>
+        <div class="v" id="mWait">2<small>条</small></div>
+        <div class="foot">审核通过后自动发放，无需再次操作</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <span class="t">晒单记录</span>
+        <span class="s">奖励入账后可在「我的资产 › 余额明细」中查看</span>
+      </div>
+      <div class="tabs" id="tabs" role="tablist">
+        <button class="tab" role="tab" data-f="all" aria-selected="true">全部 <span class="n">4</span></button>
+        <button class="tab" role="tab" data-f="wait" aria-selected="false">待审核 <span class="n">2</span></button>
+        <button class="tab" role="tab" data-f="paid" aria-selected="false">已通过 <span class="n">1</span></button>
+        <button class="tab" role="tab" data-f="fail" aria-selected="false">已驳回 <span class="n">1</span></button>
+      </div>
+      <div class="tw" id="tableWrap"></div>
+    </section>
+
+    <section class="card note">
+      <div class="rulebar">
+        <svg class="ic"><use href="#i-info"/></svg>
+        <span>基础奖励 20 元/篇，不按平台数与链接数叠加；单条晒单最高 120 元（含全部追加）；同一订单全站只能关联一次；同一用户两次提交需间隔 7×24 小时以上。</span>
+      </div>
+      <h3 style="margin-top:14px">奖励发放说明</h3>
+      <ul>
+        <li>奖励以账户余额形式发放，<b>不可提现、不可转让、无有效期</b>，可用于代购订单、国际运费与增值服务。</li>
+        <li>审核通过即发放，<b>不设待发放环节</b>；不提供撤回、不支持改判，驳回后可由你修正内容重新提交（需换一笔符合条件的订单）。</li>
+        <li>到账记录在 <a class="link" href="#" onclick="return demo('跳转「我的资产 › 余额明细」，筛出类型=晒单奖励的记录（演示）')">我的资产 › 余额明细</a>，类型标记为「晒单奖励」，附带余额变动单号。</li>
+        <li>仅已入库的代购单、已收货的提包单可以参与；运输中、已取消或全额退款的订单不符合资格。</li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+<div class="mask" id="mask" onclick="closeAll()"></div>
+
+<!-- 提交晒单 -->
+<section class="modal" id="modalSubmit" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+  <div class="mh">
+    <h3 id="submitTitle">提交晒单</h3>
+    <button class="x" onclick="closeAll()" aria-label="关闭">×</button>
+  </div>
+  <div class="mb">
+    <div class="fld">
+      <label>关联订单 <span class="sub">仅已入库的代购单 / 已收货的提包单</span></label>
+      <select class="sel" id="orderSel">
+        <option value="">请选择订单</option>
+        <option value="代购单·FFGICJ261228791">代购单 · FFGICJ261228791（已入库）</option>
+        <option value="代购单·FFGICJ261201550">代购单 · FFGICJ261201550（已入库）</option>
+        <option value="提包单·B20261118061233AA81F2C0D9">提包单 · B20261118061233AA81F2C0D9（已收货）</option>
+      </select>
+      <div class="err" id="orderErr"></div>
+    </div>
+    <div class="fld">
+      <label>分享的平台与链接 <span class="sub">最多 3 组</span></label>
+      <div id="linkBox"></div>
+      <button class="addmore" id="addBtn" onclick="addLink()">＋ 再加一组</button>
+      <div class="err" id="linkErr"></div>
+    </div>
+    <p class="hint">内容需包含官网录屏或品牌 LOGO，账号需公开，内容保留不少于 3 个月；图文不少于 3 张、视频不少于 15 秒；中文不少于 50 字，英/俄文不少于 25 词；话题 #FalconGoo / #ShopFromChina / #FalconGooFinds 三选二。</p>
+  </div>
+  <div class="mf">
+    <button class="btn" onclick="closeAll()">取消</button>
+    <button class="btn primary" onclick="submitApply()">提交申请</button>
+  </div>
+</section>
+
+<!-- 详情抽屉 -->
+<section class="drawer" id="drawerDetail" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="dh">
+    <h3 id="detailTitle">晒单详情</h3>
+    <button class="x" onclick="closeAll()" aria-label="关闭">×</button>
+  </div>
+  <div class="db" id="detailBody"></div>
+  <div class="df" id="detailFoot"></div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var toastEl = document.getElementById('toast'), tmr = null;
+  window.demo = function(msg){
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(tmr); tmr = setTimeout(function(){ toastEl.classList.remove('on'); }, 2200);
+    return false;
+  };
+  function toast(m){ window.demo(m); }
+
+  var side = document.getElementById('side'), sideToggle = document.getElementById('sideToggle');
+  sideToggle.addEventListener('click', function(){
+    var open = side.classList.toggle('open');
+    sideToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    sideToggle.textContent = open ? '收起菜单' : '全部菜单';
+  });
+  var assetToggle = document.getElementById('assetToggle'), assetSub = document.getElementById('assetSub');
+  assetToggle.addEventListener('click', function(){
+    var open = assetSub.classList.toggle('open');
+    assetToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  var ST = {
+    wait:{t:'待审核', c:'wait'},
+    paid:{t:'已通过', c:'paid'},
+    fail:{t:'已驳回', c:'fail'}
+  };
+
+  /* 数据：仅三态，无撤回、无有效期 */
+  var RECS = [
+    {no:'AP-2612-0702', when:'2026-12-06 21:04', type:'self', oid:'FFGICJ261201550',
+     links:[{p:'YouTube',u:'https://www.youtube.com/watch?v=9xKq2Lm4tAw'},
+            {p:'Instagram',u:'https://www.instagram.com/p/Cz4hRkQpXbA/'}],
+     base:20, bonus:0, status:'wait', memo:''},
+    {no:'AP-2612-0608', when:'2026-12-05 19:12', type:'parcel', oid:'B20261118061233AA81F2C0D9',
+     links:[{p:'Instagram',u:'https://www.instagram.com/reel/Cz2mB7TpLqk/'},
+            {p:'Reddit',u:'https://www.reddit.com/r/FalconGoo/comments/zb1x9k/'},
+            {p:'TikTok',u:'https://www.tiktok.com/@meizhu/video/7311223344556677889'}],
+     base:20, bonus:0, status:'wait', memo:''},
+    {no:'AP-2611-0411', when:'2026-11-26 22:40', type:'self', oid:'FFGICJ261214382',
+     links:[{p:'X',u:'https://x.com/meizhu_tw/status/1790332157740912384'}],
+     base:0, bonus:0, status:'fail', memo:'图文仅 2 张，要求不少于 3 张，请补充后重新提交'},
+    {no:'AP-2611-0337', when:'2026-11-17 12:30', type:'self', oid:'FFGICJ261228791',
+     links:[{p:'Instagram',u:'https://www.instagram.com/reel/Czu8pQrLmNo/'}],
+     base:20, bonus:100, status:'paid', memo:'内容质量较高，追加 100 元'}
+  ];
+
+  var filter = 'all';
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function shortUrl(u){
+    var s = String(u).replace(/^https?:\/\//,'').replace(/^www\./,'');
+    return s.length > 24 ? s.slice(0,23) + '…' : s;
+  }
+  function linksCell(r){
+    var out = r.links.slice(0,2).map(function(l){
+      return '<a class="lnk" href="' + esc(l.u) + '" target="_blank" rel="noopener noreferrer" title="' + esc(l.u) + '">'
+        + esc(l.p) + ' · ' + esc(shortUrl(l.u)) + '</a>';
+    }).join('');
+    if (r.links.length > 2) out += '<span class="more">+' + (r.links.length - 2) + ' 条</span>';
+    return out;
+  }
+  function rewCell(r){
+    if (r.status === 'fail') return '<span class="rew dash">—</span>';
+    var total = r.base + r.bonus;
+    var s = '<span class="rew">' + (r.status === 'wait' ? '预计 ¥' : '¥') + total;
+    if (r.bonus) s += '<small>含追加 +¥' + r.bonus + '</small>';
+    return s + '</span>';
+  }
+  function actCell(r){
+    var a = ['<button class="act" data-act="detail" data-no="' + r.no + '">详情</button>'];
+    if (r.status === 'fail') a.unshift('<button class="act" data-act="resub">重新提交</button>');
+    if (r.status === 'paid') a.push('<button class="act ghost" data-act="order">去下单</button>');
+    return '<div class="ract">' + a.join('') + '</div>';
+  }
+  function memoCell(r){
+    if (!r.memo) return '';
+    return '<div class="memo"><b>' + (r.status === 'fail' ? '驳回说明' : '审核备注') + '：</b>' + esc(r.memo) + '</div>';
+  }
+
+  function render(){
+    var rows = RECS.filter(function(r){ return filter === 'all' || r.status === filter; });
+    var box = document.getElementById('tableWrap');
+    if (!rows.length){
+      box.innerHTML = '<div class="empty"><div class="e1">这个状态下还没有晒单</div>'
+        + '<div class="e2">换个筛选条件看看，或提交一条新的晒单。</div>'
+        + '<button class="btn primary" onclick="openSubmit()">提交晒单</button></div>';
+      return;
+    }
+    var html = '<table>'
+      + '<colgroup><col style="width:14%"><col style="width:21%"><col style="width:24%"><col style="width:10%"><col style="width:18%"><col style="width:13%"></colgroup>'
+      + '<thead><tr><th>申请号 / 提交时间</th><th>关联订单</th><th>平台与分享链接</th><th>奖励</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      html += '<tr>'
+        + '<td data-l="申请"><div class="no">' + esc(r.no) + '</div><div class="when">' + esc(r.when) + '</div></td>'
+        + '<td data-l="订单"><span class="tagk ' + (r.type === 'parcel' ? 'parcel' : '') + '">' + (r.type === 'parcel' ? '提包单' : '代购单') + '</span>'
+        + '<div class="oid">' + esc(r.oid) + '</div></td>'
+        + '<td data-l="分享">' + linksCell(r) + '</td>'
+        + '<td data-l="奖励">' + rewCell(r) + '</td>'
+        + '<td data-l="状态"><span class="bdg ' + ST[r.status].c + '">' + ST[r.status].t + '</span>' + memoCell(r) + '</td>'
+        + '<td data-l="操作">' + actCell(r) + '</td>'
+        + '</tr>';
+    });
+    html += '</tbody></table>';
+    box.innerHTML = html;
+  }
+
+  document.getElementById('tabs').addEventListener('click', function(e){
+    var b = e.target.closest('.tab'); if (!b) return;
+    filter = b.dataset.f;
+    Array.prototype.forEach.call(this.querySelectorAll('.tab'), function(t){
+      t.setAttribute('aria-selected', String(t === b));
+    });
+    render();
+  });
+
+  document.getElementById('tableWrap').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'detail'){ openDetail(b.dataset.no); return; }
+    if (b.dataset.act === 'resub'){ openSubmit(); return; }
+    if (b.dataset.act === 'order'){ toast('跳转 FalconGoo 下单页（演示）'); }
+  });
+
+  /* ---- 详情抽屉 ---- */
+  function openDetail(no){
+    var r = RECS.filter(function(x){ return x.no === no; })[0]; if (!r) return;
+    var s = ST[r.status];
+    var total = r.base + r.bonus;
+    var money = r.status === 'fail' ? '—（未发放）'
+      : (r.status === 'wait' ? '预计 ¥' + total : '¥' + total)
+        + (r.bonus ? '（基础 ¥' + r.base + ' + 追加 ¥' + r.bonus + '）' : '（基础 ¥' + r.base + '）');
+    document.getElementById('detailBody').innerHTML =
+      '<div class="dl">'
+      + '<div class="dline"><span class="k">状态</span><span class="vv"><span class="bdg ' + s.c + '">' + s.t + '</span></span></div>'
+      + '<div class="dline"><span class="k">申请号</span><span class="vv">' + esc(r.no) + '</span></div>'
+      + '<div class="dline"><span class="k">提交时间</span><span class="vv">' + esc(r.when) + '</span></div>'
+      + '<div class="dline"><span class="k">关联订单</span><span class="vv">' + (r.type === 'parcel' ? '提包单' : '代购单') + ' · ' + esc(r.oid) + '</span></div>'
+      + '<div class="dline"><span class="k">奖励金额</span><span class="vv">' + money + '</span></div>'
+      + '</div>'
+      + '<div class="dsec">分享平台与链接（' + r.links.length + ' 组）</div>'
+      + r.links.map(function(l){
+          return '<a class="dlnk" href="' + esc(l.u) + '" target="_blank" rel="noopener noreferrer"><span class="pf">' + esc(l.p) + '</span><span class="u">' + esc(l.u) + '</span></a>';
+        }).join('')
+      + (r.memo ? '<div class="dsec">' + (r.status === 'fail' ? '驳回说明' : '审核备注') + '</div><div class="memobox">' + esc(r.memo) + '</div>' : '')
+      + '<p class="notebox">' + (r.status === 'paid'
+          ? '奖励已发放至账户余额，不可提现、无有效期，可在「我的资产 › 余额明细」查看，类型为「晒单奖励」。'
+          : r.status === 'fail'
+            ? '驳回为终态，不支持改判与撤回；如内容已修正，可换一笔符合条件的订单重新提交（原订单不释放）。'
+            : '审核通过后奖励自动发放，无需再次操作；审核期间不支持撤回。') + '</p>';
+    document.getElementById('detailFoot').innerHTML =
+      '<button class="btn" onclick="closeAll()">关闭</button>'
+      + (r.status === 'fail' ? '<button class="btn primary" onclick="closeAll();openSubmit()">重新提交</button>' : '');
+    show('drawerDetail');
+  }
+
+  /* ---- 提交弹窗 ---- */
+  var PLATFORMS = ['Instagram','Facebook','Reddit','TikTok','VK','YouTube','X','Pinterest'];
+  var linkCount = 0;
+  function linkRowHtml(){
+    return '<div class="linkrow">'
+      + '<select class="sel">' + PLATFORMS.map(function(p){ return '<option>' + p + '</option>'; }).join('') + '</select>'
+      + '<input class="inp" type="url" placeholder="粘贴作品链接 https://">'
+      + '<button class="del" onclick="delLink(this)" aria-label="删除这组">×</button>'
+      + '</div>';
+  }
+  window.addLink = function(){
+    if (linkCount >= 3){ toast('最多 3 组平台与链接'); return; }
+    linkCount++;
+    document.getElementById('linkBox').insertAdjacentHTML('beforeend', linkRowHtml());
+    document.getElementById('addBtn').disabled = linkCount >= 3;
+  };
+  window.delLink = function(btn){
+    var rows = document.querySelectorAll('#linkBox .linkrow');
+    if (rows.length <= 1){ toast('至少保留 1 组'); return; }
+    btn.closest('.linkrow').remove();
+    linkCount--;
+    document.getElementById('addBtn').disabled = false;
+  };
+  window.openSubmit = function(){
+    document.getElementById('orderErr').textContent = '';
+    document.getElementById('linkErr').textContent = '';
+    if (!document.querySelectorAll('#linkBox .linkrow').length){ linkCount = 0; window.addLink(); }
+    show('modalSubmit');
+    setTimeout(function(){ document.getElementById('orderSel').focus(); }, 120);
+  };
+  window.submitApply = function(){
+    var order = document.getElementById('orderSel').value;
+    var oErr = document.getElementById('orderErr'), lErr = document.getElementById('linkErr');
+    oErr.textContent = ''; lErr.textContent = '';
+    if (!order){ oErr.textContent = '请先选择关联订单'; toast('请先选择关联订单'); return; }
+    var inputs = document.querySelectorAll('#linkBox .linkrow input');
+    var filled = [];
+    for (var i = 0; i < inputs.length; i++){
+      var v = inputs[i].value.trim();
+      if (v) filled.push(v);
+      else if (i === 0){ lErr.textContent = '请粘贴第 1 组的作品链接'; toast('请粘贴作品链接'); return; }
+    }
+    if (!filled.length){ lErr.textContent = '请粘贴作品链接'; return; }
+    closeAll();
+    toast('已提交，待审核（' + filled.length + ' 组链接）');
+  };
+
+  function show(id){
+    document.getElementById('mask').classList.add('on');
+    var el = document.getElementById(id);
+    el.classList.add('on'); el.setAttribute('aria-hidden','false');
+  }
+  window.closeAll = function(){
+    document.getElementById('mask').classList.remove('on');
+    ['modalSubmit','drawerDetail'].forEach(function(id){
+      var el = document.getElementById(id);
+      el.classList.remove('on'); el.setAttribute('aria-hidden','true');
+    });
+  };
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') window.closeAll();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
