@@ -259,6 +259,7 @@
       </button>
     </div>
     <p class="hint">内容需包含官网录屏或品牌 LOGO，账号需公开，内容保留不少于 3 个月；图文不少于 3 张、视频不少于 15 秒，中文不少于 50 字、英俄不少于 25 词，话题三选二。</p>
+    <p class="hint" style="background:#fffbf3;border:1px solid #fde9c8;color:#8a5a00;margin-top:10px">推广联盟推广员同样可以提交：提交后系统会自动在申请单上标注推广员身份，审核同事会重点核对内容真实性与品牌露出，奖励标准与他人一致。</p>
   </div>
   <div class="sf">
     <button class="btn ghost" onclick="closeAll()">取消</button>
@@ -380,6 +381,14 @@ function toast(msg){
 }
 
 render();
+
+/* 从活动页点「立即参与」进来时，直接打开提交弹层 */
+try{
+  if(sessionStorage.getItem('haul:openSubmit') === '1'){
+    sessionStorage.removeItem('haul:openSubmit');
+    setTimeout(openSubmit, 260);
+  }
+}catch(e){}
 </script>
 </body>
 </html>
