@@ -258,7 +258,7 @@
     <div class="fld">
       <label>社交媒体账号 ID</label>
       <input type="text" id="acct" placeholder="@your_handle" autocomplete="off">
-      <div class="tip" style="margin-top:6px">选填；多平台使用同一账号时填一个即可。</div>
+      <div class="tip" style="margin-top:6px">审核期间该账号需保持公开；多平台使用同一账号时填一个即可。</div>
     </div>
   </div>
   <div class="sf">
@@ -360,6 +360,8 @@ function submitApply(){
   if(!o){ toast('请先选择关联订单'); return; }
   const link = document.querySelector('#linkBox input').value.trim();
   if(!link){ toast('请粘贴作品链接'); return; }
+  const acct = document.getElementById('acct').value.trim();
+  if(!acct){ toast('请填写社交媒体账号 ID'); return; }
   closeAll(); toast('已提交，待审核（演示）');
 }
 
