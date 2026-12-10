@@ -451,7 +451,6 @@
 
           <div class="tabs" id="anno-2">
             <button type="button" data-tab="audit" class="on">审核列表<span class="cnt">12</span></button>
-            <button type="button" data-tab="fin">财务处理<span class="cnt">5</span></button>
             <button type="button" data-tab="rules">规则配置</button>
             <button type="button" data-tab="black">晒单返利黑名单</button>
             <button type="button" data-tab="msg">消息模板</button>
@@ -581,126 +580,6 @@
             </div>
           </div>
 
-          <!-- ===== Tab 2：财务处理 ===== -->
-          <div class="pane" data-pane="fin" hidden>
-            <div class="warnbar" id="fin-1">
-              <span class="ic">!</span>
-              <div>运营点「通过」只是<b>同意发放</b>，奖励先进入<b>待发送</b>队列，不直接入账。财务在「财务处理」里确认发送后才真正充值到用户余额，并在这时发出到账通知；财务驳回则退回运营重新审核。<b>追加奖励走同一条队列</b>，单独成单、单独确认。</div>
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
-              <div class="stat"><div class="n">5</div><div class="l">待发送笔数</div></div>
-              <div class="stat warn"><div class="n">¥240.00</div><div class="l">待发送金额</div></div>
-              <div class="stat ok"><div class="n">8</div><div class="l">今日已发送</div></div>
-              <div class="stat"><div class="n">1</div><div class="l">财务驳回待处理</div></div>
-            </div>
-
-            <div class="filters" id="fin-2">
-              <div class="fbar">
-                <div class="fld"><span>关键词</span><input type="text" style="min-width:236px" placeholder="申请号 / 子单号 / 订单号 / 用户邮箱"></div>
-                <div class="fld"><span>奖励类型</span>
-                  <select><option>全部</option><option>首次奖励</option><option>追加奖励</option></select>
-                </div>
-                <div class="fld"><span>财务状态</span>
-                  <select><option>全部</option><option>待发送</option><option>已发送</option><option>财务驳回</option></select>
-                </div>
-                <div class="fld"><span>提交时间</span>
-                  <div class="dt-range">
-                    <input type="date" value="2026-12-03" aria-label="开始日期"><em>至</em><input type="date" value="2026-12-10" aria-label="结束日期">
-                  </div>
-                </div>
-                <button class="btn primary" onclick="toast('已按条件筛选（演示）')">查询</button>
-                <button class="btn" onclick="toast('已清空筛选条件（演示）')">重置</button>
-                <button class="btn" style="margin-left:auto" onclick="toast('已导出财务对账表（CSV）：子单号、申请号、用户ID、用户邮箱、奖励类型、订单实付、应发金额、运营审核人、财务状态、入账单号、入账时间（演示）')">导出对账表</button>
-              </div>
-            </div>
-
-            <div class="tbwrap" id="fin-3">
-              <table class="list">
-                <colgroup>
-                  <col style="width:15%"><col style="width:12%"><col style="width:10%"><col style="width:9%">
-                  <col style="width:9%"><col style="width:12%"><col style="width:10%"><col style="width:11%"><col style="width:12%">
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th>子单 / 申请号</th>
-                    <th>用户（昵称 / ID）</th>
-                    <th>奖励类型</th>
-                    <th>订单实付</th>
-                    <th>应发金额</th>
-                    <th>运营审核</th>
-                    <th>财务状态</th>
-                    <th>入账单号</th>
-                    <th>操作</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><div class="c-no">AP-2612-0715-F1</div><div class="c-sub">AP-2612-0715</div></td>
-                    <td><div>Kate C.</div><div class="c-sub">U88231</div></td>
-                    <td><span class="tagk">首次奖励</span></td>
-                    <td class="pay">¥486.00</td>
-                    <td class="pay">¥20.00</td>
-                    <td><div>运营-李工</div><div class="c-sub">12-10 09:40</div></td>
-                    <td><span class="st wait">待发送</span></td>
-                    <td>—</td>
-                    <td><div class="rowops"><button class="lk" onclick="toast('已确认发送 ¥20.00，入账成功并触发到账通知（演示）')">确认发送</button><button class="lk gray" onclick="toast('财务驳回需填写原因，退回运营重新审核（演示）')">驳回</button></div></td>
-                  </tr>
-                  <tr>
-                    <td><div class="c-no">AP-2612-0608-F1</div><div class="c-sub">AP-2612-0608</div></td>
-                    <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td>
-                    <td><span class="tagk">首次奖励</span></td>
-                    <td class="pay">¥316.40</td>
-                    <td class="pay">¥20.00</td>
-                    <td><div>运营-李工</div><div class="c-sub">12-09 10:12</div></td>
-                    <td><span class="st wait">待发送</span></td>
-                    <td>—</td>
-                    <td><div class="rowops"><button class="lk" onclick="toast('已确认发送 ¥20.00，入账成功并触发到账通知（演示）')">确认发送</button><button class="lk gray" onclick="toast('财务驳回需填写原因，退回运营重新审核（演示）')">驳回</button></div></td>
-                  </tr>
-                  <tr>
-                    <td><div class="c-no">AP-2612-0608-A1</div><div class="c-sub">追加 1 · AP-2612-0608</div></td>
-                    <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td>
-                    <td><span class="tagk parcel">追加奖励</span></td>
-                    <td class="pay">¥316.40</td>
-                    <td class="pay">¥50.00</td>
-                    <td><div>运营-王敏</div><div class="c-sub">12-10 08:30</div></td>
-                    <td><span class="st wait">待发送</span></td>
-                    <td>—</td>
-                    <td><div class="rowops"><button class="lk" onclick="toast('已确认发送 ¥50.00，追加奖励入账并单独发一条到账通知（演示）')">确认发送</button><button class="lk gray" onclick="toast('财务驳回需填写原因，只回滚这笔追加（演示）')">驳回</button></div></td>
-                  </tr>
-                  <tr>
-                    <td><div class="c-no">AP-2612-0702-F1</div><div class="c-sub">AP-2612-0702</div></td>
-                    <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td>
-                    <td><span class="tagk">首次奖励</span></td>
-                    <td class="pay">¥1,280.00</td>
-                    <td class="pay">¥20.00</td>
-                    <td><div>运营-王敏</div><div class="c-sub">12-09 18:02</div></td>
-                    <td><span class="st wait">待发送</span></td>
-                    <td>—</td>
-                    <td><div class="rowops"><button class="lk" onclick="toast('已确认发送 ¥20.00，入账成功并触发到账通知（演示）')">确认发送</button><button class="lk gray" onclick="toast('财务驳回需填写原因，退回运营重新审核（演示）')">驳回</button></div></td>
-                  </tr>
-                  <tr>
-                    <td><div class="c-no">AP-2611-0337-A1</div><div class="c-sub">追加 1 · AP-2611-0337</div></td>
-                    <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td>
-                    <td><span class="tagk parcel">追加奖励</span></td>
-                    <td class="pay">¥486.00</td>
-                    <td class="pay">¥100.00</td>
-                    <td><div>运营-王敏</div><div class="c-sub">12-10 08:05</div></td>
-                    <td><span class="st fin">财务驳回</span><div class="c-sub">财务-张 12-10 09:05</div></td>
-                    <td>—</td>
-                    <td id="fin-app"><div class="rowops"><button class="lk" onclick="toast('已按原单重新提交给财务，可改金额与原因（演示）')">重新提交</button><button class="lk gray" onclick="toast('已放弃该笔追加，申请单与已到账奖励不受影响（演示）')">放弃</button></div></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div class="pager">
-              <span>共 6 条</span>
-              <button class="on">1</button>
-              <button onclick="toast('翻页（演示）')">下一页</button>
-            </div>
-          </div>
-
           <!-- ===== Tab 3：规则配置 ===== -->
           <div class="pane" data-pane="rules" hidden>
             <div class="card" id="anno-6">
@@ -723,9 +602,9 @@
                   <div class="tip">审核通过后按需追加，不限次数，只受最高奖励上限约束</div>
                 </div>
                 <div class="f" id="anno-auto">
-                  <label>财务自动发送阈值</label>
-                  <div class="unit"><input type="number" value="50"><span class="u">元及以下</span></div>
-                  <div class="tip">单笔奖励 ≤ 该值时财务侧自动确认并记账；超出转人工确认；填 0 表示全部人工</div>
+                  <label>通过后提交财务</label>
+                  <div class="sw" style="margin-top:2px"><button type="button" aria-pressed="true" onclick="toggleSw(this)"></button><span>开启（自动提交至财务中心 › 营销费用审核）</span></div>
+                  <div class="tip">自动发送与金额上限在「财务中心 › 支付管理 › 营销费用审核 › 自动审核规则」统一配置，本工具不再单独维护阈值</div>
                 </div>
                 <div class="f">
                   <label>最高奖励上限</label>
@@ -944,14 +823,14 @@
           <textarea placeholder="例如：视频时长 12 秒，低于 15 秒要求，请补充后重新提交"></textarea>
         </div>
         <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;font-size:13px;color:#166534;margin-top:4px">
-          通过后按上方<b>奖励金额</b>生成一条「待发送」记录，财务在「财务处理」里确认发送后才入账用户余额并发出到账通知；驳回直接结束，不进财务队列；追加奖励在通过之后单独走同一条队列。
+          通过后按上方<b>奖励金额</b>生成一条「待发送」记录，提交至「财务中心 › 支付管理 › 营销费用审核」，财务确认发送后才入账用户余额并发出到账通知；驳回直接结束，不进财务队列；追加奖励在通过之后单独走同一条队列。
         </div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn" data-close="reviewMask">取消</button>
       <button class="btn danger" onclick="toast('已驳回，用户端显示驳回结论（演示）')">驳回</button>
-      <button class="btn primary" onclick="toast('已通过，按填写的奖励金额生成待发送记录，等待财务确认发送（演示）')">通过并提交财务</button>
+      <button class="btn primary" onclick="toast('已通过，按填写的奖励金额生成待发送记录并提交至营销费用审核，等待财务确认发送（演示）')">通过，提交财务审核</button>
     </div>
   </div>
 </div>
@@ -1032,7 +911,7 @@
     </div>
     <div class="modal-foot">
       <button class="btn" data-close="appendMask">取消</button>
-      <button class="btn primary" onclick="toast('已提交财务，追加 ¥100 进入待发送队列，财务确认后入账并发到账通知（演示）')">提交财务确认</button>
+      <button class="btn primary" onclick="toast('追加 ¥100 已提交营销费用审核，财务确认后入账并发到账通知（演示）')">提交财务确认</button>
     </div>
   </div>
 </div>
@@ -1143,21 +1022,21 @@
       "type": "overview",
       "detail": {
         "feature": "面向运营与审核人员。从运营中心「营销工具」→ 促销互动分组 → 点击「晒单返福利」卡片进入；卡片需从「未开通」改为「已上线」并可点击跳转。",
-        "business": "五个 Tab 对应五类动作：审核列表做处理、财务处理确认发送与对账、规则配置改活动参数、黑名单拦截异常用户、消息模板维护通知场景。运营只到「通过」这一步，钱由财务在「财务处理」里确认后才出；规则配置与黑名单仅运营可见，财务只能进财务处理，客服只有审核列表的查看权限。",
+        "business": "四个 Tab 对应四类动作：审核列表做处理、规则配置改活动参数、黑名单拦截异常用户、消息模板维护通知场景。运营只到「通过」这一步，钱由财务在「财务中心 › 支付管理 › 营销费用审核」里确认后才出（财务不进本工具）；规则配置与黑名单仅运营可见，客服只有审核列表的查看权限。",
         "state": "活动进行中显示「进行中」；活动结束后只保留审核与导出，规则配置与黑名单置为只读。"
       }
     },
     {
       "id": 2,
-      "title": "顶部五个 Tab",
-      "summary": "审核列表 / 财务处理 / 规则配置 / 黑名单 / 消息模板，默认落在审核列表",
+      "title": "顶部四个 Tab",
+      "summary": "审核列表 / 规则配置 / 黑名单 / 消息模板，默认落在审核列表；财务环节已移至财务中心",
       "target": "#anno-2",
       "showMarker": true,
       "type": "interaction",
       "detail": {
         "feature": "把高频的审核动作与低频的配置动作分开，避免审核时误改参数或误加黑名单。",
         "interaction": "进入页面默认停在审核列表；切换 Tab 不刷新页面，各 Tab 保留筛选条件与未保存草稿。规则配置有未保存修改时离开，提示「有未保存的修改」。",
-        "business": "审核列表角标显示待审核数量、财务处理角标显示待发送笔数，为 0 时不显示；规则配置与黑名单不带角标。",
+        "business": "审核列表角标显示待审核数量，为 0 时不显示；规则配置、黑名单、消息模板不带角标；待发送笔数的角标在财务中心 › 营销费用审核 上体现，本工具不展示。",
         "exception": "某个 Tab 接口失败只影响该 Tab 内容，给出重试入口，不影响其它 Tab。"
       }
     },
@@ -1214,7 +1093,7 @@
       "type": "area",
       "detail": {
         "feature": "运营自助调整活动周期与奖励金额；其余口径固定在系统内，避免改错标准导致审核口径漂移。",
-        "display": "可配项：基础奖励金额、每人领取周期、默认追加奖励金额、财务自动发送阈值、可关联订单类型（代购单/提包单勾选）、活动启用开关；活动名称与最高奖励上限不在这里维护（名称为工具固定名称，上限为自动合计只读）；活动周期不在后台配置。",
+        "display": "可配项：基础奖励金额、每人领取周期、默认追加奖励金额、通过后是否自动提交财务、可关联订单类型（代购单/提包单勾选）、活动启用开关；自动发送阈值已移至「财务中心 › 营销费用审核 › 自动审核规则」统一维护，本工具不再配置；活动名称与最高奖励上限不在这里维护（名称为工具固定名称，上限为自动合计只读）；活动周期不在后台配置。",
         "business": "代购单只允许关联「已入库」，提包单只允许「已收货」，两类可分别开关、至少保留一项；内容要求、分享平台、审核方式、奖励入账方式不在后台展示也不开放配置；奖励无有效期、不可提现，发放即到账，不设发放节奏。",
         "interaction": "改金额需二次确认并写操作日志；保存只对之后提交的申请生效，已提交的按提交时快照结算；不提供还原到线上版本的操作。",
         "exception": "金额为 0 或负数、每人领取周期小于 1 天时禁止保存并定位到该字段。"
@@ -1273,7 +1152,7 @@
       "type": "state",
       "detail": {
         "feature": "触发点绑在审核动作的事务边界上，保证通知与结果一致。",
-        "state": "奖励到账通知：财务在「财务处理」点「确认发送」且余额入账成功后发送（不是运营点通过的瞬间）；后续追加奖励每次单独确认发送后各发一条，金额为该次追加金额。申请驳回通知：运营点「驳回」且状态落为已驳回后发送。财务驳回不通知用户——用户只看到「待发送」，运营重新处理后仍会正常到账。",
+        "state": "奖励到账通知：财务在「营销费用审核」点「确认发送」且余额入账成功后发送（不是运营点通过的瞬间）；后续追加奖励每次单独确认发送后各发一条，金额为该次追加金额。申请驳回通知：运营点「驳回」且状态落为已驳回后发送。财务驳回不通知用户——用户只看到「待发送」，运营重新处理后仍会正常到账。",
         "business": "同一申请同一动作只发一次，重试幂等键为申请单号 + 通知类型；已驳回用户重新提交会生成新申请，通知按新单号独立发送。",
         "exception": "入账失败则不发到账通知（审核也回滚）；通知发送失败进入重试队列，最多重试 3 次，仍失败记入消息触达的发送记录供人工补发。"
       }
@@ -1315,52 +1194,9 @@
       "type": "field",
       "detail": {
         "display": "弹窗新增三项：奖励金额（数字输入，默认读取「规则配置 › 基础奖励金额」，当前为 20 元，本次可改）；订单实付金额（只读，带出关联订单实付）；用户语言（只读，取用户账户语言，如 English / 简体中文）。",
-        "business": "基础奖励金额只是打开弹窗时的默认填充值，不构成发放依据；最终实发以业务点「通过并提交财务」时输入框内的实际数值为准，下限 0、上限不超过单条最高奖励 ¥120；该金额写入待发送记录，财务确认发送后落余额流水与导出的「发放奖励金额」；订单实付与用户语言仅作核验与沟通参考，不参与金额计算；用户语言与通知模板语言无强制绑定，通知按用户账户语言发送。",
+        "business": "基础奖励金额只是打开弹窗时的默认填充值，不构成发放依据；最终实发以业务点「通过，提交财务审核」时输入框内的实际数值为准，下限 0、上限不超过单条最高奖励 ¥120；该金额写入待发送记录，财务确认发送后落余额流水与导出的「发放奖励金额」；订单实付与用户语言仅作核验与沟通参考，不参与金额计算；用户语言与通知模板语言无强制绑定，通知按用户账户语言发送。",
         "interaction": "打开弹窗时奖励金额自动带出基础奖励并全选，运营直接输入即可覆盖；用户语言与订单实付不可编辑。",
         "exception": "奖励金额为空、非数字或超过上限时禁止提交并提示「单条最高 ¥120」；订单实付为空显示「—」。"
-      }
-    },
-    {
-      "id": 14,
-      "title": "新增「财务处理」Tab（待发送队列）",
-      "summary": "运营通过后进待发送队列，财务确认才入账；含自动阈值与对账导出",
-      "target": "#fin-1",
-      "showMarker": true,
-      "type": "state",
-      "detail": {
-        "feature": "把「同意发放」和「真的把钱发出去」拆成两步，财务在这里做确认、记账与对账，避免运营一条链路直接打钱、事后无法核对。",
-        "display": "顶部四张统计：待发送笔数、待发送金额、今日已发送、财务驳回待处理。列表按子单维度展示：子单号/申请号、用户（昵称 + ID）、奖励类型（首次奖励 / 追加奖励）、订单实付、应发金额、运营审核人与时间、财务状态、入账单号、操作。状态三值：待发送、已发送、财务驳回。",
-        "state": "状态流转：运营通过 → 待发送；财务确认发送 → 入账成功 → 已发送（申请单变为已通过，发到账通知）；财务驳回 → 财务驳回（申请单回到待审核，运营可重新审核）。首次奖励与追加奖励各自成子单（-F1 / -A1 后缀），互不影响。",
-        "business": "自动发送：单笔应发金额 ≤ 规则配置的「财务自动发送阈值」（当前 50 元）时，系统自动确认发送并记账，财务只做抽检；超出阈值或命中黑名单关联账号时进人工待办。每日可按筛选条件导出对账表（子单号、申请号、用户ID、用户邮箱、奖励类型、订单实付、应发金额、运营审核人、财务状态、入账单号、入账时间），与余额流水逐笔对应。",
-        "exception": "同一子单并发确认时后提交者提示「该笔已被处理」；入账接口失败则整笔回滚保持待发送并提示重试，禁止出现「已发送但没到账」；财务无权限修改奖励金额，只能通过或驳回。"
-      }
-    },
-    {
-      "id": 15,
-      "title": "确认发送与财务驳回",
-      "summary": "确认发送即入账并发通知；驳回必须填原因，退回运营重新审核",
-      "target": "#fin-3",
-      "showMarker": true,
-      "type": "interaction",
-      "detail": {
-        "feature": "两条动作互斥且都留痕，保证资金与账目一一对应。",
-        "interaction": "「确认发送」弹二次确认，展示应发金额与用户，确认后调用入账接口，成功即写余额变动单号（RW/BL）并置已发送；「驳回」弹窗必填原因（内部可见，200 字），提交后该子单置财务驳回，申请单回到待审核，运营在审核列表看到原因并「重新审核」。",
-        "business": "确认发送后不可撤销，需冲正走补偿单；驳回不影响用户端展示，用户端始终只看到申请整体状态，不出现「财务驳回」字样。财务驳回原因不写进通知模板、不展示给用户。",
-        "exception": "待发送超过 48 小时未处理时在列表与顶部统计标黄提醒，并向财务负责人发一条站内提醒；驳回原因为空时禁止提交。"
-      }
-    },
-    {
-      "id": 16,
-      "title": "追加奖励被财务驳回怎么处理",
-      "summary": "只回滚这一笔追加，不动已通过奖励；可重新提交或放弃，不通知用户",
-      "target": "#fin-app",
-      "showMarker": true,
-      "type": "exception",
-      "detail": {
-        "feature": "追加是独立子单，驳回只作用于这一笔钱，不影响原申请的已通过状态和已到账金额。",
-        "display": "审核列表该行状态显示「财务驳回」，副文案写「追加 ¥100 被驳回」；财务子单显示财务处理人与时间；操作给「重新提交」「放弃」两个。",
-        "business": "重新提交：沿用原子单号，可改追加金额与原因后再次进入待发送，累计提交次数与每轮驳回原因都写进详情流转记录；放弃：该子单置已取消，不产生流水、不发通知，申请详情里保留一条「追加已放弃」记录。已到账的基础奖励与历史追加不受任何影响，不需要冲正。",
-        "exception": "同一申请同时只有一笔追加在途，上一笔未处理完不能发起新追加；若追加已发送成功则不可再驳回，只能走补偿单。"
       }
     }
   ]
