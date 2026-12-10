@@ -123,18 +123,18 @@
 
     <div class="crumb">财务中心 / <b>支付管理</b> / 营销费用审核</div>
     <h1>营销费用审核</h1>
-    <div class="sub">所有营销活动的应发费用统一在这里审核与发送，含晒单返福利、邀请返利、首单立减、社群推广奖励等；运营在活动侧只负责审批通过与金额确认。</div>
+    <div class="sub">所有营销活动的应发费用统一在这里审核与打款，含晒单返福利、邀请返利、首单立减、社群推广奖励等；运营在活动侧只负责审批通过与金额确认。</div>
 
     <div class="banner" id="anno-1">
       <span class="ic">!</span>
-      <div>本页取代原先挂在营销工具里的「财务处理」。运营点「通过」只代表同意发放，钱不会直接到用户余额；必须在这里<b>自动审核通过</b>或<b>财务人工确认发送</b>，入账成功后才会发到账通知。单笔费用由「活动类型」标识归属，新增营销活动无需改本页，只需要在活动白名单里勾选。</div>
+      <div>本页取代原先挂在营销工具里的「财务处理」。运营点「通过」只代表同意发放，钱不会直接到用户余额；必须在这里<b>财务点「通过」</b>后才直接入账并发出到账通知，符合自动审核规则的由系统自动通过、同样直接入账。单笔费用由「活动类型」标识归属，新增营销活动无需改本页。</div>
     </div>
 
     <div class="stats" id="anno-6">
-      <div class="stat"><div class="n">6</div><div class="l">待发送笔数</div></div>
-      <div class="stat warn"><div class="n">¥1,180.00</div><div class="l">待发送金额</div></div>
-      <div class="stat ok"><div class="n">12 笔 / ¥860</div><div class="l">今日已发送</div></div>
-      <div class="stat"><div class="n">2</div><div class="l">财务驳回待处理</div></div>
+      <div class="stat"><div class="n">2</div><div class="l">待审核笔数</div></div>
+      <div class="stat warn"><div class="n">¥50.00</div><div class="l">待审核金额</div></div>
+      <div class="stat ok"><div class="n">13 笔 / ¥910</div><div class="l">今日已打款</div></div>
+      <div class="stat"><div class="n">2</div><div class="l">已驳回待处理</div></div>
       <div class="stat blue"><div class="n">62%</div><div class="l">近 7 天自动通过占比</div></div>
     </div>
 
@@ -145,8 +145,8 @@
           <div class="fld"><span>活动类型</span>
             <select><option>全部活动</option><option>晒单返福利</option><option>邀请返利</option><option>首单立减</option><option>社群推广奖励</option></select>
           </div>
-          <div class="fld"><span>发送状态</span>
-            <select><option>全部</option><option>待发送</option><option>已发送</option><option>财务驳回</option></select>
+          <div class="fld"><span>审核状态</span>
+            <select><option>全部</option><option>待审核</option><option>已打款</option><option>已驳回</option></select>
           </div>
           <div class="fld"><span>审核方式</span>
             <select><option>全部</option><option>自动通过</option><option>人工审核</option></select>
@@ -156,7 +156,10 @@
           </div>
           <button class="btn primary" onclick="toast('已按条件筛选（演示）')">查询</button>
           <button class="btn" onclick="toast('已清空筛选条件（演示）')">重置</button>
-          <button class="btn" style="margin-left:auto" onclick="toast('已批量确认发送 3 笔，逐笔调用入账，失败单笔单独提示（演示）')" id="anno-8">批量确认发送（3）</button>
+        </div>
+        <div class="fbar" style="justify-content:flex-end;margin-top:8px">
+          <span style="font-size:12.5px;color:#6b7280">已选 1 笔 · 合计 ¥20.00</span>
+          <button class="btn" onclick="toast('已批量通过 1 笔，逐笔调用入账，失败单笔单独提示（演示）')" id="anno-8">批量通过（1）</button>
         </div>
       </div>
 
@@ -174,7 +177,7 @@
               <th>应发金额</th>
               <th>运营审核</th>
               <th>审核方式</th>
-              <th>发送状态</th>
+              <th>审核状态</th>
               <th>入账单号</th>
               <th>操作</th>
             </tr>
@@ -187,9 +190,9 @@
               <td class="pay">¥20.00</td>
               <td><div>运营-李工</div><div class="c-sub">12-10 09:40</div></td>
               <td><span class="way">人工</span></td>
-              <td><span class="st wait">待发送</span></td>
+              <td><span class="st wait">待审核</span></td>
               <td>—</td>
-              <td id="anno-9"><div class="rowops"><button class="lk" onclick="openM('mSend')">确认发送</button><button class="lk danger" onclick="openM('mRej')">驳回</button></div></td>
+              <td id="anno-9"><div class="rowops"><button class="lk" onclick="openM('mSend')">通过</button><button class="lk danger" onclick="openM('mRej')">驳回</button></div></td>
             </tr>
             <tr>
               <td><div class="c-no">AP-2612-0608-A1</div><div class="c-sub">晒单申请 AP-2612-0608 · 追加 1</div></td>
@@ -197,10 +200,10 @@
               <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td>
               <td class="pay">¥50.00</td>
               <td><div>运营-王敏</div><div class="c-sub">12-10 08:30</div></td>
-              <td><span class="way auto">自动通过</span><div class="c-sub">≤ 阈值 50 元</div></td>
-              <td><span class="st wait">待发送</span></td>
-              <td>—</td>
-              <td><div class="rowops"><button class="lk" onclick="openM('mSend')">确认发送</button><button class="lk danger" onclick="openM('mRej')">驳回</button></div></td>
+              <td><span class="way auto">自动通过</span></td>
+              <td><span class="st ok">已打款</span><div class="c-sub">12-10 08:31</div></td>
+              <td><div class="c-no" style="font-size:12px">RW20261210083102</div></td>
+              <td><div class="rowops"><button class="lk gray" onclick="toast('查看详情（演示）')">详情</button></div></td>
             </tr>
             <tr>
               <td><div class="c-no">IV-2612-0107-F1</div><div class="c-sub">邀请单 INV-2612-0107</div></td>
@@ -208,10 +211,10 @@
               <td><div>Mia Xu</div><div class="c-sub">U12093</div></td>
               <td class="pay">¥30.00</td>
               <td><div>系统</div><div class="c-sub">12-10 07:15</div></td>
-              <td><span class="way auto">自动通过</span><div class="c-sub">规则命中</div></td>
-              <td><span class="st wait">待发送</span></td>
+              <td><span class="way auto">自动通过</span></td>
+              <td><span class="st wait">待审核</span></td>
               <td>—</td>
-              <td><div class="rowops"><button class="lk" onclick="openM('mSend')">确认发送</button><button class="lk danger" onclick="openM('mRej')">驳回</button></div></td>
+              <td><div class="rowops"><button class="lk" onclick="openM('mSend')">通过</button><button class="lk danger" onclick="openM('mRej')">驳回</button></div></td>
             </tr>
             <tr>
               <td><div class="c-no">AP-2611-0337-A1</div><div class="c-sub">晒单申请 AP-2611-0337 · 追加 1</div></td>
@@ -220,7 +223,7 @@
               <td class="pay">¥100.00</td>
               <td><div>运营-王敏</div><div class="c-sub">12-10 08:05</div></td>
               <td><span class="way">人工</span></td>
-              <td><span class="st fin">财务驳回</span><div class="c-sub">财务-张 12-10 09:05</div><div class="c-sub" style="color:#c2410c">原因：追加 100 与内容质量不匹配，建议改 60</div></td>
+              <td><span class="st fin">已驳回</span><div class="c-sub">财务-张 12-10 09:05</div><div class="c-sub" style="color:#c2410c">原因：追加 100 与内容质量不匹配，建议改 60</div></td>
               <td>—</td>
               <td id="anno-11"><div class="rowops"><button class="lk" onclick="openM('mResubmit')">重新提交</button><button class="lk gray" onclick="toast('已放弃该笔，业务单与已到账金额不受影响（演示）')">放弃</button></div></td>
             </tr>
@@ -230,8 +233,8 @@
               <td><div>Ivan S.</div><div class="c-sub">U55018</div></td>
               <td class="pay">¥15.00</td>
               <td><div>系统</div><div class="c-sub">12-10 06:02</div></td>
-              <td><span class="way auto">自动通过</span><div class="c-sub">规则命中</div></td>
-              <td><span class="st ok">已发送</span><div class="c-sub">12-10 06:03</div></td>
+              <td><span class="way auto">自动通过</span></td>
+              <td><span class="st ok">已打款</span><div class="c-sub">12-10 06:03</div></td>
               <td><div class="c-no" style="font-size:12px">RW20261210060201</div></td>
               <td><div class="rowops"><button class="lk gray" onclick="toast('查看详情（演示）')">详情</button></div></td>
             </tr>
@@ -241,8 +244,8 @@
               <td><div>Diego R.</div><div class="c-sub">U76140</div></td>
               <td class="pay">¥200.00</td>
               <td><div>运营-赵</div><div class="c-sub">12-09 17:20</div></td>
-              <td><span class="way">人工</span><div class="c-sub">超阈值转人工</div></td>
-              <td><span class="st fin">财务驳回</span><div class="c-sub">财务-张 12-10 09:20</div><div class="c-sub" style="color:#c2410c">原因：缺结算依据，需补达人合作截图</div></td>
+              <td><span class="way">人工</span></td>
+              <td><span class="st fin">已驳回</span><div class="c-sub">财务-张 12-10 09:20</div><div class="c-sub" style="color:#c2410c">原因：缺结算依据，需补达人合作截图</div></td>
               <td>—</td>
               <td><div class="rowops"><button class="lk" onclick="openM('mResubmit')">重新提交</button><button class="lk gray" onclick="toast('已放弃该笔（演示）')">放弃</button></div></td>
             </tr>
@@ -271,53 +274,25 @@
     <div class="mb">
       <div class="sec-t">总开关</div>
       <div class="frow"><label>自动审核</label>
-        <div class="sw"><button type="button" aria-pressed="true" onclick="toggleSw(this)"></button><span>开启后，符合规则的费用自动进入待发送</span></div>
+        <div class="sw"><button type="button" aria-pressed="true" onclick="toggleSw(this)"></button><span>开启后，符合规则的费用自动通过并直接入账</span></div>
       </div>
-      <div class="tip" style="margin-left:160px">关闭即全部转人工，财务逐笔点「确认发送」，适合活动刚上线的前几天。</div>
+      <div class="tip" style="margin-left:160px">关闭即全部转人工，由财务逐笔点「通过」。</div>
 
-      <div class="sec-t">自动通过条件（需同时满足）</div>
+      <div class="sec-t">自动通过条件</div>
       <div class="frow"><label>单笔金额上限</label><div class="unit" style="display:flex;align-items:center;gap:6px"><input type="number" value="50" style="max-width:120px"><span style="color:#8a8f99">元</span></div></div>
-      <div class="tip">单笔应发 ≤ 该值才可能自动通过；填 0 表示全部人工。超出上限一律转人工待办。</div>
-      <div class="frow"><label>适用活动类型</label>
-        <div style="flex:1">
-          <label class="chk"><input type="checkbox" checked><span>晒单返福利</span></label>
-          <label class="chk"><input type="checkbox" checked><span>邀请返利</span></label>
-          <label class="chk"><input type="checkbox" checked><span>首单立减</span></label>
-          <label class="chk"><input type="checkbox"><span>社群推广奖励（金额高、需核结算依据，默认不自动）</span></label>
-        </div>
-      </div>
-      <div class="frow"><label>命中以下情况转人工</label>
-        <div style="flex:1">
-          <label class="chk"><input type="checkbox" checked><span>用户在晒单返利黑名单或关联账号内</span></label>
-          <label class="chk"><input type="checkbox" checked><span>同一用户 24 小时内超过 3 笔</span></label>
-          <label class="chk"><input type="checkbox" checked><span>同一业务单已存在财务驳回记录</span></label>
-          <label class="chk"><input type="checkbox"><span>订单实付为 0 或已取消</span></label>
-        </div>
-      </div>
-
-      <div class="sec-t">自动通过后的动作</div>
-      <div class="frow"><label>入账方式</label>
-        <select>
-          <option>自动确认发送并入账（全自动，财务只在台账中查看）</option>
-          <option>仅自动审核通过，仍需财务点「确认发送」</option>
-        </select>
-      </div>
-      <div class="tip">选第二项时，自动审核只负责「这笔该不该发」，「什么时候真的发」仍由财务控制，适合过渡期。</div>
-
-      <div class="sec-t">规则变更留痕</div>
-      <div class="frow"><label>变更留痕</label><div style="color:#8a8f99;font-size:12.5px;flex:1">每次保存记录操作人、时间、变更前后值，变更 5 分钟内自动通过的记录标记「规则变更窗口」</div></div>
+      <div class="tip">单笔应发 ≤ 该值自动通过；填 0 表示全部人工。超出上限一律转人工待办。</div>
     </div>
     <div class="mf">
       <button class="btn" onclick="closeM('mRule')">取消</button>
-      <button class="btn primary" onclick="closeM('mRule');toast('自动审核规则已保存：≤50 元、活动白名单 3 类、自动入账（演示）')">保存</button>
+      <button class="btn primary" onclick="closeM('mRule');toast('自动审核规则已保存（演示）')">保存</button>
     </div>
   </div>
 </div>
 
-<!-- 确认发送 -->
+<!-- 通过 -->
 <div class="mask" id="mSend">
   <div class="modal narrow">
-    <div class="mh">确认发送<div class="spacer"></div><button class="x" onclick="closeM('mSend')">×</button></div>
+    <div class="mh">通过<div class="spacer"></div><button class="x" onclick="closeM('mSend')">×</button></div>
     <div class="mb">
       <dl class="kv">
         <dt>子单号</dt><dd>AP-2612-0715-F1</dd>
@@ -326,11 +301,11 @@
         <dt>应发金额</dt><dd class="pay">¥20.00</dd>
         <dt>入账去向</dt><dd>用户余额（不可提现）</dd>
       </dl>
-      <div class="banner" style="margin:12px 0 0"><span class="ic">!</span><div>确认后立即调用入账接口并生成余额变动单号，成功后发出到账通知；<b>已发送不可撤销</b>，如需调整只能走补偿单。</div></div>
+      <div class="banner" style="margin:12px 0 0"><span class="ic">!</span><div>点「通过」立即调用入账接口并生成余额变动单号，成功后发出到账通知；<b>打款不可撤销</b>，如需调整只能走补偿单。</div></div>
     </div>
     <div class="mf">
       <button class="btn" onclick="closeM('mSend')">取消</button>
-      <button class="btn primary" onclick="closeM('mSend');toast('已确认发送 ¥20.00，入账成功 RW20261210101501，已发到账通知（演示）')">确认发送</button>
+      <button class="btn primary" onclick="closeM('mSend');toast('已通过，¥20.00 已入账 RW20261210101501，已发到账通知（演示）')">通过</button>
     </div>
   </div>
 </div>
@@ -342,10 +317,6 @@
     <div class="mb">
       <div class="frow" style="align-items:flex-start"><label style="padding-top:6px">驳回原因<em class="req">*</em></label>
         <textarea placeholder="必填，200 字以内，仅内部可见，不展示给用户、不写进通知模板"></textarea>
-      </div>
-      <div class="tip" style="margin-left:160px">驳回后该笔回到「财务驳回」，业务侧申请单回到待审核；运营或财务主管可在这里「重新提交」，不通知用户。</div>
-      <div class="frow" style="margin-top:6px"><label>同时通知</label>
-        <div class="sw"><button type="button" aria-pressed="true" onclick="toggleSw(this)"></button><span>站内提醒业务提交人（内部，非用户）</span></div>
       </div>
     </div>
     <div class="mf">
@@ -374,7 +345,7 @@
     </div>
     <div class="mf">
       <button class="btn" onclick="closeM('mResubmit')">取消</button>
-      <button class="btn primary" onclick="closeM('mResubmit');toast('已按原单号重新提交，金额 ¥60.00，重新进入待发送（演示）')">重新提交</button>
+      <button class="btn primary" onclick="closeM('mResubmit');toast('已按原单号重新提交，金额 ¥60.00，重新进入待审核（演示）')">重新提交</button>
     </div>
   </div>
 </div>
@@ -389,7 +360,7 @@ var ANNOS = [
     summary:"从晒单工具里拆出，统一收口所有营销活动的对外付款",
     target:"#anno-1",
     detail:{
-      feature:"财务侧唯一的营销付款出口。任何营销活动要给用户打钱，都必须在这里生成一笔子单并完成审核/发送。",
+      feature:"财务侧唯一的营销付款出口。任何营销活动要给用户打钱，都必须在这里生成一笔子单并完成审核、打款。",
       display:"页面标题下固定说明条，讲清「运营通过 ≠ 已付款」以及本页承担多活动。",
       business:"模块位置：财务中心 › 支付管理 › 营销费用审核（原「财务处理」Tab 已从晒单工具删除）。运营仍在自己活动后台做业务审批，本页只看钱；一个活动上线不需要改本页代码，只需在自动审核规则里勾选活动类型。",
       exception:"活动方提交的子单缺少活动类型或业务单号时，本页拒收并在活动侧报错，不允许出现无归属的费用。"
@@ -403,7 +374,7 @@ var ANNOS = [
     detail:{
       feature:"按财务管理体系挂载，而不是挂在某个营销工具下，避免每个活动都复制一套财务页。",
       display:"顶部标签显示所属菜单，左侧导航在正式后台里为「财务中心 › 支付管理 › 营销费用审核」。",
-      business:"财务专员：查看 + 确认发送 + 驳回；财务主管：额外可改自动审核规则、可重新提交改金额、可导出全量；运营主管：只读（查自己活动产生的费用）；运营专员：无入口。",
+      business:"财务专员：查看 + 通过 + 驳回；财务主管：额外可改自动审核规则、可重新提交改金额、可导出全量；运营主管：只读（查自己活动产生的费用）；运营专员：无入口。",
       exception:"无权限用户直接访问链接时提示无权限并跳回财务中心首页。"
     }
   },
@@ -427,30 +398,30 @@ var ANNOS = [
     detail:{
       feature:"把「什么条件下不用人工看」变成可配置规则，减少财务逐笔点击。",
       display:"页面右上角主按钮「自动审核规则」，旁边是「导出对账表」。入口只对财务主管可见。",
-      business:"规则是页级配置、对所有活动生效，避免每个活动各配一套阈值导致口径不一致；规则变更必须留痕（操作人、时间、前后值）。",
+      business:"规则是页级配置、对所有活动生效，避免每个活动各配一套阈值导致口径不一致；改完保存即对之后新生成的子单生效，已生成的子单按生成时的规则执行。",
       exception:"规则保存失败时不生效并保留原规则；两人同时编辑时后保存者收到「规则已被他人修改」提示并要求刷新。"
     }
   },
   {
     id:5,
     title:"自动审核规则弹窗",
-    summary:"金额上限 + 活动白名单 + 转人工条件 + 自动入账方式",
+    summary:"总开关 + 单笔金额上限，通过即直接入账",
     target:"#mRule",
     detail:{
-      feature:"四组配置：总开关、自动通过条件（金额上限 / 适用活动）、转人工条件（黑名单、频次、历史驳回、订单异常）、自动通过后的动作与变更留痕。",
-      display:"弹窗内分区块，每块有说明小字；金额上限填 0 表示全部人工；活动类型用勾选白名单。",
-      business:"两种自动化强度可选：①「自动确认发送并入账」全自动，记入台账无需逐笔确认；②「仅自动审核通过，仍需财务确认发送」——审核归审核、付款归付款，过渡期建议先用第二种。第一期不做抽检，自动化强度只能通过总开关与金额上限调节。",
-      exception:"金额上限为空或为负时禁止保存；全部活动都不勾选时提示「至少选择一个活动类型」；规则变更 5 分钟内产生的自动通过记录自动打标，便于事后追责。"
+      feature:"只保留两件事：自动审核开不开、多少钱以内自动通过。符合条件即自动通过并直接入账，不再区分「先通过、再确认发送」两段。",
+      display:"弹窗两组：总开关、单笔金额上限（填 0 表示全部人工）。",
+      business:"自动通过 = 直接调用入账接口，与财务手点「通过」是同一条路径、同一个结果，差别只是谁点的。超过金额上限的一律转人工待办，由财务逐笔判断。第一期不做抽检。",
+      exception:"金额上限为空或为负时禁止保存；保存失败保留原规则。"
     }
   },
   {
     id:6,
     title:"顶部统计",
-    summary:"待发送笔数/金额、今日已发送、驳回待处理、自动通过占比",
+    summary:"待审核笔数/金额、今日已打款、已驳回待处理、自动通过占比",
     target:"#anno-6",
     detail:{
-      feature:"财务每天开工先看这五个数，判断今天要处理多少、有多少被退回、自动化是否健康。",
-      display:"待发送笔数、待发送金额（红）、今日已发送（笔数 + 金额）、财务驳回待处理、近 7 天自动通过占比。",
+      feature:"财务每天开工先看这五个数，判断今天要处理多少、有多少被驳回、自动化是否健康。",
+      display:"待审核笔数、待审核金额（红）、今日已打款（笔数 + 金额）、已驳回待处理、近 7 天自动通过占比。",
       business:"统计口径跟随当前筛选（活动类型/时间），点击卡片即按该条件筛选列表；自动通过占比用于判断阈值是否设得过松。",
       exception:"统计与列表查询不同源时以列表为准并在卡片上加「数据延迟」提示；跨天 0 点后「今日」重新计算。"
     }
@@ -458,37 +429,37 @@ var ANNOS = [
   {
     id:7,
     title:"列表字段（含审核方式与入账单号）",
-    summary:"子单号/业务单号、活动类型、用户、应发、运营审核、审核方式、发送状态、入账单号",
+    summary:"子单号/业务单号、活动类型、用户、应发、运营审核、审核方式、审核状态、入账单号",
     target:"#anno-7",
     detail:{
       feature:"一行 = 一笔钱（子单），不是一张业务申请；这是财务记账的最小单位。",
-      display:"子单号为主、业务单号在下方小字（晒单 AP-xxxx、邀请 INV-xxxx 等）；审核方式标「自动通过 / 人工」；已发送行带余额变动单号（RW/BL）。",
-      business:"首次奖励与追加奖励各自成子单（-F1 / -A1），驳回只影响该笔；应发金额只读，财务不能改，要改必须驳回后重新提交并留痕；发送状态四值：待发送、已发送、财务驳回（另有内部已取消，用于放弃的追加）。",
-      exception:"同一子单并发处理时后提交者提示「该笔已被处理」；入账失败整笔回滚保持待发送，禁止出现已发送但未到账。"
+      display:"子单号为主、业务单号在下方小字（晒单 AP-xxxx、邀请 INV-xxxx 等）；审核方式只标「自动通过 / 人工」，不再挂任何副说明；已打款行带余额变动单号（RW/BL）。",
+      business:"首次奖励与追加奖励各自成子单（-F1 / -A1），驳回只影响该笔；应发金额只读，财务不能改，要改必须驳回后重新提交并留痕；审核状态三值：待审核、已打款、已驳回。",
+      exception:"同一子单并发处理时后提交者提示「该笔已被处理」；入账失败整笔回滚保持待审核，禁止出现已打款但未到账。"
     }
   },
   {
     id:8,
-    title:"批量确认发送",
-    summary:"勾选后批量发送，逐笔调用入账，单笔失败不影响其他",
+    title:"批量通过",
+    summary:"勾选后批量通过，逐笔调用入账，单笔失败不影响其他",
     target:"#anno-8",
     detail:{
       feature:"财务每天几十笔小额，逐笔点太慢。",
-      display:"筛选区右侧「批量确认发送（N）」，仅在勾选待发送行时出现；同时显示已选笔数与合计金额。",
-      business:"批量只处理「待发送」，财务驳回与已发送不在勾选范围；逐笔调用入账并逐笔写单号，任一笔失败单独提示且该笔保持待发送，不做整体回滚。",
+      display:"筛选区右侧「批量通过（N）」，仅在勾选待审核行时出现；同时显示已选笔数与合计金额。",
+      business:"批量只处理「待审核」，已驳回与已打款不在勾选范围；逐笔调用入账并逐笔写单号，任一笔失败单独提示且该笔保持待审核，不做整体回滚。",
       exception:"入账接口限流时按队列串行重试 3 次，仍失败则停止批量并提示剩余未处理笔数。"
     }
   },
   {
     id:9,
-    title:"确认发送",
-    summary:"二次确认展示金额与用户，确认即入账 + 发通知",
+    title:"通过（出账动作）",
+    summary:"二次确认展示金额与用户，点「通过」即入账 + 发通知",
     target:"#anno-9",
     detail:{
-      feature:"真正出钱的唯一动作。",
+      feature:"真正出钱的唯一人工动作。没有「确认发送」这一步，点「通过」就是打款。",
       display:"弹窗展示子单号、活动类型、用户、应发金额、入账去向；底部警示不可撤销。",
-      business:"确认发送 = 调用入账接口 + 写余额变动单号 + 触发到账通知（三个动作同一事务）；到账通知的触发点在这里，不在业务侧点通过时。",
-      exception:"接口超时按「结果未知」处理：先查单再决定是否重试，避免重复入账；确认后若通知发送失败，进入通知补发队列，不影响已入账状态。"
+      business:"通过 = 调用入账接口 + 写余额变动单号 + 触发到账通知（三个动作同一事务）；状态直接置「已打款」；到账通知的触发点在这里，不在业务侧点通过时。自动审核通过走的是同一条路径。",
+      exception:"接口超时按「结果未知」处理：先查单再决定是否重试，避免重复入账；通过后若通知发送失败，进入通知补发队列，不影响已入账状态。"
     }
   },
   {
@@ -498,8 +469,8 @@ var ANNOS = [
     target:"#mRej",
     detail:{
       feature:"财务对「该不该发/发多少」有否决权，但不直接改数。",
-      display:"弹窗必填原因（200 字），可勾选「站内提醒业务提交人」；原因仅内部可见。",
-      business:"驳回后子单置「财务驳回」，业务侧申请单回到待审核；用户端完全无感（仍显示审核中），不出现「财务驳回」字样；驳回原因作为子单独立字段存入「财务处理记录」，不写入内部备注、不覆盖运营备注，业务侧重新提交时必须填写调整说明。",
+      display:"弹窗只填原因（200 字，必填），无「同时通知」等附加开关；原因仅内部可见。",
+      business:"驳回后子单置「已驳回」，业务侧申请单回到待审核；用户端完全无感（仍显示审核中），不出现「财务驳回」字样；驳回原因作为子单独立字段存入「财务处理记录」，不写入内部备注、不覆盖运营备注，业务侧重新提交时必须填写调整说明。",
       exception:"原因为空禁止提交；同一子单反复驳回需在详情里完整保留每轮原因与提交人。"
     }
   },
@@ -511,8 +482,8 @@ var ANNOS = [
     detail:{
       feature:"补上之前缺失的闭环：驳回后如果只是金额或说明需要调整，财务主管可直接在本页按原单号重提，不必等运营回到活动后台操作。",
       display:"财务驳回行操作列：重新提交、放弃；重新提交弹窗带出上次驳回原因与已到账金额，可改应发金额（需权限）并必填调整说明。",
-      business:"沿用原子单号（不新开号），重新提交后回到「待发送」；改金额限运营主管 / 财务主管，财务专员只读；放弃仅对追加类子单生效，子单置已取消，不产生流水、不发通知，业务单与已到账金额不受影响；运营侧的活动后台也保留「重新审核」入口，两条路径改的是同一笔子单，后提交者覆盖前一次待发送值并留痕。",
-      exception:"若该笔已被另一端重新提交，本页操作提示「该笔已重新提交，请刷新」；已发送的子单不出现重新提交，只能走补偿单。"
+      business:"沿用原子单号（不新开号），重新提交后回到「待审核」；改金额限运营主管 / 财务主管，财务专员只读；放弃仅对追加类子单生效，子单置已取消，不产生流水、不发通知，业务单与已到账金额不受影响；业务侧申请单此时已是待审核，从活动后台走正常审核即可，本页是财务侧的唯一重提入口。",
+      exception:"若该笔已被另一端重新提交，本页操作提示「该笔已重新提交，请刷新」；已打款的子单不出现重新提交，只能走补偿单。"
     }
   },
   {
@@ -522,7 +493,7 @@ var ANNOS = [
     target:"#anno-12",
     detail:{
       feature:"月度结账、预算归集、审计抽查都要能导。",
-      display:"右上角「导出对账表」，导出列：子单号、业务单号、活动类型、奖励名、用户ID、用户邮箱、应发金额、运营审核人、审核时间、审核方式、发送状态、入账单号、入账时间、财务驳回原因。",
+      display:"右上角「导出对账表」，导出列：子单号、业务单号、活动类型、奖励名、用户ID、用户邮箱、应发金额、运营审核人、审核时间、审核方式、审核状态、入账单号、入账时间、财务驳回原因。",
       business:"导出跟随当前筛选（含活动类型），单次上限 5 万行；与余额流水可按入账单号逐笔对应；只有财务主管与运营主管可导出。",
       exception:"超过 5 万行提示缩小时间范围；导出中按钮置加载态防重复点击。"
     }
