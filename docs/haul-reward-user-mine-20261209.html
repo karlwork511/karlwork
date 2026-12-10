@@ -345,15 +345,8 @@ tr:last-child td{border-bottom:none}
     </section>
 
     <section class="card note">
-      <div class="rulebar">
-        <svg class="ic"><use href="#i-info"/></svg>
-        <span>基础奖励 20 元/篇，不按平台数与链接数叠加；单条晒单最高 120 元（含全部追加）；同一订单全站只能关联一次；同一用户两次提交需间隔 7×24 小时以上。</span>
-      </div>
-      <h3 style="margin-top:14px">奖励发放说明</h3>
+      <h3 style="margin-top:14px">参与条件</h3>
       <ul>
-        <li>奖励以账户余额形式发放，<b>不可提现、不可转让、无有效期</b>，可用于代购订单、国际运费与增值服务。</li>
-        <li>审核通过即发放，<b>不设待发放环节</b>；不提供撤回、不支持改判，驳回后可由你修正内容重新提交（需换一笔符合条件的订单）。</li>
-        <li>到账记录在 <a class="link" href="#" onclick="return demo('跳转「我的资产 › 余额明细」，筛出类型=晒单奖励的记录（演示）')">我的资产 › 余额明细</a>，类型标记为「晒单奖励」，附带余额变动单号。</li>
         <li>仅已入库的代购单、已收货的提包单可以参与；运输中、已取消或全额退款的订单不符合资格。</li>
       </ul>
     </section>
@@ -386,9 +379,8 @@ tr:last-child td{border-bottom:none}
       <button class="addmore" id="addBtn" onclick="addLink()">＋ 再加一组</button>
       <div class="err" id="linkErr"></div>
     </div>
-    <p class="hint">内容需包含官网录屏或品牌 LOGO，账号需公开，内容保留不少于 3 个月；图文不少于 3 张、视频不少于 15 秒；中文不少于 50 字，英/俄文不少于 25 词；话题 #FalconGoo / #ShopFromChina / #FalconGooFinds 三选二。</p>
-    <p class="hint" style="background:#FFFBF3;border:1px solid #FFE3C0;color:#8A5A00;margin-top:10px">推广联盟推广员同样可以提交：提交后系统会自动在申请单上标注推广员身份，审核同事会重点核对内容真实性与品牌露出，奖励标准与他人一致，无需额外选择。</p>
-  </div>
+
+      </div>
   <div class="mf">
     <button class="btn" onclick="closeAll()">取消</button>
     <button class="btn primary" onclick="submitApply()">提交申请</button>
@@ -451,7 +443,7 @@ tr:last-child td{border-bottom:none}
      base:0, bonus:0, status:'fail', memo:'图文仅 2 张，要求不少于 3 张，请补充后重新提交'},
     {no:'AP-2611-0337', when:'2026-11-17 12:30', type:'self', oid:'FFGICJ261228791',
      links:[{p:'Instagram',u:'https://www.instagram.com/reel/Czu8pQrLmNo/'}],
-     base:20, bonus:100, status:'paid', memo:'内容质量较高，追加 100 元'}
+     base:20, bonus:100, status:'paid', memo:''}
   ];
 
   var filter = 'all';
@@ -481,7 +473,6 @@ tr:last-child td{border-bottom:none}
   function actCell(r){
     var a = ['<button class="act" data-act="detail" data-no="' + r.no + '">详情</button>'];
     if (r.status === 'fail') a.unshift('<button class="act" data-act="resub">重新提交</button>');
-    if (r.status === 'paid') a.push('<button class="act ghost" data-act="order">去下单</button>');
     return '<div class="ract">' + a.join('') + '</div>';
   }
   function memoCell(r){
@@ -552,12 +543,7 @@ tr:last-child td{border-bottom:none}
       + r.links.map(function(l){
           return '<a class="dlnk" href="' + esc(l.u) + '" target="_blank" rel="noopener noreferrer"><span class="pf">' + esc(l.p) + '</span><span class="u">' + esc(l.u) + '</span></a>';
         }).join('')
-      + (r.memo ? '<div class="dsec">' + (r.status === 'fail' ? '驳回说明' : '审核备注') + '</div><div class="memobox">' + esc(r.memo) + '</div>' : '')
-      + '<p class="notebox">' + (r.status === 'paid'
-          ? '奖励已发放至账户余额，不可提现、无有效期，可在「我的资产 › 余额明细」查看，类型为「晒单奖励」。'
-          : r.status === 'fail'
-            ? '驳回为终态，不支持改判与撤回；如内容已修正，可换一笔符合条件的订单重新提交（原订单不释放）。'
-            : '审核通过后奖励自动发放，无需再次操作；审核期间不支持撤回。') + '</p>';
+      + (r.memo ? '<div class="dsec">' + (r.status === 'fail' ? '驳回说明' : '审核备注') + '</div><div class="memobox">' + esc(r.memo) + '</div>' : '');
     document.getElementById('detailFoot').innerHTML =
       '<button class="btn" onclick="closeAll()">关闭</button>'
       + (r.status === 'fail' ? '<button class="btn primary" onclick="closeAll();openSubmit()">重新提交</button>' : '');
