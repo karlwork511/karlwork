@@ -167,19 +167,19 @@
       <div class="ovhead">
         <div>
           <h2>我的晒单</h2>
-          <p>关联已入库的代购单或已收货的提包单，提交社媒分享链接，审核通过后奖励自动发放到账户余额。</p>
+          <p>关联已入库的代购单或已收货的提包单，提交你在社媒发布的分享链接即可。</p>
         </div>
       </div>
       <div class="stats">
         <div class="stat">
           <div class="k">累计已奖励</div>
           <div class="v">¥120<small>含优质奖 +¥100</small></div>
-          <div class="n">已到账 · 余额明细可查</div>
+          <div class="n">含追加奖励 +¥100</div>
         </div>
         <div class="stat">
           <div class="k">审核中</div>
           <div class="v">2<small>条</small></div>
-          <div class="n">周四统一审核，周五发放</div>
+          <div class="n">审核结果将在状态中更新</div>
         </div>
       </div>
     </section>
@@ -296,7 +296,7 @@ function cardHtml(d){
     </div>`;
   let acts = '';
   if(d.st==='no'){ acts = `<button class="btn sm ghost" onclick="event.stopPropagation();toast('打开重新提交（演示）')">重新提交</button>`; }
-  const foot = d.st==='ok' ? '已发放至账户余额' : d.st==='no' ? '可修正内容后重新提交' : '审核通过后自动发放';
+  const foot = d.st==='ok' ? '已通过' : d.st==='no' ? '可修正内容后重新提交' : '待审核';
   return `<article class="item" onclick="openDetail('${d.no}')">${inner}
     <div class="if"><span class="stamp">${foot}</span><span class="spacer"></span>
       ${acts}<button class="btn sm ghost" onclick="event.stopPropagation();openDetail('${d.no}')">详情</button>
@@ -334,7 +334,7 @@ function openDetail(no){
     </div>
     <div style="margin-top:12px;font-size:12px;color:#9ca3af">分享链接</div>
     ${d.links.map(l=>`<a class="lnk" href="https://example.com" onclick="event.preventDefault();toast('打开 ${l[0]} 作品（演示）')"><span class="pf">${l[0]}</span>${l[1]}</a>`).join('')}
-    <p class="hint" style="margin-top:14px">${d.st==='ok'?'奖励已发放至账户余额，可在「我的资产 · 余额明细」查看，类型为「晒单奖励」。':d.st==='no'?'驳回为终态，不支持改判；可修正内容后重新提交，但同一订单全站只能关联一次。':'审核通过后奖励自动发放，无需再次操作。'}</p>`;
+    <p class="hint" style="margin-top:14px">${d.st==='ok'?'奖励已发放。':d.st==='no'?'可修正内容后重新提交，但同一订单只能关联一次。':'审核结果将在状态中更新。'}</p>`;
   document.getElementById('detailFoot').innerHTML =
     `<button class="btn ghost" onclick="closeAll()">关闭</button>` +
     (d.st==='no'?`<button class="btn primary" onclick="closeAll();openSubmit()">重新提交</button>`:'');
