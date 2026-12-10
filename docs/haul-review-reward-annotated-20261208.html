@@ -469,8 +469,8 @@
                 <div class="fld"><span>审核状态</span>
                   <select><option>全部状态</option><option>待审核</option><option>已通过</option><option>已驳回</option></select>
                 </div>
-                <div class="fld"><span>发送状态</span>
-                  <select><option>全部</option><option>未进入财务</option><option>待发送</option><option>财务驳回</option><option>已发送</option></select>
+                <div class="fld"><span>财务状态</span>
+                  <select><option>全部</option><option>未进入财务</option><option>待审核</option><option>已驳回</option><option>已打款</option></select>
                 </div>
                 <div class="fld"><span>订单类型</span>
                   <select><option>全部</option><option>代购单</option><option>提包单</option></select>
@@ -482,7 +482,7 @@
                 </div>
                 <button class="btn primary" onclick="toast('已按条件筛选（演示）')">查询</button>
                 <button class="btn" onclick="toast('已清空筛选条件（演示）')">重置</button>
-                <button class="btn" style="margin-left:auto" onclick="toast('已导出当前筛选结果（CSV，9 列）：提交时间、用户ID、用户昵称、用户邮箱、状态、发送状态、内部备注、发放奖励金额、分享链接（演示）')">导出筛选结果</button>
+                <button class="btn" style="margin-left:auto" onclick="toast('已导出当前筛选结果（CSV，9 列）：提交时间、用户ID、用户昵称、用户邮箱、状态、财务状态、内部备注、发放奖励金额、分享链接（演示）')">导出筛选结果</button>
               </div>
             </div>
 
@@ -502,7 +502,7 @@
                     <th id="anno-paid">实付</th>
                     <th>分享链接</th>
                     <th>审核状态</th>
-                    <th>发送状态</th>
+                    <th>财务状态</th>
                     <th id="anno-r">内部备注</th>
                     <th id="anno-5">操作</th>
                   </tr>
@@ -537,9 +537,9 @@
                     <td class="pay">¥316.40</td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /reel/Cz1…</a><br><a href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit · /r/FalconGoo…</a></td>
                     <td><span class="st ok">已通过</span><div class="c-sub">12-05 20:10</div></td>
-                    <td><span class="st wait">待发送</span><div class="c-sub">¥20 · 首次奖励</div></td>
+                    <td><span class="st wait">待审核</span><div class="c-sub">¥20 · 首次奖励</div></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
-                    <td><div class="rowops"><button class="lk gray" onclick="openInfo('AP-2612-0608')">详情</button></div></td>
+                    <td><div class="rowops"><button class="lk" onclick="openAppend('AP-2612-0608')">追加奖励</button><button class="lk gray" onclick="openInfo('AP-2612-0608')">详情</button></div></td>
                   </tr>
                   <tr>
                     <td><div class="c-no">AP-2611-0337</div><div class="c-sub">11-17 12:30</div></td>
@@ -548,9 +548,9 @@
                     <td class="pay">¥486.00</td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /reel/Bk9…</a></td>
                     <td><span class="st ok">已通过</span><div class="c-sub">11-17 13:05</div></td>
-                    <td><span class="st fin">财务驳回</span><div class="c-sub">追加 ¥100 被驳回 · 原因见详情</div></td>
+                    <td><span class="st fin">已驳回</span><div class="c-sub">追加 ¥100 被驳回 · 原因见详情</div></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
-                    <td><div class="rowops"><button class="lk" onclick="openReview('AP-2611-0337')">重新审核</button><button class="lk gray" onclick="openInfo('AP-2611-0337')">详情</button></div></td>
+                    <td><div class="rowops"><button class="lk" onclick="openAppend('AP-2611-0337')">追加奖励</button><button class="lk gray" onclick="openInfo('AP-2611-0337')">详情</button></div></td>
                   </tr>
                   <tr>
                     <td><div class="c-no">AP-2611-0411</div><div class="c-sub">11-26 22:40</div></td>
@@ -570,9 +570,9 @@
                     <td class="pay">¥528.00</td>
                     <td class="lnks"><a href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit · /r/FalconGoo…</a></td>
                     <td><span class="st ok">已通过</span><div class="c-sub">11-06 11:02</div></td>
-                    <td><span class="st ok">已发送</span><div class="c-sub">11-06 15:40 · 已入账</div></td>
+                    <td><span class="st ok">已打款</span><div class="c-sub">11-06 15:40 · 已入账</div></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
-                    <td><div class="rowops"><button class="lk gray" onclick="openInfo('AP-2610-0198')">详情</button></div></td>
+                    <td><div class="rowops"><button class="lk" onclick="openAppend('AP-2610-0198')">追加奖励</button><button class="lk gray" onclick="openInfo('AP-2610-0198')">详情</button></div></td>
                   </tr>
                 </tbody>
               </table>
@@ -809,13 +809,6 @@
       </table>
 
       <div style="margin:14px 0 0">
-        <div class="fg">
-          <label>审核结论</label>
-          <div class="seg" id="rvSeg">
-            <button type="button" class="on" data-mode="pass" onclick="setRvMode('pass')">通过</button>
-            <button type="button" data-mode="reject" onclick="setRvMode('reject')">驳回</button>
-          </div>
-        </div>
         <div class="fg" id="rv-amt">
           <label>奖励金额（默认读取规则配置的基础奖励）</label>
           <div class="unit"><input type="number" id="rvAmount" value="20" min="0" max="120" style="width:120px"><span class="u">元</span></div>
@@ -831,17 +824,14 @@
           <textarea placeholder="例如：内容质量很高，额外补一点（选填）"></textarea>
         </div>
         <div id="rv-tip" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;font-size:13px;color:#166534;margin-top:4px">
-          通过后按上方<b>奖励金额</b>生成一条「待发送」记录，提交至「财务中心 › 支付管理 › 营销费用审核」，财务确认发送后才入账用户余额并发出到账通知；驳回直接结束，不进财务队列；追加奖励在通过之后单独走同一条队列。
-        </div>
-        <div id="rv-rejtips" hidden style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;font-size:13px;color:#991b1b;margin-top:4px">
-          驳回后申请单直接结束，不进入财务队列、不产生任何待发送记录；用户端显示「已驳回」并展示上方驳回原因，可重新提交生成新申请。<a href="javascript:void(0)" onclick="setRvMode('pass')" style="color:#2563eb;margin-left:6px">改为通过</a>
+          通过后按上方<b>奖励金额</b>生成一条「待审核」记录，提交至「财务中心 › 支付管理 › 营销费用审核」，财务通过后直接入账用户余额并发出到账通知；驳回直接结束，不进财务队列；追加奖励在通过之后单独走同一条队列。
         </div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn" data-close="reviewMask">取消</button>
-      <button class="btn danger" id="rvBtnReject" hidden onclick="toast('已驳回，用户端显示驳回结论与原因（演示）')">确认驳回</button>
-      <button class="btn primary" id="rvBtnPass" onclick="toast('已通过，按填写的奖励金额生成待发送记录并提交至营销费用审核，等待财务确认发送（演示）')">通过，提交财务审核</button>
+      <button class="btn danger" id="rvBtnReject" onclick="rvReject()">驳回</button>
+      <button class="btn primary" id="rvBtnPass" onclick="toast('已通过，按填写的奖励金额生成待审核记录并提交至营销费用审核（演示）')">通过</button>
     </div>
   </div>
 </div>
@@ -1059,7 +1049,7 @@
       "detail": {
         "feature": "把高频的审核动作与低频的配置动作分开，避免审核时误改参数或误加黑名单。",
         "interaction": "进入页面默认停在审核列表；切换 Tab 不刷新页面，各 Tab 保留筛选条件与未保存草稿。规则配置有未保存修改时离开，提示「有未保存的修改」。",
-        "business": "审核列表角标显示待审核数量，为 0 时不显示；规则配置、黑名单、消息模板不带角标；待发送笔数的角标在财务中心 › 营销费用审核 上体现，本工具不展示。",
+        "business": "审核列表角标显示待审核数量，为 0 时不显示；规则配置、黑名单、消息模板不带角标；待审核笔数的角标在财务中心 › 营销费用审核 上体现，本工具不展示。",
         "exception": "某个 Tab 接口失败只影响该 Tab 内容，给出重试入口，不影响其它 Tab。"
       }
     },
@@ -1081,16 +1071,16 @@
     {
       "id": 4,
       "title": "审核列表与状态流转",
-      "summary": "审核状态与发送状态分两列，财务驳回可退回重新审核",
+      "summary": "审核状态与财务状态分两列，财务驳回不退回运营",
       "target": "#anno-4",
       "showMarker": true,
       "type": "state",
       "detail": {
         "feature": "承载全部晒单申请的处理与追溯，是运营每天主要使用的区域。",
-        "display": "按提交时间倒序，每页 20 条；每行展示申请号与提交时间、用户（昵称 + ID 同列）、用户邮箱、订单类型与订单号、分享链接（最多展示 2 条，其余收进详情）、审核状态、发送状态、内部备注、操作。状态拆成两列：审核状态只有待审核 / 已通过 / 已驳回（运营口径）；发送状态只有 — / 待发送 / 财务驳回 / 已发送（财务口径），未进入财务环节一律显示「—」。已通过行在发送状态下展示本次应发金额与奖励类型（首次 / 追加 N）；已发送行标注入账时间。来自推广联盟的推广员，其申请提交时系统在内部备注预填「【推广员】」前缀，不额外占用用户列展示身份标记；运营可直接在此基础上补充或删除。",
-        "state": "审核状态三值：待审核 →（运营通过）已通过，或 待审核 →（运营驳回）已驳回。发送状态四值：—（未进入财务）→（运营通过）待发送 →（财务确认发送 + 入账成功）已发送，或 待发送 →（财务驳回）财务驳回 →（运营重新审核再次提交）待发送。两列组合唯一：待审核/—、已通过/待发送、已通过/财务驳回、已通过/已发送、已驳回/—，不出现其他组合。已驳回为终态，不支持撤回、不支持改判。用户端只看到三态（审核中 / 已通过 / 已驳回），待发送与财务驳回都归入「审核中」。",
-        "business": "筛选区「审核状态」与「发送状态」为两个独立下拉，可组合筛选，例如发送状态=财务驳回 即可捞出所有待重新审核的单。链接均新窗口打开原帖用于人工核验；已驳回行不可再次审核，用户需重新提交生成新申请；待发送行只能查看详情，不能改金额（要改金额需财务驳回后由运营重新审核）；财务驳回行显示「重新审核」，重新审核可改奖励金额或直接再次提交财务，驳回原因作为该行内部备注留痕；同一笔申请累计被财务驳回次数不做限制，但每次都记流转日志。",
-        "exception": "订单在待审核期间退款或取消时，该行置为失效并提示，审核按钮置灰；一张申请单下若存在多笔追加子单，发送状态按「最需关注」的一笔展示（财务驳回 > 待发送 > 已发送），并在小字里给出「已发 N 笔 / 待发 M 笔」。"
+        "display": "按提交时间倒序，每页 20 条；每行展示申请号与提交时间、用户（昵称 + ID 同列）、用户邮箱、订单类型与订单号、分享链接（最多展示 2 条，其余收进详情）、审核状态、财务状态、内部备注、操作。状态拆成两列：审核状态只有待审核 / 已通过 / 已驳回（运营口径）；财务状态只有 — / 待审核 / 已驳回 / 已打款（财务口径），未进入财务环节一律显示「—」。已通过行在财务状态下展示本次应发金额与奖励类型（首次 / 追加 N）；已打款行标注入账时间。来自推广联盟的推广员，其申请提交时系统在内部备注预填「【推广员】」前缀，不额外占用用户列展示身份标记；运营可直接在此基础上补充或删除。",
+        "state": "审核状态三值：待审核 →（运营通过）已通过，或 待审核 →（运营驳回）已驳回。财务状态四值：—（未进入财务）→（运营通过）待审核 →（财务点通过并直接入账）已打款，或 待审核 →（财务驳回）已驳回；财务驳回后不回退运营，由财务在本页或财务页重新提交。两列组合唯一：待审核/—、已通过/待审核、已通过/已驳回、已通过/已打款、已驳回/—，不出现其他组合。已驳回（运营驳回）为终态，不支持撤回、不支持改判。用户端只看到三态（审核中 / 已通过 / 已驳回），财务侧的待审核与驳回都归入「审核中」。",
+        "business": "筛选区「审核状态」与「财务状态」为两个独立下拉，可组合筛选。链接均新窗口打开原帖用于人工核验；已驳回行不可再次审核，用户需重新提交生成新申请；已进入财务的申请（待审核 / 已打款 / 财务驳回）运营不再改金额，要改只能由财务驳回后在本页追加奖励或在财务页重新提交；财务驳回行的行内操作只有「追加奖励」「详情」，不出现「重新审核」；追加奖励在已通过与财务驳回行都可点，驳回原因只存在财务处理记录里，不写内部备注；同一笔申请累计被财务驳回次数不做限制，但每次都记流转日志。",
+        "exception": "订单在待审核期间退款或取消时，该行置为失效并提示，审核按钮置灰；一张申请单下若存在多笔追加子单，财务状态按「最需关注」的一笔展示（已驳回 > 待审核 > 已打款），并在小字里给出「已打款 N 笔 / 待打款 M 笔」。"
       }
     },
     {
@@ -1101,9 +1091,9 @@
       "showMarker": true,
       "type": "interaction",
       "detail": {
-        "feature": "三个入口职责不同。审核只出现在待审核行，用于通过或驳回；详情在任何状态都可看，只读展示申请信息、审核记录与奖励流水；追加奖励只出现在已通过行，用于发放之后的补充奖励。",
+        "feature": "三个入口职责不同。审核只出现在待审核行，用于通过或驳回；详情在任何状态都可看，只读展示申请信息、审核记录与奖励流水；追加奖励出现在已通过行与财务驳回行，用于补充奖励（财务驳回时也允许继续追加）。",
         "interaction": "审核打开审核弹窗，弹窗内分享链接可点击打开核验；详情打开只读档案，处理记录按时间正序排列，追加记录单独成条；追加奖励打开追加弹窗，填金额与原因后即时发放并写回详情。",
-        "business": "详情与审核的核心区别：审核会改变状态并触发财务待发送记录，详情不产生任何状态变化，只提供追溯依据。追加奖励不改申请状态，只生成一笔独立的待发送记录，由财务确认后才入账并在流水里带出余额变动单号；单笔追加不得超过最高奖励上限（¥120），每笔追加都要单独确认并留痕；追加记录不可删除、不可修改，需冲正走补偿单。",
+        "business": "详情与审核的核心区别：审核会改变状态并触发财务待审核记录，详情不产生任何状态变化，只提供追溯依据。追加奖励不改申请状态，只生成一笔独立的待审核记录，由财务「通过」后直接入账并在流水里带出余额变动单号；单笔追加不得超过最高奖励上限（¥120），每笔追加都要单独确认并留痕；追加记录不可删除、不可修改，需冲正走补偿单。",
         "exception": "重复点击审核需拦截；同一申请被并发审核时，后提交者提示「该申请已被处理」。"
       }
     },
@@ -1175,7 +1165,7 @@
       "type": "state",
       "detail": {
         "feature": "触发点绑在审核动作的事务边界上，保证通知与结果一致。",
-        "state": "奖励到账通知：财务在「营销费用审核」点「确认发送」且余额入账成功后发送（不是运营点通过的瞬间）；后续追加奖励每次单独确认发送后各发一条，金额为该次追加金额。申请驳回通知：运营点「驳回」且状态落为已驳回后发送。财务驳回不通知用户——用户只看到「待发送」，运营重新处理后仍会正常到账。",
+        "state": "奖励到账通知：财务在「营销费用审核」点「通过」且余额入账成功后发送（不是运营点通过的瞬间）；后续追加奖励每次单独通过后各发一条，金额为该次追加金额。申请驳回通知：运营点「驳回」且状态落为已驳回后发送。财务驳回不通知用户——用户只看到「审核中」，财务重新提交并打款后仍会正常到账。",
         "business": "同一申请同一动作只发一次，重试幂等键为申请单号 + 通知类型；已驳回用户重新提交会生成新申请，通知按新单号独立发送。",
         "exception": "入账失败则不发到账通知（审核也回滚）；通知发送失败进入重试队列，最多重试 3 次，仍失败记入消息触达的发送记录供人工补发。"
       }
@@ -1217,7 +1207,7 @@
       "type": "field",
       "detail": {
         "display": "弹窗新增三项：奖励金额（数字输入，默认读取「规则配置 › 基础奖励金额」，当前为 20 元，本次可改）；订单实付金额（只读，带出关联订单实付）；用户语言（只读，取用户账户语言，如 English / 简体中文）。",
-        "business": "基础奖励金额只是打开弹窗时的默认填充值，不构成发放依据；最终实发以业务点「通过，提交财务审核」时输入框内的实际数值为准，下限 0、上限不超过单条最高奖励 ¥120；该金额写入待发送记录，财务确认发送后落余额流水与导出的「发放奖励金额」；订单实付与用户语言仅作核验与沟通参考，不参与金额计算；用户语言与通知模板语言无强制绑定，通知按用户账户语言发送。",
+        "business": "基础奖励金额只是打开弹窗时的默认填充值，不构成发放依据；最终实发以业务点「通过，提交财务审核」时输入框内的实际数值为准，下限 0、上限不超过单条最高奖励 ¥120；该金额写入待审核记录，财务点「通过」后落余额流水与导出的「发放奖励金额」；订单实付与用户语言仅作核验与沟通参考，不参与金额计算；用户语言与通知模板语言无强制绑定，通知按用户账户语言发送。",
         "interaction": "打开弹窗时奖励金额自动带出基础奖励并全选，运营直接输入即可覆盖；用户语言与订单实付不可编辑。",
         "exception": "奖励金额为空、非数字或超过上限时禁止提交并提示「单条最高 ¥120」；订单实付为空显示「—」。"
       }
@@ -1638,18 +1628,19 @@
 
   window.setRvMode = function(mode){
     var reject = (mode === 'reject');
-    Array.prototype.forEach.call(document.querySelectorAll('#rvSeg button'), function(b){
-      b.classList.toggle('on', b.getAttribute('data-mode') === mode);
-    });
-    var segFg = document.getElementById('rvSeg') ? document.getElementById('rvSeg').closest('.fg') : null;
-    if(segFg){ segFg.hidden = reject; }
     document.getElementById('rv-amt').hidden = reject;
     document.getElementById('rv-note').hidden = reject;
     document.getElementById('rv-tip').hidden = reject;
     document.getElementById('rv-reject').hidden = !reject;
-    document.getElementById('rv-rejtips').hidden = !reject;
-    document.getElementById('rvBtnPass').hidden = reject;
-    document.getElementById('rvBtnReject').hidden = !reject;
+    document.getElementById('rvBtnPass').classList.toggle('primary', !reject);
+    document.getElementById('rvBtnReject').classList.toggle('danger', reject);
+  };
+  /* 底部「驳回」：首次点展开原因，填好再点一次提交 */
+  window.rvReject = function(){
+    var fg = document.getElementById('rv-reject');
+    if(fg.hidden){ setRvMode('reject'); return; }
+    toast('已驳回，用户端显示「已驳回」与驳回原因（演示）');
+    document.getElementById('reviewMask').classList.remove('open');
   };
 
   window.openTool = function(){
