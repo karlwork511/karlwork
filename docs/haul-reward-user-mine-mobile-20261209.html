@@ -46,6 +46,8 @@
   .ovhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
   .ovhead h2{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
   .ovhead p{margin:4px 0 0;font-size:12px;color:var(--ink3);line-height:1.5}
+  .paid{display:inline-flex;align-items:baseline;gap:4px;font-size:11.5px;font-weight:600;color:#b45309;background:#fff7ed;border:1px solid #fed7aa;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+  .paid b{font-size:13.5px;font-weight:800;color:#f97316;font-variant-numeric:tabular-nums}
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .stat{background:#fafbfc;border:1px solid var(--line);border-radius:var(--radius);padding:12px}
   .stat .k{font-size:12px;color:var(--ink3)}
@@ -166,14 +168,8 @@
     <section class="overview">
       <div class="ovhead">
         <div>
-          <h2>我的晒单</h2>
+          <h2>我的晒单 <span class="paid">已奖励 <b>¥120</b></span></h2>
           <p>提交你在社媒发布的分享链接即可。</p>
-        </div>
-      </div>
-      <div class="stats" style="grid-template-columns:1fr">
-        <div class="stat">
-          <div class="k">累计已奖励</div>
-          <div class="v">¥120</div>
         </div>
       </div>
     </section>
@@ -273,7 +269,6 @@ function cardHtml(d){
       <div class="row"><span class="lb">订单</span><span class="vv"><span class="tagk ${d.type==='提包单'?'parcel':''}">${d.type}</span>${d.order}</span></div>
       <div class="row"><span class="lb">分享</span><span class="vv">${d.links.map(l=>l[0]+' · '+l[1]).join('<br>')}</span></div>
       <div class="row"><span class="lb">奖励</span><span class="vv"><span class="money">${d.money}${d.moneySub?`<span class="sub">${d.moneySub}</span>`:''}</span></span></div>
-      ${d.st==='no'?`<div class="reject">驳回原因：${d.reason}</div>`:''}
       <div class="row"><span class="lb">提交</span><span class="vv">${d.time}</span></div>
     </div>`;
   let acts = '';
@@ -316,7 +311,7 @@ function openDetail(no){
     </div>
     <div style="margin-top:12px;font-size:12px;color:#9ca3af">分享链接</div>
     ${d.links.map(l=>`<a class="lnk" href="https://example.com" onclick="event.preventDefault();toast('打开 ${l[0]} 作品（演示）')"><span class="pf">${l[0]}</span>${l[1]}</a>`).join('')}
-    <p class="hint" style="margin-top:14px">${d.st==='ok'?'奖励已发放。':d.st==='no'?'可修正内容后重新提交，但同一订单只能关联一次。':'审核结果将在状态中更新。'}</p>`;
+    <p class="hint" style="margin-top:14px">${d.st==='ok'?'奖励已发放。':d.st==='no'?'可修正内容后重新提交。':'审核结果将在状态中更新。'}</p>`;
   document.getElementById('detailFoot').innerHTML =
     `<button class="btn ghost" onclick="closeAll()">关闭</button>` +
     (d.st==='no'?`<button class="btn primary" onclick="closeAll();openSubmit()">重新提交</button>`:'');
