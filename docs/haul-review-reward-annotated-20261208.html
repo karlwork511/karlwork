@@ -262,6 +262,7 @@
   .c-no{font-weight:600}
   .c-sub{font-size:12px;color:var(--ink-3);margin-top:2px}
   .mail{font-size:12px;color:#475569;line-height:1.5;word-break:break-all}
+  .pay{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
   table.list td{overflow-wrap:anywhere}
   .tagk{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;background:#eef2ff;color:#3730a3}
   .tagk.parcel{background:#fff7ed;color:#b45309}
@@ -477,9 +478,9 @@
             <div class="tbwrap" id="anno-4">
               <table class="list">
                 <colgroup>
-                  <col style="width:12%"><col style="width:11%"><col style="width:13%">
-                  <col style="width:13%"><col style="width:15%"><col style="width:8%">
-                  <col style="width:18%"><col style="width:10%">
+                  <col style="width:12%"><col style="width:10%"><col style="width:14%">
+                  <col style="width:10%"><col style="width:7%"><col style="width:16%">
+                  <col style="width:8%"><col style="width:14%"><col style="width:9%">
                 </colgroup>
                 <thead>
                   <tr>
@@ -487,6 +488,7 @@
                     <th>用户（昵称 / ID）</th>
                     <th>用户邮箱</th>
                     <th>关联订单</th>
+                    <th id="anno-paid">实付</th>
                     <th>分享链接</th>
                     <th>状态</th>
                     <th id="anno-r">内部备注</th>
@@ -498,6 +500,7 @@
                     <td><div class="c-no">AP-2612-0715</div><div class="c-sub">12-07 10:22</div></td>
                     <td><div>Kate C.</div><div class="c-sub">U88231</div></td><td class="mail">kate.chen@gmail.com</td>
                     <td><span class="tagk">代购单</span><div class="c-sub">FFGICJ261228791</div></td>
+                    <td class="pay">¥486.00</td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /p/Cz9k1a…</a><br><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube · /watch?v=9xKq2…</a></td>
                     <td><span class="st">待审核</span></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"><span class="auto">【推广员】</span></div></td>
@@ -507,6 +510,7 @@
                     <td><div class="c-no">AP-2612-0702</div><div class="c-sub">12-06 21:04</div></td>
                     <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td><td class="mail">lena.petrova@mail.ru</td>
                     <td><span class="tagk">代购单</span><div class="c-sub">FFGICJ261201550</div></td>
+                    <td class="pay">¥1,280.00</td>
                     <td class="lnks"><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube · /watch?v=3bM7…</a><br><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /p/Cz4h2…</a></td>
                     <td><span class="st">待审核</span></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
@@ -516,6 +520,7 @@
                     <td><div class="c-no">AP-2612-0608</div><div class="c-sub">12-05 19:12</div></td>
                     <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td><td class="mail">lena.petrova@mail.ru</td>
                     <td><span class="tagk parcel">提包单</span><div class="c-sub">B20261118061233AA81F2C0D9</div></td>
+                    <td class="pay">¥316.40</td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /reel/Cz1…</a><br><a href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit · /r/FalconGoo…</a></td>
                     <td><span class="st ok">已通过</span><div class="c-sub">已发放 ¥20</div></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
@@ -525,6 +530,7 @@
                     <td><div class="c-no">AP-2611-0337</div><div class="c-sub">11-17 12:30</div></td>
                     <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td><td class="mail">lena.petrova@mail.ru</td>
                     <td><span class="tagk">代购单</span><div class="c-sub">FFGICJ261228791</div></td>
+                    <td class="pay">¥486.00</td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /reel/Bk9…</a></td>
                     <td><span class="st ok">已通过</span><div class="c-sub">已发放 ¥120<br>追加 1 次</div></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写">已追加 ¥100，视频质量高于当期平均</div></td>
@@ -534,6 +540,7 @@
                     <td><div class="c-no">AP-2611-0411</div><div class="c-sub">11-26 22:40</div></td>
                     <td><div>Mia Xu</div><div class="c-sub">U12093</div></td><td class="mail">mia.xu@outlook.com</td>
                     <td><span class="tagk">代购单</span><div class="c-sub">FFGICJ261214382</div></td>
+                    <td class="pay">¥742.50</td>
                     <td class="lnks"><a href="https://x.com/" target="_blank" rel="noopener">X · /status/1790…</a></td>
                     <td><span class="st no">已驳回</span><div class="c-sub">图文 2 张，需 ≥3 张</div></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
@@ -677,12 +684,12 @@
                 <div class="meta">触发：审核通过 · 余额入账成功 · 同一申请只发一次（追加奖励另发一次到账通知）</div>
                 <div class="vars">
                   <span>${username}</span><span>${apply_no}</span><span>${order_no}</span>
-                  <span>${reward_amount}</span><span>${total_amount}</span><span>${balance_url}</span><span>${reward_date}</span>
+                  <span>${reward_amount}</span><span>${balance_url}</span><span>${reward_date}</span>
                 </div>
                 <div class="ttl">标题：你的晒单奖励已到账（${reward_amount} 元）</div>
                 <div class="body">亲爱的 ${username}，您好！
 
-你提交的晒单申请 ${apply_no}（关联订单 ${order_no}）已通过审核，本次发放 ${reward_amount} 元，累计已发放 ${total_amount} 元，已于 ${reward_date} 发放至你的 FalconGoo 账户余额。
+你提交的晒单申请 ${apply_no}（关联订单 ${order_no}）已通过审核，奖励已于 ${reward_date} 发放至你的 FalconGoo 账户余额。
 
 登录后在「我的资产 › 余额明细」中可查看本次入账记录：${balance_url}
 
@@ -692,19 +699,17 @@
 
               <div class="tpl">
                 <h4>晒单有礼申请驳回通知 <span class="tagk">站内信</span> <span class="tagk">邮件</span></h4>
-                <div class="meta">触发：审核驳回 · 状态变为已驳回 · 审核备注为空时自动省略备注段落</div>
+                <div class="meta">触发：审核驳回 · 状态变为已驳回 · 通知不展示驳回原因与审核备注</div>
                 <div class="vars">
                   <span>${username}</span><span>${apply_no}</span><span>${order_no}</span>
-                  <span>${review_note}</span><span>${resubmit_url}</span>
+                  <span>${resubmit_url}</span>
                 </div>
                 <div class="ttl">标题：你的晒单申请未通过审核</div>
                 <div class="body">亲爱的 ${username}，您好！
 
-你提交的晒单申请 ${apply_no}（关联订单 ${order_no}）未通过审核。审核说明：${review_note}
+你提交的晒单申请 ${apply_no}（关联订单 ${order_no}）未通过审核。
 
-你可以修正内容后重新提交：${resubmit_url}
-
-重新提交需更换一笔符合条件的订单，同一订单全站只能关联一次。如有疑问，可联系客服。</div>
+你可以修正内容后重新提交：${resubmit_url}</div>
                 <div class="langs">语言：<b>简体中文</b> 繁體中文 English 日本語 Русский</div>
               </div>
             </div>
@@ -767,7 +772,9 @@
     <div class="modal-body">
       <table class="dt">
         <tr><th>提交用户</th><td>U88231 · 社媒账号 @kate_haul</td></tr>
-        <tr><th>关联订单</th><td>代购单 FFGICJ261228791 · 已入库 · ¥486.00</td></tr>
+        <tr><th>用户语言</th><td>English（en-US）· 取用户账户语言</td></tr>
+        <tr><th>关联订单</th><td>代购单 FFGICJ261228791 · 已入库</td></tr>
+        <tr id="rv-pay"><th>订单实付金额</th><td>¥486.00</td></tr>
         <tr><th>分享链接</th><td><a href="https://www.instagram.com/" target="_blank" rel="noopener" style="color:#2563eb">Instagram · instagram.com/p/Cz9k1a…（点击打开）</a><br><a href="https://www.youtube.com/" target="_blank" rel="noopener" style="color:#2563eb">YouTube · youtube.com/watch?v=9xKq2…（点击打开）</a></td></tr>
         <tr><th>提交时间</th><td>2026-12-07 10:22</td></tr>
         <tr><th>历史记录</th><td>该用户近 30 天提交 3 次，2 次通过、0 次驳回</td></tr>
@@ -778,19 +785,24 @@
           <label>审核结论</label>
           <select><option>通过</option><option>驳回</option></select>
         </div>
+        <div class="fg" id="rv-amt">
+          <label>奖励金额（默认读取规则配置的基础奖励）</label>
+          <div class="unit"><input type="number" id="rvAmount" value="20" min="0" max="120" style="width:120px"><span class="u">元</span></div>
+          <div class="tip">默认带出「规则配置 › 基础奖励金额」，本次可按内容质量改高或改低；实际发放与流水、导出均以该输入值为准</div>
+        </div>
         <div class="fg">
           <label>审核备注（用户端可见，驳回时展示）</label>
           <textarea placeholder="例如：视频时长 12 秒，低于 15 秒要求，请补充后重新提交"></textarea>
         </div>
         <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;font-size:13px;color:#166534;margin-top:4px">
-          通过后仅发放<b>基础奖励 ¥20</b>，立即到账用户账户余额（不可提现、无有效期）；追加奖励在通过之后再单独操作。
+          通过后按上方<b>奖励金额</b>发放，立即到账用户账户余额（不可提现、无有效期）；追加奖励在通过之后再单独操作。
         </div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn" data-close="reviewMask">取消</button>
       <button class="btn danger" onclick="toast('已驳回，用户端显示驳回结论（演示）')">驳回</button>
-      <button class="btn primary" onclick="toast('已通过，基础奖励 ¥20 已发放至用户余额（演示）')">通过并发放</button>
+      <button class="btn primary" onclick="toast('已通过，按填写的奖励金额发放至用户余额（演示）')">通过并发放</button>
     </div>
   </div>
 </div>
@@ -1120,16 +1132,43 @@
     {
       "id": 11,
       "title": "模板内容、变量与多语言",
-      "summary": "5 种语言、站内信与邮件各一套；审核备注为空时整句省略",
+      "summary": "5 种语言、站内信与邮件各一套；正文不含发放明细与驳回原因",
       "target": "#msg-3",
       "showMarker": true,
       "type": "field",
       "detail": {
-        "display": "到账通知变量：${username}、${apply_no}、${order_no}、${reward_amount}、${total_amount}、${reward_date}、${balance_url}；驳回通知变量：${username}、${apply_no}、${order_no}、${review_note}、${resubmit_url}。标题与正文站内信、邮件各存一份，长度按渠道限制（站内信标题 40 字、正文 1000 字；邮件标题 120 字、正文 4000 字）。",
-        "business": "文案固定骨架由产品维护，运营只填变量与个别措辞；金额为整数元、带两位小数展示；驳回通知中的审核备注为运营备注原文，备注为空时整段省略，不出现「无」「-」等占位；到账通知里不写有效期、不提现规则。",
+        "display": "到账通知变量：${username}、${apply_no}、${order_no}、${reward_amount}、${reward_date}、${balance_url}（${reward_amount} 只出现在标题）；驳回通知变量：${username}、${apply_no}、${order_no}、${resubmit_url}。标题与正文站内信、邮件各存一份，长度按渠道限制（站内信标题 40 字、正文 1000 字；邮件标题 120 字、正文 4000 字）。",
+        "business": "正文不写本次发放金额与累计发放金额，也不写审核说明与驳回原因，用户到站内查看状态与余额即可；文案固定骨架由产品维护，运营只填变量与个别措辞；到账通知里不写有效期、不提现规则。",
         "copywriting": "称呼统一「亲爱的 ${username}，您好！」；落款统一「FalconGoo 团队」，不发个人署名；语气与活动页一致，不外链社媒。",
         "interaction": "语言 Tab 切换简中 / 繁中 / English / 日本語 / Русский，「一键翻译所有语言」调用现有翻译接口并保存回写；保存时校验必填变量是否都在正文中出现。",
         "exception": "变量缺值按空处理并跳过该句；翻译接口失败保留原文并提示「部分语言未翻译」，不阻断保存。"
+      }
+    },
+    {
+      "id": 12,
+      "title": "列表新增「订单实付」列",
+      "summary": "关联订单右侧展示订单实付金额，便于判断内容与订单是否匹配",
+      "target": "#anno-paid",
+      "showMarker": true,
+      "type": "display",
+      "detail": {
+        "display": "审核列表在「关联订单」右侧新增「订单实付」列，展示该订单实付金额（含运费的实际结算金额，两位小数），空值显示「—」。",
+        "business": "该列只用于人工核验（如小额订单配大篇幅开箱视频时多看一眼），不参与奖励金额计算；导出字段不变，仍为原 8 列。",
+        "exception": "订单取消或全额退款时实付为 ¥0.00，同时该行置为失效、审核按钮置灰。"
+      }
+    },
+    {
+      "id": 13,
+      "title": "审核弹窗新增：奖励金额 / 订单实付 / 用户语言",
+      "summary": "奖励金额默认读取基础奖励，可本次改写；另带出订单实付与用户账户语言",
+      "target": "#rv-amt",
+      "showMarker": true,
+      "type": "field",
+      "detail": {
+        "display": "弹窗新增三项：奖励金额（数字输入，默认读取「规则配置 › 基础奖励金额」，当前为 20 元，本次可改）；订单实付金额（只读，带出关联订单实付）；用户语言（只读，取用户账户语言，如 English / 简体中文）。",
+        "business": "奖励金额下限 0、上限不超过最高奖励上限 ¥120，实际发放金额、余额流水与导出的「发放奖励金额」都按该输入值写入；订单实付与用户语言仅作核验与沟通参考，不参与金额计算；用户语言与通知模板语言无强制绑定，通知按用户账户语言发送。",
+        "interaction": "打开弹窗时奖励金额自动带出基础奖励并全选，运营直接输入即可覆盖；用户语言与订单实付不可编辑。",
+        "exception": "奖励金额为空、非数字或超过上限时禁止提交并提示「单条最高 ¥120」；订单实付为空显示「—」。"
       }
     }
   ]
