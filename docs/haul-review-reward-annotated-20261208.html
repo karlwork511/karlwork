@@ -284,6 +284,19 @@
   .pager button{height:28px;min-width:28px;padding:0 8px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:13px;color:var(--ink-2)}
   .pager button.on{border-color:var(--brand);color:var(--brand);font-weight:600}
 
+  /* 消息模板 */
+  .tpl{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .tpl h4{margin:0 0 2px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tpl .meta{font-size:12px;color:var(--ink-3);margin-bottom:10px}
+  .tpl .vars{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .tpl .vars span{font-family:Consolas,Menlo,monospace;font-size:11.5px;background:#f1f5f9;color:#334155;border-radius:4px;padding:1px 6px}
+  .tpl .ttl{font-size:13px;font-weight:600;color:var(--ink);margin:0 0 6px}
+  .tpl .body{font-size:12.5px;line-height:1.85;color:var(--ink-2);background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;white-space:pre-line}
+  .tpl .langs{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);margin-top:10px}
+  .tpl .langs b{color:var(--brand);font-weight:600}
+  .gridtpl{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media(max-width:1180px){.gridtpl{grid-template-columns:1fr}}
+
   .act-sel{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-family:inherit;font-size:13px;color:var(--ink);cursor:pointer}
   .hintline{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--ink-2);margin-bottom:12px}
   .hintline b{color:var(--ink)}
@@ -436,6 +449,7 @@
             <button type="button" data-tab="audit" class="on">审核列表<span class="cnt">12</span></button>
             <button type="button" data-tab="rules">规则配置</button>
             <button type="button" data-tab="black">晒单返利黑名单</button>
+            <button type="button" data-tab="msg">消息模板</button>
           </div>
 
           <!-- ===== Tab 1：审核列表 ===== -->
@@ -614,6 +628,90 @@
               </table>
             </div>
             <div class="pager"><span>共 3 条</span><button class="on">1</button></div>
+          </div>
+
+          <!-- ===== Tab 4：消息模板 ===== -->
+          <div class="pane" data-pane="msg" hidden>
+            <div class="warnbar" id="msg-1">
+              <span class="ic">+</span>
+              <div>本次新增 <b>2 个消息场景</b>，统一挂在「运营中心 › 消息触达 › 消息模板」下，与优惠券等既有场景共用渠道开关、变量与多语言能力；<b>由审核动作自动触发</b>，不需要人工发送。</div>
+            </div>
+
+            <div class="tbwrap" id="msg-2">
+              <table class="list">
+                <colgroup>
+                  <col style="width:30%"><col style="width:30%"><col style="width:9%"><col style="width:9%">
+                  <col style="width:22%">
+                </colgroup>
+                <thead>
+                  <tr><th>场景名称</th><th>触发时机</th><th>站内信</th><th>邮件</th><th>操作</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="c-no">晒单有礼奖励到账通知</div>
+                      <div class="c-sub">reward_arrived · 营销 / 晒单返福利</div>
+                    </td>
+                    <td>运营点「通过并发放」且余额入账成功后立即发送（含追加奖励的二次发放）</td>
+                    <td><span class="st ok">已开启</span></td>
+                    <td><span class="st ok">已开启</span></td>
+                    <td><div class="rowops"><button class="lk" onclick="toast('打开「编辑场景消息模板」弹窗：渠道开关、变量、5 种语言标题与正文（演示）')">编辑</button><button class="lk gray" onclick="toast('预览站内信 / 邮件渲染效果（演示）')">预览</button></div></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="c-no">晒单有礼申请驳回通知</div>
+                      <div class="c-sub">reward_rejected · 营销 / 晒单返福利</div>
+                    </td>
+                    <td>运营点「驳回」且状态变为已驳回后立即发送</td>
+                    <td><span class="st ok">已开启</span></td>
+                    <td><span class="st ok">已开启</span></td>
+                    <td><div class="rowops"><button class="lk" onclick="toast('打开「编辑场景消息模板」弹窗：渠道开关、变量、5 种语言标题与正文（演示）')">编辑</button><button class="lk gray" onclick="toast('预览站内信 / 邮件渲染效果（演示）')">预览</button></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="gridtpl" id="msg-3">
+              <div class="tpl">
+                <h4>晒单有礼奖励到账通知 <span class="tagk">站内信</span> <span class="tagk">邮件</span></h4>
+                <div class="meta">触发：审核通过 · 余额入账成功 · 同一申请只发一次（追加奖励另发一次到账通知）</div>
+                <div class="vars">
+                  <span>${username}</span><span>${apply_no}</span><span>${order_no}</span>
+                  <span>${reward_amount}</span><span>${total_amount}</span><span>${balance_url}</span><span>${reward_date}</span>
+                </div>
+                <div class="ttl">标题：你的晒单奖励已到账（${reward_amount} 元）</div>
+                <div class="body">亲爱的 ${username}，您好！
+
+你提交的晒单申请 ${apply_no}（关联订单 ${order_no}）已通过审核，本次发放 ${reward_amount} 元，累计已发放 ${total_amount} 元，已于 ${reward_date} 发放至你的 FalconGoo 账户余额。
+
+登录后在「我的资产 › 余额明细」中可查看本次入账记录：${balance_url}
+
+感谢你分享在 FalconGoo 的真实购物体验，期待你的下一次开箱。</div>
+                <div class="langs">语言：<b>简体中文</b> 繁體中文 English 日本語 Русский</div>
+              </div>
+
+              <div class="tpl">
+                <h4>晒单有礼申请驳回通知 <span class="tagk">站内信</span> <span class="tagk">邮件</span></h4>
+                <div class="meta">触发：审核驳回 · 状态变为已驳回 · 审核备注为空时自动省略备注段落</div>
+                <div class="vars">
+                  <span>${username}</span><span>${apply_no}</span><span>${order_no}</span>
+                  <span>${review_note}</span><span>${resubmit_url}</span>
+                </div>
+                <div class="ttl">标题：你的晒单申请未通过审核</div>
+                <div class="body">亲爱的 ${username}，您好！
+
+你提交的晒单申请 ${apply_no}（关联订单 ${order_no}）未通过审核。审核说明：${review_note}
+
+你可以修正内容后重新提交：${resubmit_url}
+
+重新提交需更换一笔符合条件的订单，同一订单全站只能关联一次。如有疑问，可联系客服。</div>
+                <div class="langs">语言：<b>简体中文</b> 繁體中文 English 日本語 Русский</div>
+              </div>
+            </div>
+
+            <p class="hint" style="margin-top:12px">
+              两个场景均需 5 种语言（简体中文 / 繁體中文 / English / 日本語 / Русский），站内信与邮件各自独立维护标题与正文；PUSH 渠道本次不开启。变量缺值时不显示该句，不出现空占位。
+            </p>
           </div>
         </div>
 
@@ -989,6 +1087,50 @@
         "business": "备注只是内部信息，用户端不可见、不进奖励流水、不改变申请状态；待审核、已通过、已驳回三种状态都可以补写；每条记录同时留操作人与保存时间。用户属于推广联盟推广员时，提交成功即在该行内部备注自动写入「【推广员】」前缀作为身份提示，后面留空由运营补充关注点，运营可修改、追加或直接删除该前缀；不在用户名旁另加任何标记，用户端也不展示，判定标准与奖励金额不因此调整。",
         "exception": "超过 200 字截断并提示；多人同时编辑同一行时以最后一次保存为准，并提示「该备注已被他人更新」。"
       }
+    },
+    {
+      "id": 9,
+      "title": "消息模板 Tab（新增 2 个场景）",
+      "summary": "晒单返福利新增奖励到账、申请驳回两个消息模板，统一在消息触达维护",
+      "target": "#msg-1",
+      "showMarker": true,
+      "type": "area",
+      "detail": {
+        "feature": "把审核结果及时告知用户。本次在「运营中心 › 消息触达 › 消息模板」新增两个场景：晒单有礼奖励到账通知（reward_arrived）、晒单有礼申请驳回通知（reward_rejected），业务分类归在「营销」，与优惠券等既有场景同一套列表、编辑与预览能力。",
+        "display": "工具页新增第四个 Tab「消息模板」，只做两个场景的入口与状态展示；模板的渠道开关、变量、多语言标题与正文在既有「编辑场景消息模板」弹窗内维护，不在本工具页重复造一套表单。",
+        "business": "两个场景跟随活动启用状态：活动关闭后不再触发，但已有模板与历史发送记录保留；场景名称不可改，避免统计与埋点口径漂移。",
+        "interaction": "点「编辑」跳到消息触达的场景编辑弹窗；点「预览」按当前语言渲染站内信与邮件效果。",
+        "exception": "模板未配置或渠道关闭时不发送，审核动作照常完成；消息服务异常不影响审核结果与余额入账，只记录发送失败并可补发。"
+      }
+    },
+    {
+      "id": 10,
+      "title": "两个场景的触发时机",
+      "summary": "都由审核动作驱动，入账成功才发到账通知，驳回后立即发驳回通知",
+      "target": "#msg-2",
+      "showMarker": true,
+      "type": "state",
+      "detail": {
+        "feature": "触发点绑在审核动作的事务边界上，保证通知与结果一致。",
+        "state": "奖励到账通知：审核「通过并发放」且余额入账成功后发送；后续追加奖励每次单独再发一条到账通知，金额为该次追加金额。申请驳回通知：审核「驳回」且状态落为已驳回后发送。",
+        "business": "同一申请同一动作只发一次，重试幂等键为申请单号 + 通知类型；已驳回用户重新提交会生成新申请，通知按新单号独立发送。",
+        "exception": "入账失败则不发到账通知（审核也回滚）；通知发送失败进入重试队列，最多重试 3 次，仍失败记入消息触达的发送记录供人工补发。"
+      }
+    },
+    {
+      "id": 11,
+      "title": "模板内容、变量与多语言",
+      "summary": "5 种语言、站内信与邮件各一套；审核备注为空时整句省略",
+      "target": "#msg-3",
+      "showMarker": true,
+      "type": "field",
+      "detail": {
+        "display": "到账通知变量：${username}、${apply_no}、${order_no}、${reward_amount}、${total_amount}、${reward_date}、${balance_url}；驳回通知变量：${username}、${apply_no}、${order_no}、${review_note}、${resubmit_url}。标题与正文站内信、邮件各存一份，长度按渠道限制（站内信标题 40 字、正文 1000 字；邮件标题 120 字、正文 4000 字）。",
+        "business": "文案固定骨架由产品维护，运营只填变量与个别措辞；金额为整数元、带两位小数展示；驳回通知中的审核备注为运营备注原文，备注为空时整段省略，不出现「无」「-」等占位；到账通知里不写有效期、不提现规则。",
+        "copywriting": "称呼统一「亲爱的 ${username}，您好！」；落款统一「FalconGoo 团队」，不发个人署名；语气与活动页一致，不外链社媒。",
+        "interaction": "语言 Tab 切换简中 / 繁中 / English / 日本語 / Русский，「一键翻译所有语言」调用现有翻译接口并保存回写；保存时校验必填变量是否都在正文中出现。",
+        "exception": "变量缺值按空处理并跳过该句；翻译接口失败保留原文并提示「部分语言未翻译」，不阻断保存。"
+      }
     }
   ]
 }
@@ -1001,7 +1143,7 @@
   /* ---------------- 基础 ---------------- */
   var RAW = JSON.parse(document.getElementById("anno-data").textContent);
   var PAGE_TITLE = RAW.pageTitle || document.title;
-  var STORE_KEY = "anno-proto:" + (RAW.pageKey || PAGE_TITLE);
+  var STORE_KEY = "anno-proto:" + (RAW.pageKey || PAGE_TITLE) + ":r" + ((RAW.annotations || []).length);
   var COLLAPSE_KEY = STORE_KEY + ":collapsed";
 
   var MODULES = [
