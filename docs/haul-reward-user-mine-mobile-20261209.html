@@ -186,7 +186,7 @@
 
     <div class="notice">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
-      <span>每位用户每 7 天限领取一次奖励；参与奖 20 元/篇，不按平台数叠加；同一订单全站只能关联一次。</span>
+      <span>每条晒单需关联一笔有效订单，最多可填 3 组「平台 + 链接」。</span>
     </div>
 
     <nav class="tabs">
@@ -201,12 +201,9 @@
     <div class="list" id="list"></div>
 
     <div class="foot">
-      <h3>奖励发放说明</h3>
+      <h3>参与条件</h3>
       <ul>
-        <li>奖励以账户余额形式发放，不可提现、不可转让、无有效期，可用于代购订单、国际运费与增值服务。</li>
-        <li>到账记录在「我的资产 · 余额明细」，类型标记为「晒单奖励」。</li>
         <li>仅已入库的代购订单、已收货的提包单可以参与；运输中、已取消或全额退款的订单不符合资格。</li>
-        <li>审核通过即发放，不设待发放环节，也不支持撤回或改判。</li>
       </ul>
     </div>
   </div>
@@ -258,8 +255,11 @@
         再加一组
       </button>
     </div>
-    <p class="hint">内容需包含官网录屏或品牌 LOGO，账号需公开，内容保留不少于 3 个月；图文不少于 3 张、视频不少于 15 秒，中文不少于 50 字、英俄不少于 25 词，话题三选二。</p>
-    <p class="hint" style="background:#fffbf3;border:1px solid #fde9c8;color:#8a5a00;margin-top:10px">推广联盟推广员同样可以提交：提交后系统会自动在申请单上标注推广员身份，审核同事会重点核对内容真实性与品牌露出，奖励标准与他人一致。</p>
+    <div class="fld">
+      <label>社交媒体账号 ID</label>
+      <input type="text" id="acct" placeholder="@your_handle" autocomplete="off">
+      <div class="tip" style="margin-top:6px">选填；多平台使用同一账号时填一个即可。</div>
+    </div>
   </div>
   <div class="sf">
     <button class="btn ghost" onclick="closeAll()">取消</button>
@@ -296,7 +296,6 @@ function cardHtml(d){
     </div>`;
   let acts = '';
   if(d.st==='no'){ acts = `<button class="btn sm ghost" onclick="event.stopPropagation();toast('打开重新提交（演示）')">重新提交</button>`; }
-  if(d.st==='ok'){ acts = `<button class="btn sm ghost" onclick="event.stopPropagation();toast('去下单（演示）')">去下单</button>`; }
   const foot = d.st==='ok' ? '已发放至账户余额' : d.st==='no' ? '可修正内容后重新提交' : '审核通过后自动发放';
   return `<article class="item" onclick="openDetail('${d.no}')">${inner}
     <div class="if"><span class="stamp">${foot}</span><span class="spacer"></span>
