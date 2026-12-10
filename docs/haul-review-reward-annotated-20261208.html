@@ -280,6 +280,11 @@
   .st.wait{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
   .st.fin{border-color:#fdba74;background:#fff7ed;color:#c2410c}
   .st.dash{border-color:#e5e7eb;background:#f9fafb;color:#9ca3af}
+  .seg{display:inline-flex;border:1px solid #d9dce3;border-radius:6px;overflow:hidden}
+  .seg button{border:0;background:#fff;color:#4e5969;font-size:13px;padding:5px 18px;cursor:pointer}
+  .seg button+button{border-left:1px solid #d9dce3}
+  .seg button.on{background:#2563eb;color:#fff}
+  .seg button[data-mode=reject].on{background:#dc2626}
   .rowops{display:flex;gap:10px;flex-wrap:wrap}
   .lk{border:0;background:none;padding:0;color:var(--brand);font-size:13px;cursor:pointer;font-family:inherit}
   .lk:hover{text-decoration:underline}
@@ -543,8 +548,8 @@
                     <td class="pay">¥486.00</td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /reel/Bk9…</a></td>
                     <td><span class="st ok">已通过</span><div class="c-sub">11-17 13:05</div></td>
-                    <td><span class="st fin">财务驳回</span><div class="c-sub">追加 ¥100 被驳回</div></td>
-                    <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写">追加被财务驳回：内容质量与金额不匹配，可改金额后重新提交</div></td>
+                    <td><span class="st fin">财务驳回</span><div class="c-sub">追加 ¥100 被驳回 · 原因见详情</div></td>
+                    <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
                     <td><div class="rowops"><button class="lk" onclick="openReview('AP-2611-0337')">重新审核</button><button class="lk gray" onclick="openInfo('AP-2611-0337')">详情</button></div></td>
                   </tr>
                   <tr>
@@ -811,26 +816,37 @@
       <div style="margin:14px 0 0">
         <div class="fg">
           <label>审核结论</label>
-          <select><option>通过</option><option>驳回</option></select>
+          <div class="seg" id="rvSeg">
+            <button type="button" class="on" data-mode="pass" onclick="setRvMode('pass')">通过</button>
+            <button type="button" data-mode="reject" onclick="setRvMode('reject')">驳回</button>
+          </div>
         </div>
         <div class="fg" id="rv-amt">
           <label>奖励金额（默认读取规则配置的基础奖励）</label>
           <div class="unit"><input type="number" id="rvAmount" value="20" min="0" max="120" style="width:120px"><span class="u">元</span></div>
           <div class="tip">默认带出「规则配置 › 基础奖励金额」，本次可按内容质量改高或改低；实际发放与流水、导出均以该输入值为准</div>
         </div>
-        <div class="fg">
-          <label>审核备注（用户端可见，驳回时展示）</label>
+        <div class="fg" id="rv-reject" hidden>
+          <label>驳回原因</label>
           <textarea placeholder="例如：视频时长 12 秒，低于 15 秒要求，请补充后重新提交"></textarea>
+          <div class="tip">选填；填写后展示在用户端「已驳回」状态下方，不进入内部备注</div>
         </div>
-        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;font-size:13px;color:#166534;margin-top:4px">
+        <div class="fg" id="rv-note">
+          <label>审核备注（用户端可见）</label>
+          <textarea placeholder="例如：内容质量很高，额外补一点（选填）"></textarea>
+        </div>
+        <div id="rv-tip" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;font-size:13px;color:#166534;margin-top:4px">
           通过后按上方<b>奖励金额</b>生成一条「待发送」记录，提交至「财务中心 › 支付管理 › 营销费用审核」，财务确认发送后才入账用户余额并发出到账通知；驳回直接结束，不进财务队列；追加奖励在通过之后单独走同一条队列。
+        </div>
+        <div id="rv-rejtips" hidden style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;font-size:13px;color:#991b1b;margin-top:4px">
+          驳回后申请单直接结束，不进入财务队列、不产生任何待发送记录；用户端显示「已驳回」并展示上方驳回原因，可重新提交生成新申请。<a href="javascript:void(0)" onclick="setRvMode('pass')" style="color:#2563eb;margin-left:6px">改为通过</a>
         </div>
       </div>
     </div>
     <div class="modal-foot">
       <button class="btn" data-close="reviewMask">取消</button>
-      <button class="btn danger" onclick="toast('已驳回，用户端显示驳回结论（演示）')">驳回</button>
-      <button class="btn primary" onclick="toast('已通过，按填写的奖励金额生成待发送记录并提交至营销费用审核，等待财务确认发送（演示）')">通过，提交财务审核</button>
+      <button class="btn danger" id="rvBtnReject" hidden onclick="toast('已驳回，用户端显示驳回结论与原因（演示）')">确认驳回</button>
+      <button class="btn primary" id="rvBtnPass" onclick="toast('已通过，按填写的奖励金额生成待发送记录并提交至营销费用审核，等待财务确认发送（演示）')">通过，提交财务审核</button>
     </div>
   </div>
 </div>
@@ -948,6 +964,18 @@
             <div class="td">2026-11-25 16:20 · 运营-王敏 · 已入账 · 单号 BL20261125000147 · 备注：视频画面与文案质量高于当期平均水平</div>
           </li>
         </ul>
+      </div>
+
+      <div style="margin-top:14px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">财务处理记录（财务中心 › 营销费用审核）</div>
+        <table class="flowt">
+          <thead><tr><th>时间</th><th>子单号</th><th>结论</th><th>驳回原因</th><th>处理人</th></tr></thead>
+          <tbody>
+            <tr><td>2026-11-19 10:05</td><td><span class="code">AP-2611-0337-F1</span></td><td>已发送</td><td>—</td><td>财务-张</td></tr>
+            <tr><td>2026-12-10 09:05</td><td><span class="code">AP-2611-0337-A1</span></td><td>财务驳回</td><td>追加 ¥100 与内容质量不匹配，建议调整为 ¥60</td><td>财务-张</td></tr>
+          </tbody>
+        </table>
+        <div style="font-size:12px;color:#9ca3af;margin-top:8px">财务驳回原因只存在这里，不写入内部备注；多轮驳回按时间倒序全部保留，运营重新审核时可对照。</div>
       </div>
 
       <div style="margin-top:6px">
@@ -1613,6 +1641,22 @@
     tmr = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
   };
 
+  window.setRvMode = function(mode){
+    var reject = (mode === 'reject');
+    Array.prototype.forEach.call(document.querySelectorAll('#rvSeg button'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-mode') === mode);
+    });
+    var segFg = document.getElementById('rvSeg') ? document.getElementById('rvSeg').closest('.fg') : null;
+    if(segFg){ segFg.hidden = reject; }
+    document.getElementById('rv-amt').hidden = reject;
+    document.getElementById('rv-note').hidden = reject;
+    document.getElementById('rv-tip').hidden = reject;
+    document.getElementById('rv-reject').hidden = !reject;
+    document.getElementById('rv-rejtips').hidden = !reject;
+    document.getElementById('rvBtnPass').hidden = reject;
+    document.getElementById('rvBtnReject').hidden = !reject;
+  };
+
   window.openTool = function(){
     document.body.setAttribute('data-view', 'tool');
     document.getElementById('stageHost').scrollTop = 0;
@@ -1639,6 +1683,7 @@
   /* 业务弹窗 */
   window.openReview = function(no){
     document.getElementById('rvNo').textContent = no;
+    if(window.setRvMode){ window.setRvMode('pass'); }
     document.getElementById('reviewMask').classList.add('open');
   };
   var pendingRemove = null;
