@@ -66,6 +66,8 @@ button{font-family:inherit;cursor:pointer}
 .phead h1{margin:0;font-size:20px;font-weight:800;letter-spacing:-.2px}
 .phead p{margin:6px 0 0;font-size:13px;color:var(--ink-3);max-width:64ch}
 .phead .act{margin-left:auto}
+.paid{display:inline-flex;align-items:baseline;gap:5px;font-size:12.5px;font-weight:600;color:#b45309;background:#fff7ed;border:1px solid #fed7aa;border-radius:999px;padding:3px 10px;margin-left:10px;vertical-align:middle;white-space:nowrap}
+.paid b{font-size:15px;font-weight:800;color:var(--orange);font-variant-numeric:tabular-nums}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:13.5px;font-weight:600;padding:9px 16px;white-space:nowrap}
 .btn:hover{border-color:var(--blue-line);color:var(--blue)}
 .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -307,7 +309,7 @@ tr:last-child td{border-bottom:none}
 
     <section class="phead">
       <div>
-        <h1>我的晒单</h1>
+        <h1>我的晒单 <span class="paid">已奖励 <b id="mPaid">¥120</b></span></h1>
         <p>关联一笔已入库的代购单或已收货的提包单，提交你在社媒发布的分享链接即可。</p>
       </div>
       <div class="act">
@@ -317,12 +319,7 @@ tr:last-child td{border-bottom:none}
       </div>
     </section>
 
-    <section class="metrics">
-      <div class="mcard amber">
-        <div class="k">累计已奖励</div>
-        <div class="v" id="mPaid">¥120</div>
-        <div class="foot">含追加奖励 +¥100</div>
-      </div>
+    <section class="metrics" style="grid-template-columns:1fr">
       <div class="mcard">
         <div class="k">审核中</div>
         <div class="v" id="mWait">2<small>条</small></div>
@@ -476,8 +473,8 @@ tr:last-child td{border-bottom:none}
     return '<div class="ract">' + a.join('') + '</div>';
   }
   function memoCell(r){
-    if (!r.memo) return '';
-    return '<div class="memo"><b>' + (r.status === 'fail' ? '驳回说明' : '审核备注') + '：</b>' + esc(r.memo) + '</div>';
+    if (!r.memo || r.status === 'fail') return '';
+    return '<div class="memo"><b>审核备注：</b>' + esc(r.memo) + '</div>';
   }
 
   function render(){
