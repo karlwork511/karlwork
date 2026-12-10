@@ -279,6 +279,7 @@
   .st.no{border-color:#fecaca;background:#fef2f2;color:#b91c1c}
   .st.wait{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
   .st.fin{border-color:#fdba74;background:#fff7ed;color:#c2410c}
+  .st.dash{border-color:#e5e7eb;background:#f9fafb;color:#9ca3af}
   .rowops{display:flex;gap:10px;flex-wrap:wrap}
   .lk{border:0;background:none;padding:0;color:var(--brand);font-size:13px;cursor:pointer;font-family:inherit}
   .lk:hover{text-decoration:underline}
@@ -461,8 +462,11 @@
             <div class="filters" id="anno-3">
               <div class="fbar">
                 <div class="fld"><span>关键词</span><input type="text" style="min-width:236px" placeholder="申请号 / 订单号 / 社媒账号 / 邮箱"></div>
-                <div class="fld"><span>状态</span>
-                  <select><option>全部状态</option><option>待审核</option><option>待发送</option><option>已通过</option><option>财务驳回</option><option>已驳回</option></select>
+                <div class="fld"><span>审核状态</span>
+                  <select><option>全部状态</option><option>待审核</option><option>已通过</option><option>已驳回</option></select>
+                </div>
+                <div class="fld"><span>发送状态</span>
+                  <select><option>全部</option><option>未进入财务</option><option>待发送</option><option>财务驳回</option><option>已发送</option></select>
                 </div>
                 <div class="fld"><span>订单类型</span>
                   <select><option>全部</option><option>代购单</option><option>提包单</option></select>
@@ -474,16 +478,16 @@
                 </div>
                 <button class="btn primary" onclick="toast('已按条件筛选（演示）')">查询</button>
                 <button class="btn" onclick="toast('已清空筛选条件（演示）')">重置</button>
-                <button class="btn" style="margin-left:auto" onclick="toast('已导出当前筛选结果（CSV）：提交时间、用户ID、用户昵称、用户邮箱、状态、内部备注、发放奖励金额、分享链接（演示）')">导出筛选结果</button>
+                <button class="btn" style="margin-left:auto" onclick="toast('已导出当前筛选结果（CSV，9 列）：提交时间、用户ID、用户昵称、用户邮箱、状态、发送状态、内部备注、发放奖励金额、分享链接（演示）')">导出筛选结果</button>
               </div>
             </div>
 
             <div class="tbwrap" id="anno-4">
               <table class="list">
                 <colgroup>
-                  <col style="width:12%"><col style="width:10%"><col style="width:14%">
-                  <col style="width:10%"><col style="width:7%"><col style="width:16%">
-                  <col style="width:8%"><col style="width:14%"><col style="width:9%">
+                  <col style="width:11%"><col style="width:10%"><col style="width:13%">
+                  <col style="width:10%"><col style="width:6%"><col style="width:13%">
+                  <col style="width:9%"><col style="width:10%"><col style="width:9%"><col style="width:9%">
                 </colgroup>
                 <thead>
                   <tr>
@@ -493,7 +497,8 @@
                     <th>关联订单</th>
                     <th id="anno-paid">实付</th>
                     <th>分享链接</th>
-                    <th>状态</th>
+                    <th>审核状态</th>
+                    <th>发送状态</th>
                     <th id="anno-r">内部备注</th>
                     <th id="anno-5">操作</th>
                   </tr>
@@ -506,6 +511,7 @@
                     <td class="pay">¥486.00</td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /p/Cz9k1a…</a><br><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube · /watch?v=9xKq2…</a></td>
                     <td><span class="st">待审核</span></td>
+                    <td><span class="st dash">—</span></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"><span class="auto">【推广员】</span></div></td>
                     <td><div class="rowops"><button class="lk" onclick="openReview('AP-2612-0715')">审核</button><button class="lk gray" onclick="openInfo('AP-2612-0715')">详情</button></div></td>
                   </tr>
@@ -516,6 +522,7 @@
                     <td class="pay">¥1,280.00</td>
                     <td class="lnks"><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube · /watch?v=3bM7…</a><br><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /p/Cz4h2…</a></td>
                     <td><span class="st">待审核</span></td>
+                    <td><span class="st dash">—</span></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
                     <td><div class="rowops"><button class="lk" onclick="openReview('AP-2612-0702')">审核</button><button class="lk gray" onclick="openInfo('AP-2612-0702')">详情</button></div></td>
                   </tr>
@@ -525,7 +532,8 @@
                     <td><span class="tagk parcel">提包单</span><div class="c-sub">B20261118061233AA81F2C0D9</div></td>
                     <td class="pay">¥316.40</td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /reel/Cz1…</a><br><a href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit · /r/FalconGoo…</a></td>
-                    <td><span class="st wait">待发送</span><div class="c-sub">¥20 待财务确认</div></td>
+                    <td><span class="st ok">已通过</span><div class="c-sub">12-05 20:10</div></td>
+                    <td><span class="st wait">待发送</span><div class="c-sub">¥20 · 首次奖励</div></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
                     <td><div class="rowops"><button class="lk gray" onclick="openInfo('AP-2612-0608')">详情</button></div></td>
                   </tr>
@@ -535,6 +543,7 @@
                     <td><span class="tagk">代购单</span><div class="c-sub">FFGICJ261228791</div></td>
                     <td class="pay">¥486.00</td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /reel/Bk9…</a></td>
+                    <td><span class="st ok">已通过</span><div class="c-sub">11-17 13:05</div></td>
                     <td><span class="st fin">财务驳回</span><div class="c-sub">追加 ¥100 被驳回</div></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写">追加被财务驳回：内容质量与金额不匹配，可改金额后重新提交</div></td>
                     <td><div class="rowops"><button class="lk" onclick="openReview('AP-2611-0337')">重新审核</button><button class="lk gray" onclick="openInfo('AP-2611-0337')">详情</button></div></td>
@@ -546,8 +555,20 @@
                     <td class="pay">¥742.50</td>
                     <td class="lnks"><a href="https://x.com/" target="_blank" rel="noopener">X · /status/1790…</a></td>
                     <td><span class="st no">已驳回</span><div class="c-sub">图文 2 张，需 ≥3 张</div></td>
+                    <td><span class="st dash">—</span></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
                     <td><div class="rowops"><button class="lk gray" onclick="openInfo('AP-2611-0411')">详情</button></div></td>
+                  </tr>
+                  <tr>
+                    <td><div class="c-no">AP-2610-0198</div><div class="c-sub">11-06 09:18</div></td>
+                    <td><div>Mia Xu</div><div class="c-sub">U12093</div></td><td class="mail">mia.xu@outlook.com</td>
+                    <td><span class="tagk">代购单</span><div class="c-sub">FFGICJ261186204</div></td>
+                    <td class="pay">¥528.00</td>
+                    <td class="lnks"><a href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit · /r/FalconGoo…</a></td>
+                    <td><span class="st ok">已通过</span><div class="c-sub">11-06 11:02</div></td>
+                    <td><span class="st ok">已发送</span><div class="c-sub">11-06 15:40 · 已入账</div></td>
+                    <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
+                    <td><div class="rowops"><button class="lk gray" onclick="openInfo('AP-2610-0198')">详情</button></div></td>
                   </tr>
                 </tbody>
               </table>
@@ -1158,16 +1179,16 @@
     {
       "id": 4,
       "title": "审核列表与状态流转",
-      "summary": "待审核 / 待发送 / 已通过 / 已驳回，财务驳回可退回重新审核",
+      "summary": "审核状态与发送状态分两列，财务驳回可退回重新审核",
       "target": "#anno-4",
       "showMarker": true,
       "type": "state",
       "detail": {
         "feature": "承载全部晒单申请的处理与追溯，是运营每天主要使用的区域。",
-        "display": "按提交时间倒序，每页 20 条；每行展示申请号与提交时间、用户（昵称 + ID 同列）、用户邮箱、订单类型与订单号、分享链接（最多展示 2 条，其余收进详情）、状态、内部备注、操作。来自推广联盟的推广员，其申请提交时系统在内部备注预填「【推广员】」前缀，不额外占用用户列展示身份标记；运营可直接在此基础上补充或删除。已通过行在状态下方展示已发放金额（基础奖励 + 追加，未追加时为 ¥20），有追加的标注「追加 N 次」。",
-        "state": "四态：待审核 →（运营通过）待发送 →（财务确认发送）已通过，或 待审核 →（运营驳回）已驳回；待发送状态下财务可驳回，回到运营「重新审核」，申请回到待审核并保留上一轮财务驳回原因。已通过、已驳回为终态，不支持撤回、不支持改判，不设「待发放」以外的中间态。已通过表示钱已入账，待发送表示已同意发放但未充值。",
-        "business": "链接均新窗口打开原帖用于人工核验；已驳回行不可再次审核，用户需重新提交生成新申请；待发送行只能查看详情，不能改金额（要改金额需财务驳回后由运营重新审核）；财务驳回行显示「重新审核」，重新审核可改奖励金额或直接再次提交财务，驳回原因作为该行内部备注留痕；同一笔申请累计被财务驳回次数不做限制，但每次都记流转日志。",
-        "exception": "订单在待审核期间退款或取消时，该行置为失效并提示，审核按钮置灰。"
+        "display": "按提交时间倒序，每页 20 条；每行展示申请号与提交时间、用户（昵称 + ID 同列）、用户邮箱、订单类型与订单号、分享链接（最多展示 2 条，其余收进详情）、审核状态、发送状态、内部备注、操作。状态拆成两列：审核状态只有待审核 / 已通过 / 已驳回（运营口径）；发送状态只有 — / 待发送 / 财务驳回 / 已发送（财务口径），未进入财务环节一律显示「—」。已通过行在发送状态下展示本次应发金额与奖励类型（首次 / 追加 N）；已发送行标注入账时间。来自推广联盟的推广员，其申请提交时系统在内部备注预填「【推广员】」前缀，不额外占用用户列展示身份标记；运营可直接在此基础上补充或删除。",
+        "state": "审核状态三值：待审核 →（运营通过）已通过，或 待审核 →（运营驳回）已驳回。发送状态四值：—（未进入财务）→（运营通过）待发送 →（财务确认发送 + 入账成功）已发送，或 待发送 →（财务驳回）财务驳回 →（运营重新审核再次提交）待发送。两列组合唯一：待审核/—、已通过/待发送、已通过/财务驳回、已通过/已发送、已驳回/—，不出现其他组合。已驳回为终态，不支持撤回、不支持改判。用户端只看到三态（审核中 / 已通过 / 已驳回），待发送与财务驳回都归入「审核中」。",
+        "business": "筛选区「审核状态」与「发送状态」为两个独立下拉，可组合筛选，例如发送状态=财务驳回 即可捞出所有待重新审核的单。链接均新窗口打开原帖用于人工核验；已驳回行不可再次审核，用户需重新提交生成新申请；待发送行只能查看详情，不能改金额（要改金额需财务驳回后由运营重新审核）；财务驳回行显示「重新审核」，重新审核可改奖励金额或直接再次提交财务，驳回原因作为该行内部备注留痕；同一笔申请累计被财务驳回次数不做限制，但每次都记流转日志。",
+        "exception": "订单在待审核期间退款或取消时，该行置为失效并提示，审核按钮置灰；一张申请单下若存在多笔追加子单，发送状态按「最需关注」的一笔展示（财务驳回 > 待发送 > 已发送），并在小字里给出「已发 N 笔 / 待发 M 笔」。"
       }
     },
     {
