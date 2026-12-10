@@ -40,6 +40,8 @@
   .btn.sm{height:32px;font-size:13px;padding:0 12px}
 
   .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .tbact{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .tbact .btn.sm{padding:0 10px;font-size:12.5px}
 
   /* 概览 */
   .overview{padding:14px 14px 0}
@@ -160,7 +162,10 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
     <h1>我的晒单</h1>
-    <button class="btn primary sm" onclick="openSubmit()">提交晒单</button>
+    <div class="tbact">
+      <button class="btn ghost sm" onclick="toast('前往晒单活动页（演示）')">查看活动</button>
+      <button class="btn primary sm" onclick="openSubmit()">提交晒单</button>
+    </div>
   </header>
 
   <div class="scroll" id="scroll">
