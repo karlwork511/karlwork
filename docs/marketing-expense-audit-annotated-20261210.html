@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>营销费用审核 · 标注原型（财务中心 › 支付管理）</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f5f6f8;color:#1f2329;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .shell{display:flex;min-height:100vh}
+  .stage{flex:1;min-width:0;padding:20px 24px 40px}
+  .panel{width:340px;flex:0 0 340px;background:#fff;border-left:1px solid #e5e6eb;position:sticky;top:0;height:100vh;overflow:auto}
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .brand{font-weight:700;font-size:15px}
+  .tagline{font-size:12px;color:#2563eb;background:#eef4ff;border-radius:4px;padding:1px 6px}
+  .spacer{margin-left:auto}
+  .btn{border:1px solid #d9dce3;background:#fff;color:#1f2329;border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer}
+  .btn:hover{border-color:#2563eb;color:#2563eb}
+  .btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+  .btn.primary:hover{background:#1d4ed8;color:#fff}
+  .crumb{font-size:12px;color:#8a8f99;margin-bottom:6px}
+  .crumb b{color:#1f2329;font-weight:500}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{font-size:12px;color:#8a8f99;margin-bottom:16px}
+  .card{background:#fff;border:1px solid #e5e6eb;border-radius:10px}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
+  .stat{background:#fff;border:1px solid #e5e6eb;border-radius:10px;padding:12px 14px}
+  .stat .n{font-size:20px;font-weight:700;letter-spacing:.3px}
+  .stat .l{font-size:12px;color:#8a8f99;margin-top:2px}
+  .stat.warn .n{color:#c2410c}
+  .stat.ok .n{color:#15803d}
+  .stat.blue .n{color:#1d4ed8}
+  .panel-h{font-size:13px;font-weight:600;padding:14px 16px;border-bottom:1px solid #eef0f3;display:flex;align-items:center}
+  .panel-h span{margin-left:auto;font-size:12px;color:#8a8f99;font-weight:400}
+  .anno-list{list-style:none;margin:0;padding:8px}
+  .anno-list li{border-radius:8px;padding:9px 10px;cursor:pointer;transition:.15s;border:1px solid transparent}
+  .anno-list li:hover{background:#f7f9fc;border-color:#e5e6eb}
+  .anno-list li.on{background:#eef4ff;border-color:#bfd4ff}
+  .anno-list .no{display:inline-flex;width:18px;height:18px;border-radius:50%;background:#2563eb;color:#fff;font-size:11px;align-items:center;justify-content:center;margin-right:6px;vertical-align:1px}
+  .anno-list .t{font-size:13px;font-weight:500}
+  .anno-list .d{font-size:12px;color:#8a8f99;margin:2px 0 0 24px;line-height:1.5}
+  .anno-detail{display:none;margin:6px 0 0 24px;font-size:12px;color:#4e5969}
+  .anno-list li.on .anno-detail{display:block}
+  .anno-detail dt{font-weight:600;color:#1f2329;margin-top:6px;font-size:12px}
+  .anno-detail dd{margin:1px 0 0;color:#4e5969;line-height:1.55}
+  .filters{border-top:1px solid #eef0f3;padding:12px 14px}
+  .fbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .fld{display:flex;align-items:center;gap:6px;font-size:12px;color:#4e5969}
+  .fld select,.fld input{height:30px;border:1px solid #d9dce3;border-radius:6px;background:#fff;padding:0 8px;font-size:12px;color:#1f2329}
+  .fld input[type=text]{min-width:220px}
+  .dt-range{display:flex;align-items:center;gap:4px}
+  .dt-range em{font-style:normal;color:#8a8f99}
+  .banner{display:flex;gap:8px;align-items:flex-start;background:#fff8ed;border:1px solid #ffe2bf;color:#8a5a12;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:14px}
+  .banner .ic{flex:0 0 16px;width:16px;height:16px;border-radius:50%;background:#f59e0b;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  table.list{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.list th{text-align:left;font-weight:500;color:#8a8f99;background:#fafbfc;border-bottom:1px solid #eef0f3;padding:9px 10px;white-space:nowrap}
+  table.list td{border-bottom:1px solid #f2f3f5;padding:10px;vertical-align:top;color:#1f2329}
+  table.list tr:last-child td{border-bottom:0}
+  .c-no{font-weight:600;font-size:12.5px}
+  .c-sub{font-size:11.5px;color:#8a8f99;margin-top:2px;line-height:1.45}
+  .pay{font-variant-numeric:tabular-nums;font-weight:600}
+  .tagk{display:inline-block;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px;background:#eef2ff;color:#3730a3;white-space:nowrap}
+  .tagk.reb{background:#fff7ed;color:#b45309}
+  .tagk.ivt{background:#ecfdf5;color:#047857}
+  .tagk.cmp{background:#f5f3ff;color:#6d28d9}
+  .st{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;border:1px solid #fde68a;background:#fffbeb;color:#b45309;white-space:nowrap}
+  .st.ok{border-color:#bbf7d0;background:#f0fdf4;color:#15803d}
+  .st.wait{border-color:#bfdbfe;background:#eff6ff;color:#1d4ed8}
+  .st.fin{border-color:#fdba74;background:#fff7ed;color:#c2410c}
+  .st.dash{border-color:#e5e7eb;background:#f9fafb;color:#9ca3af}
+  .way{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#f2f3f5;color:#4e5969;white-space:nowrap}
+  .way.auto{background:#ecfdf5;color:#047857}
+  .rowops{display:flex;gap:10px;flex-wrap:wrap}
+  .lk{border:0;background:none;color:#2563eb;font-size:12.5px;cursor:pointer;padding:0}
+  .lk:hover{text-decoration:underline}
+  .lk.gray{color:#8a8f99}
+  .lk.danger{color:#c2410c}
+  .pager{display:flex;align-items:center;gap:8px;padding:12px 14px;font-size:12px;color:#8a8f99;border-top:1px solid #eef0f3}
+  .pager button{min-width:28px;height:28px;border:1px solid #e5e6eb;background:#fff;border-radius:6px;cursor:pointer;font-size:12px}
+  .pager button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+  .mask{position:fixed;inset:0;background:rgba(17,24,39,.42);display:none;align-items:flex-start;justify-content:center;padding:60px 20px;overflow:auto;z-index:80}
+  .mask.on{display:flex}
+  .modal{background:#fff;border-radius:12px;width:720px;max-width:100%;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+  .modal.narrow{width:520px}
+  .mh{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid #eef0f3;font-weight:600}
+  .mh .x{margin-left:auto;border:0;background:none;font-size:18px;color:#8a8f99;cursor:pointer;line-height:1}
+  .mb{padding:16px 20px;max-height:64vh;overflow:auto}
+  .mf{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #eef0f3}
+  .sec-t{font-size:12px;font-weight:600;color:#1f2329;margin:16px 0 8px;padding-left:8px;border-left:3px solid #2563eb}
+  .sec-t:first-child{margin-top:0}
+  .kv{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;font-size:12.5px}
+  .kv dt{color:#8a8f99}
+  .kv dd{margin:0}
+  .frow{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px}
+  .frow>label{width:150px;color:#4e5969;flex:0 0 150px}
+  .frow input[type=number],.frow input[type=text],.frow select,.frow textarea{flex:1;min-width:0;height:32px;border:1px solid #d9dce3;border-radius:6px;padding:0 8px;font-size:13px;font-family:inherit}
+  .frow textarea{height:70px;padding:8px;resize:vertical}
+  .tip{font-size:11.5px;color:#8a8f99;margin:-4px 0 10px 160px;line-height:1.5}
+  .chk{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4e5969;margin:0 14px 6px 0}
+  .sw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:#4e5969}
+  .sw button{width:36px;height:20px;border-radius:10px;border:0;background:#d9dce3;position:relative;cursor:pointer;flex:0 0 36px}
+  .sw button::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.16s}
+  .sw button[aria-pressed=true]{background:#2563eb}
+  .sw button[aria-pressed=true]::after{left:18px}
+  .req{color:#c2410c;font-style:normal;margin-left:2px}
+  .anno-dot{position:absolute;width:18px;height:18px;border-radius:50%;background:#2563eb;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(37,99,235,.45);cursor:pointer;z-index:60;transition:transform .15s}
+  .anno-dot:hover{transform:scale(1.15)}
+  .hl{outline:2px solid #2563eb !important;outline-offset:2px;border-radius:6px;background:#f5f9ff !important}
+  #toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(10px);background:rgba(23,26,31,.92);color:#fff;font-size:12.5px;padding:8px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:70vw}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="stage">
+    <div class="topbar">
+      <div class="brand">财务中心</div><span class="tagline">财务管理后台</span>
+      <div class="spacer"></div>
+      <span class="tagline" style="background:#f2f3f5;color:#4e5969" id="anno-2">财务中心 › 支付管理</span>
+      <button class="btn" id="anno-12" onclick="toast('导出对账表（演示）')">导出对账表</button>
+      <button class="btn primary" id="anno-4" onclick="openM('mRule')">自动审核规则</button>
+    </div>
+
+    <div class="crumb">财务中心 / <b>支付管理</b> / 营销费用审核</div>
+    <h1>营销费用审核</h1>
+    <div class="sub">所有营销活动的应发费用统一在这里审核与发送，含晒单返福利、邀请返利、首单立减、社群推广奖励等；运营在活动侧只负责审批通过与金额确认。</div>
+
+    <div class="banner" id="anno-1">
+      <span class="ic">!</span>
+      <div>本页取代原先挂在营销工具里的「财务处理」。运营点「通过」只代表同意发放，钱不会直接到用户余额；必须在这里<b>自动审核通过</b>或<b>财务人工确认发送</b>，入账成功后才会发到账通知。单笔费用由「活动类型」标识归属，新增营销活动无需改本页，只需要在活动白名单里勾选。</div>
+    </div>
+
+    <div class="stats" id="anno-6">
+      <div class="stat"><div class="n">6</div><div class="l">待发送笔数</div></div>
+      <div class="stat warn"><div class="n">¥1,180.00</div><div class="l">待发送金额</div></div>
+      <div class="stat ok"><div class="n">12 笔 / ¥860</div><div class="l">今日已发送</div></div>
+      <div class="stat"><div class="n">2</div><div class="l">财务驳回待处理</div></div>
+      <div class="stat blue"><div class="n">62%</div><div class="l">近 7 天自动通过占比</div></div>
+    </div>
+
+    <div class="card">
+      <div class="filters" id="anno-3">
+        <div class="fbar">
+          <div class="fld"><span>关键词</span><input type="text" placeholder="子单号 / 业务单号 / 用户邮箱"></div>
+          <div class="fld"><span>活动类型</span>
+            <select><option>全部活动</option><option>晒单返福利</option><option>邀请返利</option><option>首单立减</option><option>社群推广奖励</option></select>
+          </div>
+          <div class="fld"><span>发送状态</span>
+            <select><option>全部</option><option>待发送</option><option>已发送</option><option>财务驳回</option></select>
+          </div>
+          <div class="fld"><span>审核方式</span>
+            <select><option>全部</option><option>自动通过</option><option>人工审核</option></select>
+          </div>
+          <div class="fld"><span>提交时间</span>
+            <div class="dt-range"><input type="date" value="2026-12-03" aria-label="开始日期"><em>至</em><input type="date" value="2026-12-10" aria-label="结束日期"></div>
+          </div>
+          <button class="btn primary" onclick="toast('已按条件筛选（演示）')">查询</button>
+          <button class="btn" onclick="toast('已清空筛选条件（演示）')">重置</button>
+          <button class="btn" style="margin-left:auto" onclick="toast('已批量确认发送 3 笔，逐笔调用入账，失败单笔单独提示（演示）')" id="anno-8">批量确认发送（3）</button>
+        </div>
+      </div>
+
+      <div id="anno-7">
+        <table class="list">
+          <colgroup>
+            <col style="width:15%"><col style="width:14%"><col style="width:12%"><col style="width:8%">
+            <col style="width:12%"><col style="width:8%"><col style="width:10%"><col style="width:9%"><col style="width:12%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>子单号 / 业务单号</th>
+              <th>活动类型</th>
+              <th>用户（昵称 / ID）</th>
+              <th>应发金额</th>
+              <th>运营审核</th>
+              <th>审核方式</th>
+              <th>发送状态</th>
+              <th>入账单号</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="c-no">AP-2612-0715-F1</div><div class="c-sub">晒单申请 AP-2612-0715</div></td>
+              <td><span class="tagk">晒单返福利</span><div class="c-sub">首次奖励</div></td>
+              <td><div>Kate C.</div><div class="c-sub">U88231</div></td>
+              <td class="pay">¥20.00</td>
+              <td><div>运营-李工</div><div class="c-sub">12-10 09:40</div></td>
+              <td><span class="way">人工</span></td>
+              <td><span class="st wait">待发送</span></td>
+              <td>—</td>
+              <td id="anno-9"><div class="rowops"><button class="lk" onclick="openM('mSend')">确认发送</button><button class="lk danger" onclick="openM('mRej')">驳回</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="c-no">AP-2612-0608-A1</div><div class="c-sub">晒单申请 AP-2612-0608 · 追加 1</div></td>
+              <td><span class="tagk">晒单返福利</span><div class="c-sub">追加奖励</div></td>
+              <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td>
+              <td class="pay">¥50.00</td>
+              <td><div>运营-王敏</div><div class="c-sub">12-10 08:30</div></td>
+              <td><span class="way auto">自动通过</span><div class="c-sub">≤ 阈值 50 元</div></td>
+              <td><span class="st wait">待发送</span></td>
+              <td>—</td>
+              <td><div class="rowops"><button class="lk" onclick="openM('mSend')">确认发送</button><button class="lk danger" onclick="openM('mRej')">驳回</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="c-no">IV-2612-0107-F1</div><div class="c-sub">邀请单 INV-2612-0107</div></td>
+              <td><span class="tagk ivt">邀请返利</span><div class="c-sub">新客首单返利</div></td>
+              <td><div>Mia Xu</div><div class="c-sub">U12093</div></td>
+              <td class="pay">¥30.00</td>
+              <td><div>系统</div><div class="c-sub">12-10 07:15</div></td>
+              <td><span class="way auto">自动通过</span><div class="c-sub">规则命中</div></td>
+              <td><span class="st wait">待发送</span></td>
+              <td>—</td>
+              <td><div class="rowops"><button class="lk" onclick="openM('mSend')">确认发送</button><button class="lk danger" onclick="openM('mRej')">驳回</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="c-no">AP-2611-0337-A1</div><div class="c-sub">晒单申请 AP-2611-0337 · 追加 1</div></td>
+              <td><span class="tagk reb">晒单返福利</span><div class="c-sub">追加奖励</div></td>
+              <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td>
+              <td class="pay">¥100.00</td>
+              <td><div>运营-王敏</div><div class="c-sub">12-10 08:05</div></td>
+              <td><span class="way">人工</span></td>
+              <td><span class="st fin">财务驳回</span><div class="c-sub">财务-张 12-10 09:05</div></td>
+              <td>—</td>
+              <td id="anno-11"><div class="rowops"><button class="lk" onclick="openM('mResubmit')">重新提交</button><button class="lk gray" onclick="toast('已放弃该笔，业务单与已到账金额不受影响（演示）')">放弃</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="c-no">FC-2612-0042-F1</div><div class="c-sub">首单活动 FC-2612-0042</div></td>
+              <td><span class="tagk cmp">首单立减</span><div class="c-sub">新客立减补贴</div></td>
+              <td><div>Ivan S.</div><div class="c-sub">U55018</div></td>
+              <td class="pay">¥15.00</td>
+              <td><div>系统</div><div class="c-sub">12-10 06:02</div></td>
+              <td><span class="way auto">自动通过</span><div class="c-sub">规则命中</div></td>
+              <td><span class="st ok">已发送</span><div class="c-sub">12-10 06:03</div></td>
+              <td><div class="c-no" style="font-size:12px">RW20261210060201</div></td>
+              <td><div class="rowops"><button class="lk gray" onclick="toast('查看详情（演示）')">详情</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="c-no">CM-2611-0018-F1</div><div class="c-sub">社群活动 CM-2611-0018</div></td>
+              <td><span class="tagk reb">社群推广奖励</span><div class="c-sub">达人晒单激励</div></td>
+              <td><div>Diego R.</div><div class="c-sub">U76140</div></td>
+              <td class="pay">¥200.00</td>
+              <td><div>运营-赵</div><div class="c-sub">12-09 17:20</div></td>
+              <td><span class="way">人工</span><div class="c-sub">超阈值转人工</div></td>
+              <td><span class="st fin">财务驳回</span><div class="c-sub">财务-张 12-10 09:20</div></td>
+              <td>—</td>
+              <td><div class="rowops"><button class="lk" onclick="openM('mResubmit')">重新提交</button><button class="lk gray" onclick="toast('已放弃该笔（演示）')">放弃</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <span>共 6 条</span>
+        <button class="on">1</button>
+        <button onclick="toast('翻页（演示）')">下一页</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="panel-h">标注说明<span>共 12 条</span></div>
+    <ul class="anno-list" id="annoList"></ul>
+  </aside>
+</div>
+
+<!-- 自动审核规则弹窗 -->
+<div class="mask" id="mRule">
+  <div class="modal">
+    <div class="mh">自动审核规则<div class="spacer"></div><button class="x" onclick="closeM('mRule')">×</button></div>
+    <div class="mb">
+      <div class="sec-t">总开关</div>
+      <div class="frow"><label>自动审核</label>
+        <div class="sw"><button type="button" aria-pressed="true" onclick="toggleSw(this)"></button><span>开启后，符合规则的费用自动进入待发送</span></div>
+      </div>
+      <div class="tip" style="margin-left:160px">关闭即全部转人工，财务逐笔点「确认发送」，适合活动刚上线的前几天。</div>
+
+      <div class="sec-t">自动通过条件（需同时满足）</div>
+      <div class="frow"><label>单笔金额上限</label><div class="unit" style="display:flex;align-items:center;gap:6px"><input type="number" value="50" style="max-width:120px"><span style="color:#8a8f99">元</span></div></div>
+      <div class="tip">单笔应发 ≤ 该值才可能自动通过；填 0 表示全部人工。超出上限一律转人工待办。</div>
+      <div class="frow"><label>适用活动类型</label>
+        <div style="flex:1">
+          <label class="chk"><input type="checkbox" checked><span>晒单返福利</span></label>
+          <label class="chk"><input type="checkbox" checked><span>邀请返利</span></label>
+          <label class="chk"><input type="checkbox" checked><span>首单立减</span></label>
+          <label class="chk"><input type="checkbox"><span>社群推广奖励（金额高、需核结算依据，默认不自动）</span></label>
+        </div>
+      </div>
+      <div class="frow"><label>命中以下情况转人工</label>
+        <div style="flex:1">
+          <label class="chk"><input type="checkbox" checked><span>用户在晒单返利黑名单或关联账号内</span></label>
+          <label class="chk"><input type="checkbox" checked><span>同一用户 24 小时内超过 3 笔</span></label>
+          <label class="chk"><input type="checkbox" checked><span>同一业务单已存在财务驳回记录</span></label>
+          <label class="chk"><input type="checkbox"><span>订单实付为 0 或已取消</span></label>
+        </div>
+      </div>
+
+      <div class="sec-t">自动通过后的动作</div>
+      <div class="frow"><label>入账方式</label>
+        <select>
+          <option>自动确认发送并入账（全自动，财务只抽检）</option>
+          <option>仅自动审核通过，仍需财务点「确认发送」</option>
+        </select>
+      </div>
+      <div class="tip">选第二项时，自动审核只负责「这笔该不该发」，「什么时候真的发」仍由财务控制，适合过渡期。</div>
+
+      <div class="sec-t">抽检与留痕</div>
+      <div class="frow"><label>自动通过抽检比例</label><div style="display:flex;align-items:center;gap:6px"><input type="number" value="10" style="max-width:100px"><span style="color:#8a8f99">%（每日随机抽样）</span></div></div>
+      <div class="frow"><label>规则变更留痕</label><div style="color:#8a8f99;font-size:12.5px;flex:1">每次保存记录操作人、时间、变更前后值，变更 5 分钟内自动通过的记录标记「规则变更窗口」</div></div>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="closeM('mRule')">取消</button>
+      <button class="btn primary" onclick="closeM('mRule');toast('自动审核规则已保存：≤50 元、活动白名单 3 类、自动入账（演示）')">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 确认发送 -->
+<div class="mask" id="mSend">
+  <div class="modal narrow">
+    <div class="mh">确认发送<div class="spacer"></div><button class="x" onclick="closeM('mSend')">×</button></div>
+    <div class="mb">
+      <dl class="kv">
+        <dt>子单号</dt><dd>AP-2612-0715-F1</dd>
+        <dt>活动类型</dt><dd>晒单返福利 · 首次奖励</dd>
+        <dt>用户</dt><dd>Kate C.（U88231）</dd>
+        <dt>应发金额</dt><dd class="pay">¥20.00</dd>
+        <dt>入账去向</dt><dd>用户余额（不可提现）</dd>
+      </dl>
+      <div class="banner" style="margin:12px 0 0"><span class="ic">!</span><div>确认后立即调用入账接口并生成余额变动单号，成功后发出到账通知；<b>已发送不可撤销</b>，如需调整只能走补偿单。</div></div>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="closeM('mSend')">取消</button>
+      <button class="btn primary" onclick="closeM('mSend');toast('已确认发送 ¥20.00，入账成功 RW20261210101501，已发到账通知（演示）')">确认发送</button>
+    </div>
+  </div>
+</div>
+
+<!-- 财务驳回 -->
+<div class="mask" id="mRej">
+  <div class="modal narrow">
+    <div class="mh">财务驳回<div class="spacer"></div><button class="x" onclick="closeM('mRej')">×</button></div>
+    <div class="mb">
+      <div class="frow" style="align-items:flex-start"><label style="padding-top:6px">驳回原因<em class="req">*</em></label>
+        <textarea placeholder="必填，200 字以内，仅内部可见，不展示给用户、不写进通知模板"></textarea>
+      </div>
+      <div class="tip" style="margin-left:160px">驳回后该笔回到「财务驳回」，业务侧申请单回到待审核；运营或财务主管可在这里「重新提交」，不通知用户。</div>
+      <div class="frow" style="margin-top:6px"><label>同时通知</label>
+        <div class="sw"><button type="button" aria-pressed="true" onclick="toggleSw(this)"></button><span>站内提醒业务提交人（内部，非用户）</span></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="closeM('mRej')">取消</button>
+      <button class="btn primary" onclick="closeM('mRej');toast('已驳回，原因已留痕，业务侧可重新提交（演示）')">提交驳回</button>
+    </div>
+  </div>
+</div>
+
+<!-- 重新提交 -->
+<div class="mask" id="mResubmit">
+  <div class="modal narrow">
+    <div class="mh">重新提交<div class="spacer"></div><button class="x" onclick="closeM('mResubmit')">×</button></div>
+    <div class="mb">
+      <dl class="kv">
+        <dt>子单号</dt><dd>AP-2611-0337-A1（沿用原单号，不新开）</dd>
+        <dt>活动类型</dt><dd>晒单返福利 · 追加奖励</dd>
+        <dt>上次驳回</dt><dd>财务-张 12-10 09:05 ·「追加 100 与内容质量不匹配」</dd>
+        <dt>已到账</dt><dd>该单基础奖励 ¥20 不受影响</dd>
+      </dl>
+      <div class="frow" style="margin-top:14px"><label>本次应发金额<em class="req">*</em></label><input type="number" value="60"></div>
+      <div class="tip" style="margin-left:160px">改金额需运营或财务主管权限，财务专员只读；上限仍受该活动最高奖励约束（晒单返福利单条 ¥120）。</div>
+      <div class="frow" style="align-items:flex-start"><label style="padding-top:6px">调整说明<em class="req">*</em></label>
+        <textarea placeholder="必填，例如：与运营确认后调整为 60 元，附内容截图补充说明"></textarea>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="closeM('mResubmit')">取消</button>
+      <button class="btn primary" onclick="closeM('mResubmit');toast('已按原单号重新提交，金额 ¥60.00，重新进入待发送（演示）')">重新提交</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var ANNOS = [
+  {
+    id:1,
+    title:"营销费用审核（独立模块）",
+    summary:"从晒单工具里拆出，统一收口所有营销活动的对外付款",
+    target:"#anno-1",
+    detail:{
+      feature:"财务侧唯一的营销付款出口。任何营销活动要给用户打钱，都必须在这里生成一笔子单并完成审核/发送。",
+      display:"页面标题下固定说明条，讲清「运营通过 ≠ 已付款」以及本页承担多活动。",
+      business:"模块位置：财务中心 › 支付管理 › 营销费用审核（原「财务处理」Tab 已从晒单工具删除）。运营仍在自己活动后台做业务审批，本页只看钱；一个活动上线不需要改本页代码，只需在自动审核规则里勾选活动类型。",
+      exception:"活动方提交的子单缺少活动类型或业务单号时，本页拒收并在活动侧报错，不允许出现无归属的费用。"
+    }
+  },
+  {
+    id:2,
+    title:"菜单位置与权限",
+    summary:"财务中心 › 支付管理，财务角色默认可见，运营无入口",
+    target:"#anno-2",
+    detail:{
+      feature:"按财务管理体系挂载，而不是挂在某个营销工具下，避免每个活动都复制一套财务页。",
+      display:"顶部标签显示所属菜单，左侧导航在正式后台里为「财务中心 › 支付管理 › 营销费用审核」。",
+      business:"财务专员：查看 + 确认发送 + 驳回；财务主管：额外可改自动审核规则、可重新提交改金额、可导出全量；运营主管：只读（查自己活动产生的费用）；运营专员：无入口。",
+      exception:"无权限用户直接访问链接时提示无权限并跳回财务中心首页。"
+    }
+  },
+  {
+    id:3,
+    title:"活动类型：多活动共用的核心字段",
+    summary:"筛选 + 列表都有活动类型，新增活动不用改页面",
+    target:"#anno-3",
+    detail:{
+      feature:"本页要承接晒单返福利之外的后续活动（邀请返利、首单立减、社群推广奖励等），用活动类型做归属与筛选。",
+      display:"筛选区「活动类型」下拉：全部活动 / 晒单返福利 / 邀请返利 / 首单立减 / 社群推广奖励；列表第二列展示活动类型标签 + 具体奖励名（如「晒单返福利 · 追加奖励」）。",
+      business:"活动类型由活动侧注册，本页只读取；同一个用户在同一天可能产生多个活动的费用，必须能按活动类型分别对账——月度预算按活动类型归集，这是财务能核账的前提。",
+      exception:"活动下线后历史子单仍保留活动类型并可按类型筛选导出；未注册的活动类型不允许落库。"
+    }
+  },
+  {
+    id:4,
+    title:"自动审核入口",
+    summary:"右上角「自动审核规则」，一个入口管全部活动的自动化",
+    target:"#anno-4",
+    detail:{
+      feature:"把「什么条件下不用人工看」变成可配置规则，减少财务逐笔点击。",
+      display:"页面右上角主按钮「自动审核规则」，旁边是「导出对账表」。入口只对财务主管可见。",
+      business:"规则是页级配置、对所有活动生效，避免每个活动各配一套阈值导致口径不一致；规则变更必须留痕（操作人、时间、前后值）。",
+      exception:"规则保存失败时不生效并保留原规则；两人同时编辑时后保存者收到「规则已被他人修改」提示并要求刷新。"
+    }
+  },
+  {
+    id:5,
+    title:"自动审核规则弹窗",
+    summary:"金额上限 + 活动白名单 + 转人工条件 + 自动入账方式 + 抽检",
+    target:"#mRule",
+    detail:{
+      feature:"五组配置：总开关、自动通过条件（金额上限 / 适用活动）、转人工条件（黑名单、频次、历史驳回、订单异常）、自动通过后的动作、抽检比例与留痕。",
+      display:"弹窗内分区块，每块有说明小字；金额上限填 0 表示全部人工；活动类型用勾选白名单。",
+      business:"两种自动化强度可选：①「自动确认发送并入账」全自动，财务只抽检；②「仅自动审核通过，仍需财务确认发送」——审核归审核、付款归付款，过渡期建议先用第二种。抽检默认 10%，抽检发现问题可回收该活动的自动权限。",
+      exception:"金额上限为空或为负时禁止保存；全部活动都不勾选时提示「至少选择一个活动类型」；规则变更 5 分钟内产生的自动通过记录自动打标，便于事后追责。"
+    }
+  },
+  {
+    id:6,
+    title:"顶部统计",
+    summary:"待发送笔数/金额、今日已发送、驳回待处理、自动通过占比",
+    target:"#anno-6",
+    detail:{
+      feature:"财务每天开工先看这五个数，判断今天要处理多少、有多少被退回、自动化是否健康。",
+      display:"待发送笔数、待发送金额（红）、今日已发送（笔数 + 金额）、财务驳回待处理、近 7 天自动通过占比。",
+      business:"统计口径跟随当前筛选（活动类型/时间），点击卡片即按该条件筛选列表；自动通过占比用于判断阈值是否设得过松。",
+      exception:"统计与列表查询不同源时以列表为准并在卡片上加「数据延迟」提示；跨天 0 点后「今日」重新计算。"
+    }
+  },
+  {
+    id:7,
+    title:"列表字段（含审核方式与入账单号）",
+    summary:"子单号/业务单号、活动类型、用户、应发、运营审核、审核方式、发送状态、入账单号",
+    target:"#anno-7",
+    detail:{
+      feature:"一行 = 一笔钱（子单），不是一张业务申请；这是财务记账的最小单位。",
+      display:"子单号为主、业务单号在下方小字（晒单 AP-xxxx、邀请 INV-xxxx 等）；审核方式标「自动通过 / 人工」；已发送行带余额变动单号（RW/BL）。",
+      business:"首次奖励与追加奖励各自成子单（-F1 / -A1），驳回只影响该笔；应发金额只读，财务不能改，要改必须驳回后重新提交并留痕；发送状态四值：待发送、已发送、财务驳回（另有内部已取消，用于放弃的追加）。",
+      exception:"同一子单并发处理时后提交者提示「该笔已被处理」；入账失败整笔回滚保持待发送，禁止出现已发送但未到账。"
+    }
+  },
+  {
+    id:8,
+    title:"批量确认发送",
+    summary:"勾选后批量发送，逐笔调用入账，单笔失败不影响其他",
+    target:"#anno-8",
+    detail:{
+      feature:"财务每天几十笔小额，逐笔点太慢。",
+      display:"筛选区右侧「批量确认发送（N）」，仅在勾选待发送行时出现；同时显示已选笔数与合计金额。",
+      business:"批量只处理「待发送」，财务驳回与已发送不在勾选范围；逐笔调用入账并逐笔写单号，任一笔失败单独提示且该笔保持待发送，不做整体回滚。",
+      exception:"入账接口限流时按队列串行重试 3 次，仍失败则停止批量并提示剩余未处理笔数。"
+    }
+  },
+  {
+    id:9,
+    title:"确认发送",
+    summary:"二次确认展示金额与用户，确认即入账 + 发通知",
+    target:"#anno-9",
+    detail:{
+      feature:"真正出钱的唯一动作。",
+      display:"弹窗展示子单号、活动类型、用户、应发金额、入账去向；底部警示不可撤销。",
+      business:"确认发送 = 调用入账接口 + 写余额变动单号 + 触发到账通知（三个动作同一事务）；到账通知的触发点在这里，不在业务侧点通过时。",
+      exception:"接口超时按「结果未知」处理：先查单再决定是否重试，避免重复入账；确认后若通知发送失败，进入通知补发队列，不影响已入账状态。"
+    }
+  },
+  {
+    id:10,
+    title:"财务驳回",
+    summary:"必填内部原因，退回业务侧，不通知用户",
+    target:"#mRej",
+    detail:{
+      feature:"财务对「该不该发/发多少」有否决权，但不直接改数。",
+      display:"弹窗必填原因（200 字），可勾选「站内提醒业务提交人」；原因仅内部可见。",
+      business:"驳回后子单置「财务驳回」，业务侧申请单回到待审核；用户端完全无感（仍显示审核中），不出现「财务驳回」字样；驳回原因写入流转记录，业务侧重新提交时必须填写调整说明。",
+      exception:"原因为空禁止提交；同一子单反复驳回需在详情里完整保留每轮原因与提交人。"
+    }
+  },
+  {
+    id:11,
+    title:"财务驳回后可在本页直接重新提交",
+    summary:"财务驳回行给「重新提交」「放弃」，不用回到活动后台",
+    target:"#anno-11",
+    detail:{
+      feature:"补上之前缺失的闭环：驳回后如果只是金额或说明需要调整，财务主管可直接在本页按原单号重提，不必等运营回到活动后台操作。",
+      display:"财务驳回行操作列：重新提交、放弃；重新提交弹窗带出上次驳回原因与已到账金额，可改应发金额（需权限）并必填调整说明。",
+      business:"沿用原子单号（不新开号），重新提交后回到「待发送」；改金额限运营主管 / 财务主管，财务专员只读；放弃仅对追加类子单生效，子单置已取消，不产生流水、不发通知，业务单与已到账金额不受影响；运营侧的活动后台也保留「重新审核」入口，两条路径改的是同一笔子单，后提交者覆盖前一次待发送值并留痕。",
+      exception:"若该笔已被另一端重新提交，本页操作提示「该笔已重新提交，请刷新」；已发送的子单不出现重新提交，只能走补偿单。"
+    }
+  },
+  {
+    id:12,
+    title:"对账导出",
+    summary:"按当前筛选导出 CSV，字段覆盖活动类型与入账单号",
+    target:"#anno-12",
+    detail:{
+      feature:"月度结账、预算归集、审计抽查都要能导。",
+      display:"右上角「导出对账表」，导出列：子单号、业务单号、活动类型、奖励名、用户ID、用户邮箱、应发金额、运营审核人、审核时间、审核方式、发送状态、入账单号、入账时间、财务驳回原因。",
+      business:"导出跟随当前筛选（含活动类型），单次上限 5 万行；与余额流水可按入账单号逐笔对应；只有财务主管与运营主管可导出。",
+      exception:"超过 5 万行提示缩小时间范围；导出中按钮置加载态防重复点击。"
+    }
+  }
+];
+
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('on');
+  clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('on')},2200);
+}
+function openM(id){ document.getElementById(id).classList.add('on'); if(id==='mRule'){ positionDots(); } }
+function closeM(id){ document.getElementById(id).classList.remove('on'); }
+Array.prototype.forEach.call(document.querySelectorAll('.mask'),function(m){
+  m.addEventListener('click',function(e){ if(e.target===m){ m.classList.remove('on'); } });
+});
+function toggleSw(btn){ btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed')==='true'?'false':'true'); }
+
+/* ---------- annotation panel ---------- */
+var list=document.getElementById('annoList');
+ANNOS.forEach(function(a){
+  var li=document.createElement('li');
+  li.setAttribute('data-id',a.id);
+  var html='<div class="t"><span class="no">'+a.id+'</span>'+a.title+'</div><div class="d">'+a.summary+'</div>';
+  html+='<dl class="anno-detail">';
+  ['feature','display','state','business','interaction','exception'].forEach(function(k){
+    if(a.detail && a.detail[k]){ html+='<dt>'+({feature:'功能定位',display:'展示',state:'状态',business:'业务规则',interaction:'交互',exception:'异常'})[k]+'</dt><dd>'+a.detail[k]+'</dd>'; }
+  });
+  html+='</dl>';
+  li.innerHTML=html;
+  li.addEventListener('click',function(){ locate(a); });
+  list.appendChild(li);
+});
+
+var dots=[];
+function buildDots(){
+  ANNOS.forEach(function(a){
+    var el=document.querySelector(a.target);
+    if(!el) return;
+    var d=document.createElement('div');
+    d.className='anno-dot'; d.textContent=a.id;
+    d.addEventListener('click',function(e){ e.stopPropagation(); locate(a); });
+    document.body.appendChild(d);
+    dots.push({a:a,el:el,dot:d});
+  });
+  positionDots();
+  window.addEventListener('scroll', positionDots, {passive:true});
+  window.addEventListener('resize', positionDots);
+}
+function positionDots(){
+  dots.forEach(function(o){
+    var r=o.el.getBoundingClientRect();
+    if(r.width===0 && r.height===0){ o.dot.style.display='none'; return; }
+    o.dot.style.display='flex';
+    o.dot.style.left=(r.left+window.scrollX+r.width-10)+'px';
+    o.dot.style.top=(r.top+window.scrollY-8)+'px';
+  });
+}
+function locate(a){
+  if(a.target.indexOf('m')===0 || document.getElementById(a.target.replace('#','')) && /^m[A-Z]/.test(a.target.replace('#',''))){
+    openM(a.target.replace('#',''));
+    return;
+  }
+  var el=document.querySelector(a.target);
+  Array.prototype.forEach.call(document.querySelectorAll('.anno-list li'),function(x){ x.classList.toggle('on', x.getAttribute('data-id')==String(a.id)); });
+  Array.prototype.forEach.call(document.querySelectorAll('.hl'),function(x){ x.classList.remove('hl'); });
+  if(el){
+    el.classList.add('hl');
+    el.scrollIntoView({behavior:'smooth', block:'center'});
+    positionDots();
+  }
+}
+buildDots();
+</script>
+</body>
+</html>
