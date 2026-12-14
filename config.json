@@ -23,6 +23,11 @@
             "name": "后台提包单详情·重量与费用",
             "file": "docs/parcel-detail-admin-remote-fee-v2.html",
             "icon": "🧾"
+          },
+          {
+            "name": "Web 提交包裹·运费明细",
+            "file": "docs/submit-parcel-web-remote-fee-v2.html",
+            "icon": "📦"
           }
         ]
       }
