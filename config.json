@@ -18,6 +18,11 @@
             "name": "偏远地区收费规则维护",
             "file": "docs/remote-area-rule-admin-v116.html",
             "icon": "⚙️"
+          },
+          {
+            "name": "后台提包单详情·重量与费用",
+            "file": "docs/parcel-detail-admin-remote-fee-v2.html",
+            "icon": "🧾"
           }
         ]
       }
