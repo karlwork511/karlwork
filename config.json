@@ -28,6 +28,11 @@
             "name": "Web 提交包裹·运费明细",
             "file": "docs/submit-parcel-web-remote-fee-v2.html",
             "icon": "📦"
+          },
+          {
+            "name": "Web 包裹详情·费用构成",
+            "file": "docs/parcel-detail-web-fee-v3.html",
+            "icon": "📋"
           }
         ]
       }
