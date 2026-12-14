@@ -1582,11 +1582,11 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
 <div class="mask" id="detailMask">
   <div class="modal">
     <div class="modal-head">
-      <span id="detailTitle"></span>
+      <span id="annoDetailTitle"></span>
       <button class="x" data-close="detailMask" aria-label="关闭">×</button>
     </div>
-    <div class="modal-body" id="detailBody"></div>
-    <div class="modal-foot" id="detailFoot"></div>
+    <div class="modal-body" id="annoDetailBody"></div>
+    <div class="modal-foot" id="annoDetailFoot"></div>
   </div>
 </div>
 
@@ -2251,9 +2251,9 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
   }
 
   function renderDetail(a){
-    $("detailTitle").innerHTML = '<span class="badge">' + (a.showMarker ? "#" + a.id : "总说明") + '</span>' + esc(a.title);
+    $("annoDetailTitle").innerHTML = '<span class="badge">' + (a.showMarker ? "#" + a.id : "总说明") + '</span>' + esc(a.title);
 
-    var body = $("detailBody"), foot = $("detailFoot");
+    var body = $("annoDetailBody"), foot = $("annoDetailFoot");
 
     if(editingId === a.id){
       var h = '<div class="edit-row"><label>标题</label><textarea data-f="title">' + esc(a.title) + '</textarea></div>'
