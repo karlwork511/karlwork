@@ -382,7 +382,7 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
     <h1>我的晒单</h1>
-    <div class="tbact">
+    <div class="tbact" id="anno-2">
       <button class="btn ghost sm" onclick="toast('前往晒单活动页（演示）')">查看活动</button>
       <button class="btn primary sm" onclick="openSubmit()">提交晒单</button>
     </div>
@@ -390,7 +390,7 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
 
   <div class="scroll" id="scroll">
 
-    <nav class="tabs" id="anno-2">
+    <nav class="tabs" id="anno-3">
       <div class="inner" id="tabs">
         <button class="tab on" data-f="all">全部 <span class="c">4</span></button>
         <button class="tab" data-f="wait">待审核 <span class="c">2</span></button>
@@ -558,7 +558,7 @@ function cardHtml(d){
       <div class="row"><span class="lb">提交</span><span class="vv">${d.time}</span></div>
     </div>`;
   let acts = '';
-  if(d.st==='no'){ acts = `<button class="btn sm ghost" onclick="event.stopPropagation();toast('打开重新提交（演示）')">重新提交</button>`; }
+  if(d.st==='no'){ acts = `<button class="btn sm ghost" onclick="event.stopPropagation();openSubmit(DATA.find(x=>x.no==='${d.no}'))">重新提交</button>`; }
   const foot = d.st==='ok' ? '已通过' : d.st==='no' ? '可修正内容后重新提交' : '待审核';
   return `<article class="item" onclick="openDetail('${d.no}')">${inner}
     <div class="if"><span class="stamp">${foot}</span><span class="spacer"></span>
@@ -600,14 +600,16 @@ function openDetail(no){
     <p class="hint" style="margin-top:14px">${d.st==='ok'?'奖励已发放。':d.st==='no'?'可修正内容后重新提交。':'审核结果将在状态中更新。'}</p>`;
   document.getElementById('detailFoot').innerHTML =
     `<button class="btn ghost" onclick="closeAll()">关闭</button>` +
-    (d.st==='no'?`<button class="btn primary" onclick="closeAll();openSubmit()">重新提交</button>`:'');
+    (d.st==='no'?`<button class="btn primary" onclick="closeAll();openSubmit(DATA.find(x=>x.no==='${d.no}'))">重新提交</button>`:'');
   show('sheetDetail');
 }
 
 let linkCount = 1;
+const PLATFORM_OPTIONS = ['Instagram','TikTok','YouTube','Reddit','X','Facebook','Pinterest','VK'];
 const ORDER_POOL = {
   self: [
     {id:'FFGICJ261228791', label:'代购单 · FFGICJ261228791（已入库）'},
+    {id:'FFGICJ261214382', label:'代购单 · FFGICJ261214382（已入库）'},
     {id:'FFGICJ261201550', label:'代购单 · FFGICJ261201550（已入库）'}
   ],
   parcel: [
@@ -633,17 +635,40 @@ document.getElementById('orderType').addEventListener('click', e=>{
   const b = e.target.closest('button');
   if(b) switchOrderType(b.dataset.ot);
 });
+function linkRow(platform, url){
+  const row = document.createElement('div');
+  row.className='linkrow';
+  row.innerHTML = `<select>${PLATFORM_OPTIONS.map(p=>`<option ${p===platform?'selected':''}>${p}</option>`).join('')}</select><input type="url" placeholder="粘贴作品链接" value="${url||''}">`;
+  return row;
+}
+function resetSubmitForm(){
+  switchOrderType('self');
+  document.getElementById('orderSel').value='';
+  const box = document.getElementById('linkBox');
+  box.innerHTML='';
+  box.appendChild(linkRow('Instagram',''));
+  linkCount=1;
+  document.getElementById('addBtn').disabled=false;
+}
+function populateSubmitForm(d){
+  const t = d.type === '提包单' ? 'parcel' : 'self';
+  switchOrderType(t);
+  document.getElementById('orderSel').value=d.order;
+  const box = document.getElementById('linkBox');
+  box.innerHTML='';
+  d.links.forEach(l=>box.appendChild(linkRow(l[0], l[1])));
+  linkCount=d.links.length;
+  document.getElementById('addBtn').disabled=linkCount>=3;
+}
 function addLink(){
   if(linkCount>=3){ toast('最多 3 组平台与链接'); return; }
   linkCount++;
-  const row = document.createElement('div');
-  row.className='linkrow';
-  row.innerHTML = `<select><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Reddit</option><option>X</option><option>Facebook</option><option>Pinterest</option><option>VK</option></select><input type="url" placeholder="粘贴作品链接">`;
-  document.getElementById('linkBox').appendChild(row);
+  document.getElementById('linkBox').appendChild(linkRow('Instagram',''));
   document.getElementById('addBtn').disabled = linkCount>=3;
 }
-function openSubmit(){
-  if(linkCount>=3) document.getElementById('addBtn').disabled = true;
+function openSubmit(d){
+  resetSubmitForm();
+  if(d) populateSubmitForm(d);
   show('sheetSubmit');
 }
 function submitApply(){
@@ -696,16 +721,32 @@ try{
       "showMarker": false,
       "type": "overview",
       "detail": {
-        "feature": "用户在手机端查看自己的晒单申请、审核进度、驳回原因和奖励结果，也可从这里提交新申请。",
-        "business": "仅展示当前登录用户本人的记录；提交资格以订单状态和活动规则为准。",
+        "feature": "用户在手机端查看自己的晒单申请、审核进度、驳回原因和奖励结果；活动入口是否展示以后台开关为准。",
+        "business": "仅展示当前登录用户本人的记录；查看活动与提交晒单入口按后台晒单活动开关控制展示。",
         "exception": "登录状态失效时不展示他人申请明细，引导重新登录。"
       }
     },
     {
       "id": 2,
+      "title": "活动操作入口",
+      "summary": "查看活动与提交晒单按钮按后台活动开关控制展示",
+      "target": "#anno-2",
+      "showMarker": true,
+      "type": "area",
+      "detail": {
+        "feature": "提供活动规则查看和新晒单申请入口；入口是否展示由后台晒单活动开关控制。",
+        "display": "活动开关开启时展示查看活动、提交晒单按钮；活动开关关闭时隐藏整个操作入口，页面仅保留晒单记录列表。",
+        "interaction": "点击查看活动进入活动说明页；点击提交晒单直接打开申请弹层，不在进入弹层前校验是否存在符合条件订单。",
+        "business": "入口展示状态以后台活动配置为准；订单资格在弹层选择和提交时按规则校验。",
+        "exception": "活动关闭时不展示申请入口；订单列表为空时不弹出资格提示，提交时仍按必填规则拦截。",
+        "copywriting": "按钮文案固定为“查看活动”“提交晒单”。"
+      }
+    },
+    {
+      "id": 3,
       "title": "状态筛选页签",
       "summary": "状态页签与计数；零记录展示空态，加载失败可重试",
-      "target": "#anno-2",
+      "target": "#anno-3",
       "showMarker": true,
       "type": "area",
       "detail": {
@@ -717,7 +758,7 @@ try{
       }
     },
     {
-      "id": 3,
+      "id": 4,
       "title": "提交晒单底部弹层",
       "summary": "底部弹层提交全流程：校验、提交中、成功、失败与重复提交拦截",
       "target": "#sheetSubmit",
@@ -726,7 +767,7 @@ try{
       "detail": {
         "feature": "承接订单关联、平台选择和作品链接填写，提交后进入运营审核。",
         "display": "表单按订单关联、平台链接两步排列；底部保留取消与提交申请按钮；错误信息展示在表单底部或对应字段下方。",
-        "interaction": "点击取消、关闭按钮或遮罩关闭弹层；提交通过后关闭弹层并回到来源页面；提交中按钮禁用并显示“提交中”，避免重复点击。",
+        "interaction": "从页面入口打开弹层时不预先校验是否存在符合条件订单；点击取消、关闭按钮或遮罩关闭弹层；提交通过后关闭弹层并回到来源页面；提交中按钮禁用并显示“提交中”，避免重复点击。",
         "business": "订单资格、平台数量、链接有效性和同一订单唯一性均在提交前校验；审核结果在我的晒单中查看。",
         "state": "校验不通过时停留在弹层，保留已填内容并定位首个错误项；提交成功后表单清空，列表新增一条待审核记录；提交失败时按钮恢复可点并保留表单。",
         "exception": "必填缺失、链接无效、订单不可用或重复提交分别拦截；网络异常时提示“网络异常，请稍后重试”；服务提交失败时提示“提交失败，请稍后重试”。",
@@ -734,7 +775,7 @@ try{
       }
     },
     {
-      "id": 4,
+      "id": 5,
       "title": "订单类型与关联订单",
       "summary": "订单必选并限定可参与状态；含空态、不可选和错误提示",
       "target": "#anno-4",
@@ -743,14 +784,14 @@ try{
       "detail": {
         "feature": "把晒单内容与本人真实订单绑定，供运营核对订单资格与购物体验。",
         "display": "先在代购单、提包单之间切换；订单选择区域只展示当前类型下符合状态的订单，选中后展示订单编号、商品或合包信息、订单状态。",
-        "interaction": "切换订单类型时清空已选订单并重新拉取列表；点击订单条目完成选中，选择其他条目时替换原选择。",
-        "business": "代购单仅可选择已入库订单；提包单仅可选择已收货订单；运输中、待发货、已取消、全额退款以及已被其他晒单申请关联的订单不可选；同一订单全站只能关联一次，驳回后也不释放。",
-        "exception": "未选择订单时阻断提交，定位到订单区域并提示“请先选择关联订单”；当前类型没有可选订单时展示空态“暂无符合资格的订单，订单入库或收货后再来参与”；提交前若订单状态变化或已被关联，提示“该订单当前不可参与晒单，请重新选择”。",
+        "interaction": "切换订单类型时清空已选订单并重新拉取列表；点击订单条目完成选中，选择其他条目时替换原选择；已驳回记录重新提交时默认选中原订单。",
+        "business": "代购单仅可选择已入库订单；提包单仅可选择已收货订单；运输中、待发货、已取消、全额退款以及已被其他待审核或已通过晒单申请关联的订单不可选；已驳回记录可就原订单修改后重新提交。",
+        "exception": "未选择订单时阻断提交，定位到订单区域并提示“请先选择关联订单”；当前类型没有可选订单时下拉保持为空，不弹出资格提示；提交前若订单状态变化或已被关联，提示“该订单当前不可参与晒单，请重新选择”。",
         "copywriting": "订单不可用原因只说明业务状态，不暴露接口字段或技术错误码。"
       }
     },
     {
-      "id": 5,
+      "id": 6,
       "title": "平台与链接填写区",
       "summary": "至少一组平台链接，最多三组；含空值、格式、重复和上限提示",
       "target": "#anno-5",
@@ -759,7 +800,7 @@ try{
       "detail": {
         "feature": "记录作品发布平台和可访问链接，供审核打开内容核对真实性。",
         "display": "先选择发布平台，再填写该平台对应的作品链接；每组展示平台名称、链接输入和移除入口，同时记录已添加组数与上限。",
-        "interaction": "添加平台后生成对应链接行；输入内容时清除该行错误状态；移除平台时同时清除对应链接；达到上限后其余平台不可再添加。",
+        "interaction": "添加平台后生成对应链接行；输入内容时清除该行错误状态；移除平台时同时清除对应链接；达到上限后其余平台不可再添加；重新提交时带出原平台与链接供修改。",
         "business": "至少保留一组完整的平台与链接；最多三组；同一平台不可重复添加；链接必须是该平台公开可见的作品详情页，不能填写个人主页、商品页、购物车或无效短链；内容需与本人真实订单相关。",
         "state": "填写合法内容后清除对应行错误；提交失败或取消时保留已填内容，避免用户重新录入。",
         "exception": "未选择平台时提示“请先选择发布平台”；重复选择同一平台时提示“该平台已添加，请勿重复选择”；链接为空时定位到对应行并提示“请填写该平台的作品链接”；链接与平台不匹配或格式无效时提示“链接无效，请填写对应平台的完整帖子地址，不要填写主页或短链”；达到三组上限后提示“最多添加 3 组平台与链接”；重复粘贴同一链接时提示“该链接已填写，请勿重复粘贴”。",
@@ -767,7 +808,7 @@ try{
       }
     },
     {
-      "id": 6,
+      "id": 7,
       "title": "晒单记录列表",
       "summary": "记录卡片展示状态、奖励、驳回原因；空态、失败和重提规则",
       "target": "#list",
@@ -776,7 +817,7 @@ try{
       "detail": {
         "feature": "展示本人晒单申请、审核进度、驳回原因和奖励结果。",
         "display": "记录展示申请编号、提交时间、订单类型与编号、平台链接、奖励金额和当前状态；默认按提交时间倒序排列。",
-        "interaction": "点击记录打开详情；已驳回记录提供重新提交入口，重新提交时带出原订单与链接供修改；待审核记录不可就同一订单再次发起申请。",
+        "interaction": "点击记录打开详情；已驳回记录提供重新提交入口，重新提交时默认选中原订单，并带出原平台与链接供修改；待审核记录不可就同一订单再次发起申请。",
         "state": "待审核展示审核进度；已驳回展示驳回原因和修改后重提入口；已通过展示参与奖与追加奖励结果；链接可点击打开核对。",
         "exception": "当前页签无记录时展示空态“暂无这一类晒单”，并提供去提交入口；列表加载失败时展示“加载失败，请稍后重试”和重试按钮；帖子被删除、改为私密或权限不足时会在审核环节驳回，不在用户端自动更改订单状态。",
         "copywriting": "驳回原因按审核结论直白说明，例如“内容与关联订单不符，请核对后重新提交”。"
