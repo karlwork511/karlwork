@@ -1172,13 +1172,12 @@ body.locked{overflow:hidden}
           <li>FalconGoo 订单号</li>
           <li>社交媒体帖子链接</li>
           <li>发布平台</li>
-          <li>社交媒体账号 ID</li>
         </ul>
       </div>
 
       <div class="step">
         <h3>审核通过，领取奖励</h3>
-        <p>运营会人工核对链接内容与账号公开状态。</p>
+        <p>运营会人工核对链接内容与帖子公开可见性。</p>
         <ul>
           <li>审核进度在「我的晒单」查看</li>
         </ul>
@@ -1391,15 +1390,6 @@ body.locked{overflow:hidden}
         <div class="links-empty" id="linksEmpty">先选平台，一个平台对应 1 条分享链接，最多 3 条</div>
       </div>
 
-      <!-- 3 社媒账号 -->
-      <div class="fstep">
-        <div class="fstep-h">
-          <span class="no">3</span><span class="lb">社交媒体账号 ID</span><span class="req">必填</span>
-        </div>
-        <input type="text" class="inp" id="acct" placeholder="@your_handle" autocomplete="off">
-        <div class="fhint">审核期间该账号需保持公开；如多平台使用同一账号，填一个即可。</div>
-      </div>
-
       <div class="ferr" id="applyErr"></div>
     </div>
 
@@ -1559,7 +1549,7 @@ body.locked{overflow:hidden}
   });
 
   /* ---------- 表单状态 ---------- */
-  var fs = { type:'self', order:null, picked:[], links:{}, acct:'' };
+  var fs = { type:'self', order:null, picked:[], links:{} };
 
   var pkBtn = $('#pkBtn'), pkPanel = $('#pkPanel'), pkCur = $('#pkCur');
 
@@ -1721,10 +1711,9 @@ body.locked{overflow:hidden}
   }
 
   function resetForm(){
-    fs = { type:'self', order:null, picked:[], links:{}, acct:'' };
+    fs = { type:'self', order:null, picked:[], links:{} };
     $('#otype').dataset.type = 'self';
     $$('#otype button').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.ot === 'self')); });
-    $('#acct').value = '';
     setPkBtn(); renderPicked(); renderPlats(); renderLinks(); showErr('');
     closePanel();
   }
@@ -1756,9 +1745,6 @@ body.locked{overflow:hidden}
       showErr('『' + bad + '』的链接无效：需填该平台的完整帖子地址（https:// 开头），不要填主页或短链。');
       return;
     }
-
-    var acct = $('#acct').value.trim();
-    if (!acct){ showErr('请填写社交媒体账号 ID，审核期间账号需保持公开。'); return; }
 
     closeOvl($('#applyOvl'));
     resetForm();
