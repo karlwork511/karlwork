@@ -3,7 +3,13 @@
     "id": "remote-area-fee",
     "name": "偏远地区收费 / 提包单优化",
     "desc": "PRD v1.25；覆盖偏远地区费规则、订单费用快照、Web/H5 运费与费用明细，以及后台提包单重量与费用。",
-    "docs": [],
+    "docs": [
+      {
+        "name": "需求文档 PRD v1.25（飞书）",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/WYjRdvbIso9j4Yxv6GocJd8QnTb",
+        "icon": "📄"
+      }
+    ],
     "groups": []
   },
   {
