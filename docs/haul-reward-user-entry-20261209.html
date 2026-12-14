@@ -114,6 +114,9 @@
     align-items:center;justify-content:center;z-index:100;padding:24px;
   }
   .mask.open{display:flex;}
+  #detailMask,#manageMask{opacity:1;pointer-events:auto;z-index:100}
+  #detailMask.open,#manageMask.open{display:flex}
+  #detailMask .modal,#manageMask .modal{opacity:1;pointer-events:auto;transform:none}
   .modal{
     width:min(680px,100%);max-height:86vh;display:flex;flex-direction:column;
     background:#fff;border-radius:12px;box-shadow:0 20px 48px rgba(15,23,42,.24);overflow:hidden;
@@ -1602,34 +1605,6 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
 </div>
 
 <!-- ==================== 标注数据（唯一数据源） ==================== -->
-
-<button class="fab" id="fabExpand">展开标注面板</button>
-
-<!-- 详情弹窗 -->
-<div class="mask" id="detailMask">
-  <div class="modal">
-    <div class="modal-head">
-      <span id="detailTitle"></span>
-      <button class="x" data-close="detailMask" aria-label="关闭">×</button>
-    </div>
-    <div class="modal-body" id="detailBody"></div>
-    <div class="modal-foot" id="detailFoot"></div>
-  </div>
-</div>
-
-<!-- 标注管理弹窗 -->
-<div class="mask" id="manageMask">
-  <div class="modal">
-    <div class="modal-head">
-      <span>标注管理</span>
-      <button class="x" data-close="manageMask" aria-label="关闭">×</button>
-    </div>
-    <div class="modal-body" id="manageBody"></div>
-    <div class="modal-foot">
-      <button class="btn" data-close="manageMask">关闭</button>
-    </div>
-  </div>
-</div>
 
 <script>
 (function(){
