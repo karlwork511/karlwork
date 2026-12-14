@@ -297,6 +297,28 @@
   </div>
 </div>
 
+<!-- 批量通过确认 -->
+<div class="mask" id="mBatch">
+  <div class="modal">
+    <div class="mh">批量通过确认<div class="spacer"></div><button class="x" onclick="closeM('mBatch')">×</button></div>
+    <div class="mb">
+      <dl class="kv">
+        <dt>已选笔数</dt><dd id="batchCount">0 笔</dd>
+        <dt>应发合计</dt><dd class="pay" id="batchSum">¥0.00</dd>
+      </dl>
+      <table class="list" style="margin-top:12px">
+        <thead><tr><th>子单号</th><th>用户（昵称 / ID）</th><th>应发金额</th></tr></thead>
+        <tbody id="batchRows"></tbody>
+      </table>
+      <div class="banner" style="margin:12px 0 0"><span class="ic">!</span><div>逐笔调用入账接口并逐笔写余额变动单号，成功后逐笔触发到账通知；<b>打款不可撤销</b>。任一笔失败仅该笔保持待审核并单独提示，不影响其余笔，不做整体回滚。</div></div>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="closeM('mBatch')">取消</button>
+      <button class="btn primary" onclick="confirmBatch()">确认批量通过</button>
+    </div>
+  </div>
+</div>
+
 <!-- 财务驳回 -->
 <div class="mask" id="mRej">
   <div class="modal narrow">
@@ -384,8 +406,8 @@ var ANNOS = [
     target:"#anno-8",
     detail:{
       feature:"财务每天几十笔小额，逐笔点太慢。",
-      display:"列表首列为勾选框，仅「待审核」行可勾选；筛选区右侧「批量通过」，旁边实时显示已选笔数与合计金额，未勾选时按钮只提示先选择。",
-      business:"批量只处理「待审核」，已驳回与已打款不在勾选范围；逐笔调用入账并逐笔写单号，任一笔失败单独提示且该笔保持待审核，不做整体回滚。",
+      display:"列表首列为勾选框，仅「待审核」行可勾选；筛选区右侧「批量通过」，旁边实时显示已选笔数与合计金额，未勾选时按钮只提示先选择；点击后弹出二次确认弹窗，展示已选笔数、应发合计与逐笔子单清单，底部「取消 / 确认批量通过」。",
+      business:"批量只处理「待审核」，已驳回与已打款不在勾选范围；确认后逐笔调用入账并逐笔写单号，任一笔失败单独提示且该笔保持待审核，不做整体回滚。",
       exception:"入账接口限流时按队列串行重试 3 次，仍失败则停止批量并提示剩余未处理笔数。"
     }
   },
@@ -450,9 +472,28 @@ function toggleAll(master){
   syncBatch();
 }
 function batchPass(){
-  var n=document.querySelectorAll('.rowcb:checked').length;
+  var cbs=document.querySelectorAll('.rowcb:checked');
+  var n=cbs.length;
   if(n===0){ toast('请先勾选需要批量通过的待审核行'); return; }
-  toast('已批量通过 '+n+' 笔，逐笔调用入账，失败单笔单独提示（演示）');
+  var sum=0, rows='';
+  cbs.forEach(function(c){
+    var tr=c.closest('tr');
+    var no=tr.querySelector('.c-no').textContent.trim();
+    var user=tr.querySelector('td:nth-child(4)').innerText.trim().replace(/\s*\n\s*/g,' · ');
+    var amt=tr.querySelector('.pay').textContent.trim();
+    sum+=parseFloat(c.getAttribute('data-amt')||'0');
+    rows+='<tr><td><div class="c-no">'+no+'</div></td><td>'+user+'</td><td class="pay">'+amt+'</td></tr>';
+  });
+  document.getElementById('batchCount').textContent=n+' 笔';
+  document.getElementById('batchSum').textContent='¥'+sum.toFixed(2);
+  document.getElementById('batchRows').innerHTML=rows;
+  openM('mBatch');
+}
+function confirmBatch(){
+  var n=document.getElementById('batchCount').textContent;
+  var sum=document.getElementById('batchSum').textContent;
+  closeM('mBatch');
+  toast('已批量通过 '+n+'，合计 '+sum+'；逐笔入账，失败单笔单独提示（演示）');
 }
 
 /* ---------- annotation panel ---------- */
