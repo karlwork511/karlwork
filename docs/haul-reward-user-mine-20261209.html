@@ -187,7 +187,8 @@
 
 
 :root{
-  --blue:#412FE8; --blue-soft:#EEECFF; --blue-line:#D8D3FF;
+  --blue:#412FE8; --blue-2:#4040FF; --blue-soft:#EEECFF; --blue-line:#D8D3FF;
+  --bg-soft:#F7F8FA;
   --orange:#FF8800; --orange-soft:#FFF4E5; --orange-ink:#B45C00;
   --ink:#1A1A1A; --ink-2:#3F4451; --ink-3:#6B7280; --muted:#8A90A0;
   --line:#E9EBF2; --line-2:#F1F2F7; --bg:#F6F7FB; --card:#FFFFFF;
@@ -416,6 +417,94 @@ body[data-end="app"] .phone{max-width:430px;margin:0 auto;box-shadow:0 0 0 1px r
 body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max-width:430px;}
 .anno-marker{z-index:9999;}
 
+/* 提交晒单弹窗：与活动入口页同一套交互样式 */
+.ovl{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(20,22,38,.52);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;
+}
+.ovl.on{opacity:1;visibility:visible}
+.mp{
+  width:100%;max-width:600px;max-height:calc(100vh - 48px);
+  background:#fff;border-radius:18px;
+  box-shadow:0 40px 90px -30px rgba(15,16,40,.5);
+  display:flex;flex-direction:column;overflow:hidden;
+  transform:translateY(10px) scale(.99);transition:transform .22s;
+}
+.ovl.on .mp{transform:none}
+.mp-h{flex:0 0 auto;padding:22px 26px 18px;border-bottom:1px solid var(--line-2);display:flex;align-items:flex-start;gap:14px;}
+.mp-h .ttl{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.4}
+.mp-h .sub{margin-top:6px;font-size:13px;color:var(--muted);line-height:1.65}
+.mp-x{margin-left:auto;flex:0 0 auto;width:32px;height:32px;border:none;border-radius:8px;background:var(--bg-soft);color:var(--ink-3);font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer;transition:.16s;font-family:inherit;}
+.mp-x:hover{background:#EDEFF3;color:var(--ink)}
+.mp-b{flex:1 1 auto;overflow-y:auto;padding:22px 26px 26px}
+.mp-f{flex:0 0 auto;padding:16px 26px;border-top:1px solid var(--line-2);background:#FCFCFD;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.mp-f .btn{height:44px;padding:0 22px;font-size:15px;border-radius:9px}
+.fstep{margin-bottom:26px}
+.fstep:last-child{margin-bottom:0}
+.fstep-h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.fstep-h .no{flex:0 0 auto;width:20px;height:20px;border-radius:5px;background:var(--blue-soft);color:var(--blue);font-size:11.5px;font-weight:800;display:grid;place-items:center;}
+.fstep-h .lb{font-size:14.5px;font-weight:700;color:var(--ink)}
+.fstep-h .req{font-size:11.5px;color:var(--orange);font-weight:600;margin-left:-3px}
+.fstep-h .cnt{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.otype{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:11px;background:var(--bg-soft);border:1px solid var(--line);margin-bottom:11px;}
+.otype .knob{position:absolute;top:4px;left:4px;height:calc(100% - 8px);width:calc(50% - 4px);background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(20,22,60,.1),0 0 0 1px rgba(65,47,232,.12);transition:transform .24s cubic-bezier(.4,1.2,.5,1);z-index:0;}
+.otype[data-type="parcel"] .knob{transform:translateX(100%)}
+.otype button{position:relative;z-index:1;height:38px;border:none;background:none;font-size:14px;font-weight:600;color:var(--ink-3);cursor:pointer;font-family:inherit;border-radius:8px;transition:color .18s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.otype button[aria-pressed="true"]{color:var(--blue)}
+.otype button .dotmark{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
+.picker{position:relative}
+.pk-btn{width:100%;min-height:54px;padding:10px 14px;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-family:inherit;transition:border-color .18s,box-shadow .18s;}
+.pk-btn:hover{border-color:rgba(65,47,232,.4)}
+.pk-btn[aria-expanded="true"]{border-color:var(--blue-2);box-shadow:0 0 0 3px rgba(65,47,232,.1)}
+.pk-btn .ph{font-size:14.5px;color:var(--muted)}
+.pk-btn .cur{min-width:0;flex:1}
+.pk-btn .cur .no2{display:block;font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pk-btn .cur .meta{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-btn .caret{flex:0 0 auto;color:var(--muted);transition:transform .2s}
+.pk-btn[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.pk-panel{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 48px -20px rgba(20,22,60,.28);max-height:286px;overflow-y:auto;padding:6px;display:none;}
+.pk-panel.on{display:block}
+.pk-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:8px;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit;}
+.pk-item:hover{background:var(--bg-soft)}
+.pk-item[aria-selected="true"]{background:var(--blue-soft)}
+.pk-item .k{flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:4px;background:#EEF0FF;color:var(--blue);}
+.pk-item .k.parcel{background:var(--orange-soft);color:#B45C00}
+.pk-item .body{min-width:0;flex:1}
+.pk-item .n{display:block;font-size:13.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-item .d{display:block;margin-top:2px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-item .amt{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pk-empty{padding:24px 16px 22px;text-align:center}
+.pk-empty svg{width:40px;height:40px;display:block;margin:0 auto 10px}
+.pk-empty .e1{font-size:13.5px;font-weight:700;color:var(--ink-2);line-height:1.5}
+.pk-empty .e2{margin-top:4px;font-size:12px;color:var(--muted);line-height:1.6}
+.pk-foot{padding:9px 4px 3px;margin-top:6px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted);line-height:1.6}
+.picked{margin-top:9px;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3);line-height:1.6;}
+.picked .ok{color:#12805A;font-weight:600}
+.picked .mono{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);font-size:12px;word-break:break-all}
+.picked .hint2{flex:1 1 100%;font-size:11.5px;color:var(--muted)}
+.plats{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.16s;}
+.pchip:hover{border-color:rgba(65,47,232,.4);color:var(--blue)}
+.pchip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff;}
+.pchip .idx{display:none;font-size:10.5px;font-weight:800;width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.24);place-items:center;}
+.pchip[aria-pressed="true"] .idx{display:grid}
+.links{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.links-empty{margin-top:14px;padding:16px;border:1px dashed var(--line);border-radius:10px;font-size:13px;color:var(--muted);text-align:center;background:#FCFCFD;}
+.lrow{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 12px;border:1px solid var(--line);border-radius:10px;background:#FCFCFD;}
+.lrow .pf{flex:0 0 auto;min-width:82px;font-size:12.5px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px;}
+.lrow .pf i{width:6px;height:6px;border-radius:2px;background:var(--blue);flex:0 0 auto}
+.lrow input{flex:1 1 auto;min-width:0;height:38px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;font-family:inherit;color:var(--ink);outline:none;transition:.16s;}
+.lrow input::placeholder{color:#B4B9C2}
+.lrow input:focus{border-color:var(--blue-2);box-shadow:0 0 0 3px rgba(65,47,232,.1)}
+.lrow .del{flex:0 0 auto;width:30px;height:30px;border:none;border-radius:7px;background:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;font-family:inherit;}
+.lrow .del:hover{background:#F0F2F6;color:#C0392B}
+.lrow.bad input{border-color:#E5A3A3;background:#FFFBFB}
+.ferr{margin-top:10px;padding:10px 12px;border-radius:8px;background:#FDF2F2;border:1px solid #F3C9C9;color:#A32B2B;font-size:13px;line-height:1.7;display:none;}
+.ferr.on{display:block}
+
 </style>
 </head>
 <body data-end="web">
@@ -564,36 +653,56 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
 
 <div class="mask" id="mask" onclick="closeAll()"></div>
 
-<!-- 提交晒单 -->
-<section class="modal" id="modalSubmit" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
-  <div class="mh">
-    <h3 id="submitTitle">提交晒单</h3>
-    <button class="x" onclick="closeAll()" aria-label="关闭">×</button>
-  </div>
-  <div class="mb">
-    <div class="fld" id="anno-5">
-      <label>关联订单 <span class="sub">仅已入库的代购单 / 已收货的提包单</span></label>
-      <select class="sel" id="orderSel">
-        <option value="">请选择订单</option>
-        <option value="代购单·FFGICJ261228791">代购单 · FFGICJ261228791（已入库）</option>
-        <option value="代购单·FFGICJ261201550">代购单 · FFGICJ261201550（已入库）</option>
-        <option value="提包单·B20261118061233AA81F2C0D9">提包单 · B20261118061233AA81F2C0D9（已收货）</option>
-      </select>
-      <div class="err" id="orderErr"></div>
-    </div>
-    <div class="fld" id="anno-6">
-      <label>分享的平台与链接 <span class="sub">最多 3 组</span></label>
-      <div id="linkBox"></div>
-      <button class="addmore" id="addBtn" onclick="addLink()">＋ 再加一组</button>
-      <div class="err" id="linkErr"></div>
+<!-- 提交晒单：与活动入口网页版弹窗一致 -->
+<div class="ovl" id="modalSubmit" aria-hidden="true">
+  <div class="mp" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+    <div class="mp-h">
+      <div>
+        <div class="ttl" id="submitTitle">晒单申请</div>
+        <div class="sub">关联一笔已入库的代购单或已收货的提包单，提交你在社媒发布的分享链接即可。</div>
+      </div>
+      <button type="button" class="mp-x" data-close-submit aria-label="关闭">×</button>
     </div>
 
+    <div class="mp-b">
+      <div class="fstep" id="anno-5">
+        <div class="fstep-h">
+          <span class="no">1</span><span class="lb">关联订单</span><span class="req">必选</span>
+        </div>
+        <div class="otype" data-type="self" id="otype" role="group" aria-label="订单类型">
+          <span class="knob" aria-hidden="true"></span>
+          <button type="button" data-ot="self" aria-pressed="true"><span class="dotmark"></span>代购订单</button>
+          <button type="button" data-ot="parcel" aria-pressed="false"><span class="dotmark"></span>提包单</button>
+        </div>
+        <div class="picker" id="picker">
+          <button type="button" class="pk-btn" id="pkBtn" aria-expanded="false" aria-haspopup="listbox">
+            <span class="cur" id="pkCur"><span class="ph">选择代购订单</span></span>
+            <svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+          <div class="pk-panel" id="pkPanel" role="listbox" aria-label="订单列表"></div>
+        </div>
+        <div class="picked" id="picked"></div>
       </div>
-  <div class="mf">
-    <button class="btn" onclick="closeAll()">取消</button>
-    <button class="btn primary" onclick="submitApply()">提交申请</button>
+
+      <div class="fstep" id="anno-6">
+        <div class="fstep-h">
+          <span class="no">2</span><span class="lb">分享平台与链接</span><span class="req">必选</span>
+          <span class="cnt" id="platCnt">0 / 3</span>
+        </div>
+        <div class="plats" id="plats"></div>
+        <div class="links" id="links"></div>
+        <div class="links-empty" id="linksEmpty">先选平台，一个平台对应 1 条分享链接，最多 3 条</div>
+      </div>
+
+      <div class="ferr" id="submitErr"></div>
+    </div>
+
+    <div class="mp-f">
+      <button type="button" class="btn" data-close-submit>取消</button>
+      <button type="button" class="btn primary" id="submitApplyBtn">提交申请</button>
+    </div>
   </div>
-</section>
+</div>
 
 <!-- 详情抽屉 -->
 <section class="drawer" id="drawerDetail" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
@@ -834,52 +943,208 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
     show('drawerDetail');
   }
 
-  /* ---- 提交弹窗 ---- */
-  var PLATFORMS = ['Instagram','Facebook','Reddit','TikTok','VK','YouTube','X','Pinterest'];
-  var linkCount = 0;
-  function linkRowHtml(){
-    return '<div class="linkrow">'
-      + '<select class="sel">' + PLATFORMS.map(function(p){ return '<option>' + p + '</option>'; }).join('') + '</select>'
-      + '<input class="inp" type="url" placeholder="粘贴作品链接 https://">'
-      + '<button class="del" onclick="delLink(this)" aria-label="删除这组">×</button>'
-      + '</div>';
+  /* ---- 提交弹窗：与活动入口网页版同一套表单 ---- */
+  var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var TYPE = {
+    self:   {label:'代购订单', tag:'代购单', cls:''},
+    parcel: {label:'提包单',   tag:'提包单', cls:'parcel'}
+  };
+  var ORDER_RULE = {
+    self:   {st:'已入库', name:'已入库的代购订单', tip:'仅展示已入库的代购订单，包裹还在路上的订单入库后再来关联。'},
+    parcel: {st:'已收货', name:'已收货的提包单',   tip:'仅展示已收货的提包单，包裹签收后再来关联。'}
+  };
+  var ORDERS = {
+    self: [
+      {id:'FFGICJ261228791', d:'泡泡玛特 SKULLPANDA 系列 ×2', amt:'¥486.00', st:'已入库'},
+      {id:'FFGICJ261214382', d:'闲鱼 · 中古 LV Speedy 手袋',  amt:'¥3,200.00', st:'已入库'},
+      {id:'FFGICJ261201550', d:'淘宝 · 汉服套装 1 套',        amt:'¥268.00',   st:'已入库'},
+      {id:'FFGICJ261230016', d:'京东 · 小家电组合',           amt:'¥399.00',   st:'待发货'}
+    ],
+    parcel: [
+      {id:'B20261129092005DDC67C9414', d:'合包 6 件 · 2.35 kg · 澳洲专线', amt:'¥412.00', st:'已收货'},
+      {id:'B20261118061233AA81F2C0D9', d:'合包 3 件 · 1.02 kg · 台湾专线', amt:'¥168.00', st:'已收货'},
+      {id:'B20261201093011BB0E4F2A77', d:'合包 2 件 · 0.84 kg · 日本专线', amt:'¥196.00', st:'运输中'}
+    ]
+  };
+  var PLATFORMS = [
+    {n:'Facebook',  host:['facebook.com'],            ph:'https://www.facebook.com/.../posts/...'},
+    {n:'Instagram', host:['instagram.com'],           ph:'https://www.instagram.com/p/...'},
+    {n:'Reddit',    host:['reddit.com'],              ph:'https://www.reddit.com/r/.../comments/...'},
+    {n:'TikTok',    host:['tiktok.com'],              ph:'https://www.tiktok.com/@you/video/...'},
+    {n:'VKontakte', host:['vk.com'],                  ph:'https://vk.com/wall-000000_0000'},
+    {n:'YouTube',   host:['youtube.com','youtu.be'],  ph:'https://www.youtube.com/watch?v=...'},
+    {n:'X',         host:['x.com','twitter.com'],     ph:'https://x.com/you/status/...'},
+    {n:'Pinterest', host:['pinterest.com'],           ph:'https://www.pinterest.com/pin/...'}
+  ];
+  var MAXLINK = 3;
+  var fs = { type:'self', order:null, picked:[], links:{} };
+  var pkBtn = document.getElementById('pkBtn'), pkPanel = document.getElementById('pkPanel'), pkCur = document.getElementById('pkCur');
+
+  function orderById(t, id){
+    var list = ORDERS[t] || [];
+    for (var i=0;i<list.length;i++) if (list[i].id === id) return list[i];
+    return null;
   }
-  window.addLink = function(){
-    if (linkCount >= 3){ toast('最多 3 组平台与链接'); return; }
-    linkCount++;
-    document.getElementById('linkBox').insertAdjacentHTML('beforeend', linkRowHtml());
-    document.getElementById('addBtn').disabled = linkCount >= 3;
-  };
-  window.delLink = function(btn){
-    var rows = document.querySelectorAll('#linkBox .linkrow');
-    if (rows.length <= 1){ toast('至少保留 1 组'); return; }
-    btn.closest('.linkrow').remove();
-    linkCount--;
-    document.getElementById('addBtn').disabled = false;
-  };
-  window.openSubmit = function(){
-    document.getElementById('orderErr').textContent = '';
-    document.getElementById('linkErr').textContent = '';
-    if (!document.querySelectorAll('#linkBox .linkrow').length){ linkCount = 0; window.addLink(); }
-    show('modalSubmit');
-    setTimeout(function(){ document.getElementById('orderSel').focus(); }, 120);
-  };
-  window.submitApply = function(){
-    var order = document.getElementById('orderSel').value;
-    var oErr = document.getElementById('orderErr'), lErr = document.getElementById('linkErr');
-    oErr.textContent = ''; lErr.textContent = '';
-    if (!order){ oErr.textContent = '请先选择关联订单'; toast('请先选择关联订单'); return; }
-    var inputs = document.querySelectorAll('#linkBox .linkrow input');
-    var filled = [];
-    for (var i = 0; i < inputs.length; i++){
-      var v = inputs[i].value.trim();
-      if (v) filled.push(v);
-      else if (i === 0){ lErr.textContent = '请粘贴第 1 组的作品链接'; toast('请粘贴作品链接'); return; }
+  function renderPicked(){
+    var box = document.getElementById('picked');
+    if (!fs.order){ box.innerHTML = '<span>' + ORDER_RULE[fs.type].tip + '</span>'; return; }
+    var o = orderById(fs.type, fs.order);
+    var tag = TYPE[fs.type].tag;
+    box.innerHTML = '<span class="ok">已关联 ' + esc(tag) + '</span>'
+      + '<span class="mono">' + esc(o.id) + '</span>'
+      + '<span>· ' + esc(o.st) + '</span>'
+      + '<span class="hint2">同一订单全站只能关联一次；已取消或全额退款的订单不可用。</span>';
+  }
+  function setPkBtn(){
+    if (!fs.order){
+      pkCur.innerHTML = '<span class="ph">请选择' + ORDER_RULE[fs.type].name + '</span>';
+      return;
     }
-    if (!filled.length){ lErr.textContent = '请粘贴作品链接'; return; }
-    closeAll();
-    toast('已提交，待审核（' + filled.length + ' 组链接）');
+    var o = orderById(fs.type, fs.order);
+    pkCur.innerHTML = '<span class="no2">' + esc(o.id) + '</span>'
+      + '<span class="meta">' + esc(o.d) + ' · ' + esc(o.amt) + ' · ' + esc(o.st) + '</span>';
+  }
+  function renderPanel(){
+    var rule = ORDER_RULE[fs.type];
+    var all = ORDERS[fs.type] || [];
+    var list = all.filter(function(o){ return o.st === rule.st; });
+    var html = list.map(function(o){
+      return '<button type="button" class="pk-item" role="option" data-oid="' + esc(o.id) + '" aria-selected="' + (fs.order === o.id) + '">'
+        + '<span class="k ' + TYPE[fs.type].cls + '">' + TYPE[fs.type].tag + '</span>'
+        + '<span class="body"><span class="n">' + esc(o.id) + '</span><span class="d">' + esc(o.d) + ' · ' + esc(o.st) + '</span></span>'
+        + '<span class="amt">' + esc(o.amt) + '</span>'
+        + '</button>';
+    }).join('');
+    if (!html){
+      pkPanel.innerHTML = '<div class="pk-empty">'
+        + '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 16l16-8 16 8-16 8-16-8z" fill="none" stroke="#C7CBD6" stroke-width="2" stroke-linejoin="round"/>'
+        + '<path d="M8 16v16l16 8 16-8V16M24 24v16" fill="none" stroke="#C7CBD6" stroke-width="2" stroke-linejoin="round"/></svg>'
+        + '<p class="e1">您还没有' + rule.name + '</p><p class="e2">不要忘记收到包裹后分享晒单哦</p></div>';
+      return;
+    }
+    pkPanel.innerHTML = html + '<div class="pk-foot">' + rule.tip + '</div>';
+  }
+  function openPanel(){ pkPanel.classList.add('on'); pkBtn.setAttribute('aria-expanded','true'); }
+  function closePanel(){ pkPanel.classList.remove('on'); pkBtn.setAttribute('aria-expanded','false'); }
+  pkBtn.addEventListener('click', function(){
+    if (pkPanel.classList.contains('on')) { closePanel(); return; }
+    renderPanel(); openPanel();
+  });
+  pkPanel.addEventListener('click', function(e){
+    var it = e.target.closest('.pk-item');
+    if (!it) return;
+    fs.order = it.dataset.oid;
+    setPkBtn(); renderPicked(); closePanel();
+  });
+  document.addEventListener('click', function(e){
+    if (!e.target.closest('#picker')) closePanel();
+  });
+  $$('#otype button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var t = b.dataset.ot;
+      if (t === fs.type) return;
+      fs.type = t; fs.order = null;
+      document.getElementById('otype').dataset.type = t;
+      $$('#otype button').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.ot === t)); });
+      setPkBtn(); renderPicked(); renderPanel(); openPanel();
+    });
+  });
+
+  function renderPlats(){
+    document.getElementById('plats').innerHTML = PLATFORMS.map(function(p){
+      var i = fs.picked.indexOf(p.n);
+      var on = i > -1;
+      return '<button type="button" class="pchip" data-p="' + p.n + '" aria-pressed="' + on + '">'
+        + (on ? '<span class="idx">' + (i+1) + '</span>' : '') + p.n + '</button>';
+    }).join('');
+    document.getElementById('platCnt').textContent = fs.picked.length + ' / ' + MAXLINK;
+  }
+  function renderLinks(){
+    var box = document.getElementById('links'), empty = document.getElementById('linksEmpty');
+    if (!fs.picked.length){ box.innerHTML = ''; empty.style.display = ''; return; }
+    empty.style.display = 'none';
+    box.innerHTML = fs.picked.map(function(n){
+      var p = PLATFORMS.filter(function(x){ return x.n === n; })[0];
+      return '<div class="lrow" data-row="' + n + '">'
+        + '<span class="pf"><i></i>' + p.n + '</span>'
+        + '<input type="url" inputmode="url" data-p="' + n + '" placeholder="' + esc(p.ph) + '" value="' + esc(fs.links[n] || '') + '">'
+        + '<button type="button" class="del" data-del="' + n + '" aria-label="移除 ' + p.n + '">×</button>'
+        + '</div>';
+    }).join('');
+  }
+  document.getElementById('plats').addEventListener('click', function(e){
+    var b = e.target.closest('.pchip');
+    if (!b) return;
+    var n = b.dataset.p, i = fs.picked.indexOf(n);
+    if (i > -1){ fs.picked.splice(i,1); delete fs.links[n]; }
+    else {
+      if (fs.picked.length >= MAXLINK){ toast('最多选择 ' + MAXLINK + ' 个平台'); return; }
+      fs.picked.push(n); fs.links[n] = fs.links[n] || '';
+    }
+    renderPlats(); renderLinks();
+  });
+  document.getElementById('links').addEventListener('input', function(e){
+    var inp = e.target;
+    if (inp.tagName !== 'INPUT') return;
+    fs.links[inp.dataset.p] = inp.value;
+    inp.closest('.lrow').classList.remove('bad');
+  });
+  document.getElementById('links').addEventListener('click', function(e){
+    var d = e.target.closest('[data-del]');
+    if (!d) return;
+    var n = d.dataset.del, i = fs.picked.indexOf(n);
+    if (i > -1){ fs.picked.splice(i,1); delete fs.links[n]; }
+    renderPlats(); renderLinks();
+  });
+
+  function hostOk(u, hosts){
+    var url;
+    try { url = new URL(u); } catch(e){ return false; }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    var h = url.hostname.toLowerCase();
+    return hosts.some(function(x){ return h === x || h.slice(-(x.length+1)) === '.' + x; });
+  }
+  function showSubmitErr(msg){
+    var el = document.getElementById('submitErr');
+    if (!msg){ el.classList.remove('on'); el.textContent = ''; return; }
+    el.textContent = msg; el.classList.add('on');
+  }
+  function resetForm(){
+    fs = { type:'self', order:null, picked:[], links:{} };
+    document.getElementById('otype').dataset.type = 'self';
+    $$('#otype button').forEach(function(x){ x.setAttribute('aria-pressed', String(x.dataset.ot === 'self')); });
+    setPkBtn(); renderPicked(); renderPlats(); renderLinks(); showSubmitErr(''); closePanel();
+  }
+  window.openSubmit = function(){
+    resetForm();
+    show('modalSubmit');
   };
+  document.addEventListener('click', function(e){
+    if (e.target.closest('[data-close-submit]')) closeAll();
+  });
+  document.getElementById('submitApplyBtn').addEventListener('click', function(){
+    if (!fs.order){ showSubmitErr('请先关联一笔订单：先切换代购单 / 提包单，再从列表中选择。'); return; }
+    if (!fs.picked.length){ showSubmitErr('请至少选择一个发布平台，并填写对应的分享链接。'); return; }
+    var bad = null;
+    fs.picked.forEach(function(n){
+      var u = (fs.links[n] || '').trim();
+      var p = PLATFORMS.filter(function(x){ return x.n === n; })[0];
+      if (!u || !hostOk(u, p.host)) bad = bad || n;
+    });
+    if (bad){
+      $$('#links .lrow').forEach(function(row){
+        var n = row.dataset.row, u = (fs.links[n] || '').trim();
+        var p = PLATFORMS.filter(function(x){ return x.n === n; })[0];
+        row.classList.toggle('bad', !u || !hostOk(u, p.host));
+      });
+      showSubmitErr('『' + bad + '』的链接无效：需填该平台的完整帖子地址（https:// 开头），不要填主页或短链。');
+      return;
+    }
+    closeAll();
+    resetForm();
+    toast('已提交，审核进度与结果可在「我的晒单」查看');
+  });
+  renderPlats(); renderLinks(); setPkBtn(); renderPicked();
 
   function show(id){
     document.getElementById('mask').classList.add('on');
@@ -969,7 +1234,7 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
       "type": "field",
       "detail": {
         "feature": "把晒单内容与真实订单绑定，供运营核对购物体验是否真实。",
-        "display": "代购单仅展示已入库订单，提包单仅展示已收货订单；切换类型后订单下拉列表同步刷新。",
+        "display": "代购单仅展示已入库订单，提包单仅展示已收货订单；切换类型后订单选择面板同步刷新。",
         "business": "运输中、已取消、全额退款以及已被其他申请关联的订单不可选择。"
       }
     },
@@ -982,7 +1247,7 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
       "type": "field",
       "detail": {
         "feature": "用户选择发布平台并粘贴对应作品链接，运营据此打开内容核对。",
-        "display": "最多填写三组平台与链接，每组由平台下拉和链接输入组成，可新增或删除。",
+        "display": "最多选择三个发布平台；点选平台后填写对应作品链接，可再次点选平台移除该组。",
         "business": "链接需与所选平台对应；提交前至少保留一组有效平台与链接。",
         "copywriting": "空链接提示需说明需要粘贴作品地址，不出现技术字段名。"
       }
