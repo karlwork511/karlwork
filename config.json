@@ -38,6 +38,11 @@
             "name": "H5 提交包裹·运费明细",
             "file": "docs/submit-parcel-h5-remote-fee-v2.html",
             "icon": "📱"
+          },
+          {
+            "name": "H5 包裹详情·费用构成",
+            "file": "docs/parcel-detail-h5-fee-v1.html",
+            "icon": "📱"
           }
         ]
       }
