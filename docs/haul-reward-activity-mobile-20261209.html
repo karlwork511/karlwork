@@ -309,6 +309,34 @@ button{font-family:inherit;cursor:pointer}
 .btm .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 8px 20px rgba(65,47,232,.24)}
 .btm .btn:active{opacity:.9}
 
+/* 页内提交晒单弹层 */
+.mask{position:fixed;inset:0;background:rgba(17,24,39,.45);opacity:0;pointer-events:none;transition:.2s;z-index:40;display:none;padding:0;}
+.mask.on{display:block;opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-radius:18px 18px 0 0;
+  transform:translateY(102%);transition:transform .26s cubic-bezier(.22,.61,.36,1);
+  max-height:86vh;display:flex;flex-direction:column;max-width:430px;margin:0 auto}
+.sheet.on{transform:translateY(0)}
+.sheet .handle{width:36px;height:4px;border-radius:2px;background:#e5e7eb;margin:8px auto 0}
+.sheet .sh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px}
+.sheet .sh h3{margin:0;font-size:15px}
+.sheet .sb{overflow-y:auto;padding:4px 14px 8px;flex:1}
+.sheet .sf{padding:12px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:10px}
+.sheet .sf .btn{flex:1;height:44px;border-radius:12px;font-size:15px}
+.btn.ghost{background:#f3f4f6;color:var(--ink-2);border-color:var(--line);}
+.fld{margin-bottom:12px}
+.fld label{display:block;font-size:12px;color:var(--ink-3);margin-bottom:6px}
+.fld select,.fld input{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;background:#fafbfc;
+  font-family:inherit;font-size:14px;color:var(--ink);padding:0 12px;outline:none}
+.fld input:focus,.fld select:focus{border-color:var(--brand);background:#fff}
+.linkrow{display:flex;gap:8px;margin-bottom:8px}
+.linkrow select{flex:0 0 38%;height:44px;border:1px solid var(--line);border-radius:12px;background:#fafbfc;font-family:inherit;font-size:13px;padding:0 8px}
+.linkrow input{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;background:#fafbfc;font-family:inherit;font-size:13px;padding:0 12px;min-width:0}
+.addmore{display:flex;align-items:center;gap:6px;height:40px;color:var(--brand);font-size:13px;background:none;border:0;padding:0}
+.addmore[disabled]{color:var(--ink-3)}
+.otype{display:flex;gap:6px;background:#f2f3f6;border-radius:12px;padding:4px;margin-bottom:10px}
+.otype button{flex:1;height:38px;border:0;background:transparent;border-radius:9px;font-family:inherit;font-size:13px;font-weight:500;color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.otype button.on{background:var(--brand-soft);color:var(--brand);font-weight:600}
+
 .foot{padding:22px 16px 8px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.8}
 
 .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);background:rgba(21,22,28,.92);color:#fff;font-size:13px;
@@ -526,8 +554,8 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
 </div>
 
 <div class="btm" id="anno-6">
-  <a class="btn" href="haul-reward-user-mine-mobile-20261209.html">我的晒单</a>
-  <a class="btn primary" href="haul-reward-user-mine-mobile-20261209.html" id="goApply">立即参与 →</a>
+  <button type="button" class="btn" onclick="location.href='haul-reward-user-mine-mobile-20261209.html'">我的晒单</button>
+  <button type="button" class="btn primary" id="goApply" onclick="openSubmit()">立即参与 →</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -549,6 +577,44 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
     </aside>
   </main>
 </div>
+
+<!-- 页内提交晒单弹层：不跳转我的晒单页 -->
+<div class="mask" id="mask" onclick="closeAll()"></div>
+<section class="sheet" id="sheetSubmit" aria-hidden="true">
+  <div class="handle"></div>
+  <div class="sh"><h3>提交晒单</h3>
+    <button class="iconbtn" onclick="closeAll()" aria-label="关闭">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="sb">
+    <div class="fld">
+      <label>关联订单（已入库 / 已收货）</label>
+      <div class="otype" id="orderType">
+        <button type="button" data-ot="self" class="on" aria-pressed="true">代购单</button>
+        <button type="button" data-ot="parcel" aria-pressed="false">提包单</button>
+      </div>
+      <select id="orderSel"></select>
+    </div>
+    <div class="fld">
+      <label>分享的平台与链接（最多 3 组）</label>
+      <div id="linkBox">
+        <div class="linkrow">
+          <select><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Reddit</option><option>X</option><option>Facebook</option><option>Pinterest</option><option>VK</option></select>
+          <input type="url" placeholder="粘贴作品链接">
+        </div>
+      </div>
+      <button class="addmore" id="addBtn" onclick="addLink()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        再加一组
+      </button>
+    </div>
+  </div>
+  <div class="sf">
+    <button class="btn ghost" onclick="closeAll()">取消</button>
+    <button class="btn primary" onclick="submitApply()">提交申请</button>
+  </div>
+</section>
 
 <button class="fab" id="fabExpand">展开标注面板</button>
 
@@ -625,10 +691,74 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
     });
   });
 
-  /* 从活动页进入「我的晒单」时默认落在全部页签，并提示提交入口 */
-  document.getElementById('goApply').addEventListener('click', function(){
-    try { sessionStorage.setItem('haul:openSubmit', '1'); } catch(e){}
+  var linkCount = 1;
+  var orderType = 'self';
+  var ORDER_POOL = {
+    self: [
+      {id:'FFGICJ261228791', label:'代购单 · FFGICJ261228791（已入库）'},
+      {id:'FFGICJ261201550', label:'代购单 · FFGICJ261201550（已入库）'}
+    ],
+    parcel: [
+      {id:'B20261118061233AA81F2C0D9', label:'提包单 · B20261118061233AA81F2C0D9（已收货）'}
+    ]
+  };
+
+  function renderOrderOptions(){
+    var sel = document.getElementById('orderSel');
+    sel.innerHTML = '<option value="">请选择订单</option>' +
+      ORDER_POOL[orderType].map(function(o){ return '<option value="'+o.id+'">'+o.label+'</option>'; }).join('');
+  }
+  function switchOrderType(ot){
+    orderType = ot;
+    document.querySelectorAll('#orderType button').forEach(function(b){
+      var on = b.dataset.ot === ot;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    });
+    renderOrderOptions();
+  }
+  document.getElementById('orderType').addEventListener('click', function(e){
+    var b = e.target.closest('button');
+    if(b) switchOrderType(b.dataset.ot);
   });
+
+  function addLink(){
+    if(linkCount >= 3){ toast('最多 3 组平台与链接'); return; }
+    linkCount++;
+    var row = document.createElement('div');
+    row.className = 'linkrow';
+    row.innerHTML = '<select><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Reddit</option><option>X</option><option>Facebook</option><option>Pinterest</option><option>VK</option></select><input type="url" placeholder="粘贴作品链接">';
+    document.getElementById('linkBox').appendChild(row);
+    document.getElementById('addBtn').disabled = linkCount >= 3;
+  }
+
+  function show(id){
+    document.getElementById('mask').classList.add('on');
+    var sheet = document.getElementById(id);
+    sheet.classList.add('on');
+    sheet.setAttribute('aria-hidden', 'false');
+  }
+  window.closeAll = function(){
+    document.getElementById('mask').classList.remove('on');
+    document.querySelectorAll('.sheet').forEach(function(s){
+      s.classList.remove('on');
+      s.setAttribute('aria-hidden', 'true');
+    });
+  };
+  window.openSubmit = function(){
+    document.getElementById('addBtn').disabled = linkCount >= 3;
+    show('sheetSubmit');
+  };
+  window.submitApply = function(){
+    var order = document.getElementById('orderSel').value;
+    if(!order){ toast('请先选择关联订单'); return; }
+    var link = document.querySelector('#linkBox input').value.trim();
+    if(!link){ toast('请粘贴作品链接'); return; }
+    closeAll();
+    toast('已提交，待审核（演示）');
+  };
+
+  renderOrderOptions();
 })();
 </script>
 
@@ -641,13 +771,13 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
     {
       "id": 1,
       "title": "页面总说明",
-      "summary": "手机端活动介绍页：说明奖励、流程、参与要求，并引导进入我的晒单",
+      "summary": "手机端活动介绍页：说明奖励、流程、参与要求，并在页内发起申请",
       "target": "",
       "showMarker": false,
       "type": "overview",
       "detail": {
-        "feature": "用户在手机端了解活动奖励、参与步骤、内容要求、话题平台和创作灵感，再进入申请入口。",
-        "business": "本页不直接提交申请；提交动作在我的晒单页面完成。"
+        "feature": "用户在手机端了解活动奖励、参与步骤、内容要求、话题平台和创作灵感，再从本页发起申请。",
+        "business": "用户可在活动页直接打开提交弹层；申请进度与审核结果在我的晒单页面查看。"
       }
     },
     {
@@ -704,14 +834,27 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
     {
       "id": 6,
       "title": "底部固定操作条",
-      "summary": "进入我的晒单或立即参与",
+      "summary": "查看我的晒单或在本页发起申请",
       "target": "#anno-6",
       "showMarker": true,
       "type": "interaction",
       "detail": {
         "feature": "在页面底部提供两个常驻入口，方便用户随时查看记录或开始参与。",
-        "interaction": "点击我的晒单进入记录页；点击立即参与跳转到我的晒单并自动准备打开提交弹层。",
+        "interaction": "点击我的晒单进入记录页；点击立即参与不跳转页面，直接在活动页底部打开提交弹层。",
         "copywriting": "按钮措辞区分查看已有记录与发起新申请，不重复堆砌相同动作。"
+      }
+    },
+    {
+      "id": 7,
+      "title": "提交晒单弹层",
+      "summary": "在活动页内完成订单关联与分享链接提交",
+      "target": "#sheetSubmit",
+      "showMarker": true,
+      "type": "interaction",
+      "detail": {
+        "feature": "弹层承接订单类型切换、订单选择、平台与链接填写，最多支持三组。",
+        "interaction": "点取消、关闭按钮或遮罩可关闭弹层并返回活动页；校验通过后提交申请，结果回到我的晒单查看。",
+        "business": "仅已入库代购单或已收货提包单可关联；帖子需保持公开可见，供审核核对内容。"
       }
     }
   ]
