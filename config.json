@@ -10,7 +10,18 @@
         "icon": "📄"
       }
     ],
-    "groups": []
+    "groups": [
+      {
+        "title": "原型",
+        "pages": [
+          {
+            "name": "偏远地区收费规则维护",
+            "file": "docs/remote-area-rule-admin-v116.html",
+            "icon": "⚙️"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "haul-review-reward",
