@@ -809,15 +809,22 @@
       </table>
 
       <div style="margin:14px 0 0">
+        <div class="fg">
+          <label>审核结论</label>
+          <div class="seg" id="rvSeg">
+            <button type="button" class="on" data-mode="pass" onclick="setRvMode('pass')">通过</button>
+            <button type="button" data-mode="reject" onclick="setRvMode('reject')">驳回</button>
+          </div>
+        </div>
         <div class="fg" id="rv-amt">
           <label>奖励金额（默认读取规则配置的基础奖励）</label>
           <div class="unit"><input type="number" id="rvAmount" value="20" min="0" max="120" style="width:120px"><span class="u">元</span></div>
           <div class="tip">默认带出「规则配置 › 基础奖励金额」，本次可按内容质量改高或改低；实际发放与流水、导出均以该输入值为准</div>
         </div>
         <div class="fg" id="rv-reject" hidden>
-          <label>驳回原因</label>
-          <textarea placeholder="例如：视频时长 12 秒，低于 15 秒要求，请补充后重新提交"></textarea>
-          <div class="tip">选填；填写后展示在用户端「已驳回」状态下方，不进入内部备注</div>
+          <label>驳回原因<em style="color:#dc2626">*</em></label>
+          <textarea id="rvReason" placeholder="例如：视频时长 12 秒，低于 15 秒要求，请补充后重新提交"></textarea>
+          <div class="tip">必填；填写后展示在用户端「已驳回」状态下方，不进入内部备注</div>
         </div>
         <div class="fg" id="rv-note">
           <label>审核备注（用户端可见）</label>
@@ -830,8 +837,7 @@
     </div>
     <div class="modal-foot">
       <button class="btn" data-close="reviewMask">取消</button>
-      <button class="btn danger" id="rvBtnReject" onclick="rvReject()">驳回</button>
-      <button class="btn primary" id="rvBtnPass" onclick="toast('已通过，按填写的奖励金额生成待审核记录并提交至营销费用审核（演示）')">通过</button>
+      <button class="btn primary" id="rvBtnConfirm" onclick="rvConfirm()">确定</button>
     </div>
   </div>
 </div>
@@ -1200,15 +1206,15 @@
     },
     {
       "id": 13,
-      "title": "审核弹窗新增：奖励金额 / 订单实付 / 用户语言",
-      "summary": "奖励金额默认读取基础奖励，可本次改写；另带出订单实付与用户账户语言",
+      "title": "审核弹窗：结论选择 + 奖励金额 / 驳回原因",
+      "summary": "结论默认「通过」；选「驳回」切换为驳回原因录入；底部仅保留取消、确定",
       "target": "#rv-amt",
       "showMarker": true,
       "type": "field",
       "detail": {
-        "display": "弹窗新增三项：奖励金额（数字输入，默认读取「规则配置 › 基础奖励金额」，当前为 20 元，本次可改）；订单实付金额（只读，带出关联订单实付）；用户语言（只读，取用户账户语言，如 English / 简体中文）。",
-        "business": "基础奖励金额只是打开弹窗时的默认填充值，不构成发放依据；最终实发以业务点「通过，提交财务审核」时输入框内的实际数值为准，下限 0、上限不超过单条最高奖励 ¥120；该金额写入待审核记录，财务点「通过」后落余额流水与导出的「发放奖励金额」；订单实付与用户语言仅作核验与沟通参考，不参与金额计算；用户语言与通知模板语言无强制绑定，通知按用户账户语言发送。",
-        "interaction": "打开弹窗时奖励金额自动带出基础奖励并全选，运营直接输入即可覆盖；用户语言与订单实付不可编辑。",
+        "display": "表单最上方为「审核结论」选择器（通过 / 驳回），默认选中「通过」；通过态展示奖励金额（数字输入，默认读取「规则配置 › 基础奖励金额」，当前为 20 元，本次可改）、审核备注与入账说明；驳回态隐藏奖励金额、审核备注与入账说明，切换为必填「驳回原因」文本框。弹窗信息表另带出订单实付金额（只读）与用户语言（只读，取用户账户语言，如 English / 简体中文）。",
+        "business": "基础奖励金额只是打开弹窗时的默认填充值，不构成发放依据；通过后实发以点「确定」时输入框内的实际数值为准，下限 0、上限不超过单条最高奖励 ¥120；该金额写入待审核记录，财务点「通过」后落余额流水与导出的「发放奖励金额」；驳回原因必填，填写后展示在用户端「已驳回」状态下方，不进入内部备注；订单实付与用户语言仅作核验与沟通参考，不参与金额计算；用户语言与通知模板语言无强制绑定，通知按用户账户语言发送。",
+        "interaction": "打开弹窗默认结论为「通过」并带出基础奖励；点「驳回」即时切换表单为驳回原因录入，点「通过」切回金额表单；弹窗底部固定只有「取消」「确定」两个按钮，「确定」按当前所选结论提交：通过按填写金额生成待审核记录并提交至营销费用审核，驳回结束申请且不进财务队列；驳回原因未填写时点确定禁止提交并提示填写原因。",
         "exception": "奖励金额为空、非数字或超过上限时禁止提交并提示「单条最高 ¥120」；订单实付为空显示「—」。"
       }
     }
@@ -1626,20 +1632,29 @@
     tmr = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
   };
 
+  var rvMode = 'pass';
   window.setRvMode = function(mode){
+    rvMode = mode;
     var reject = (mode === 'reject');
     document.getElementById('rv-amt').hidden = reject;
     document.getElementById('rv-note').hidden = reject;
     document.getElementById('rv-tip').hidden = reject;
     document.getElementById('rv-reject').hidden = !reject;
-    document.getElementById('rvBtnPass').classList.toggle('primary', !reject);
-    document.getElementById('rvBtnReject').classList.toggle('danger', reject);
+    Array.prototype.forEach.call(document.querySelectorAll('#rvSeg button'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-mode') === mode);
+    });
+    var c = document.getElementById('rvBtnConfirm');
+    c.classList.toggle('primary', !reject);
+    c.classList.toggle('danger', reject);
   };
-  /* 底部「驳回」：首次点展开原因，填好再点一次提交 */
-  window.rvReject = function(){
-    var fg = document.getElementById('rv-reject');
-    if(fg.hidden){ setRvMode('reject'); return; }
-    toast('已驳回，用户端显示「已驳回」与驳回原因（演示）');
+  window.rvConfirm = function(){
+    if(rvMode === 'reject'){
+      var reason = document.getElementById('rvReason').value.trim();
+      if(!reason){ toast('请填写驳回原因'); return; }
+      toast('已驳回，用户端显示「已驳回」与驳回原因（演示）');
+    }else{
+      toast('已通过，按填写的奖励金额生成待审核记录并提交至营销费用审核（演示）');
+    }
     document.getElementById('reviewMask').classList.remove('open');
   };
 
@@ -1669,6 +1684,7 @@
   /* 业务弹窗 */
   window.openReview = function(no){
     document.getElementById('rvNo').textContent = no;
+    var r = document.getElementById('rvReason'); if(r) r.value = '';
     if(window.setRvMode){ window.setRvMode('pass'); }
     document.getElementById('reviewMask').classList.add('open');
   };
