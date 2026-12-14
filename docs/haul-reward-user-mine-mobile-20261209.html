@@ -140,6 +140,9 @@
   .linkrow input{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;background:#fafbfc;font-family:inherit;font-size:13px;padding:0 12px;min-width:0}
   .addmore{display:flex;align-items:center;gap:6px;height:40px;color:var(--brand);font-size:13px;background:none;border:0;padding:0}
   .addmore[disabled]{color:var(--ink3)}
+  .otype{display:flex;gap:6px;background:#f2f3f6;border-radius:12px;padding:4px;margin-bottom:10px}
+  .otype button{flex:1;height:38px;border:0;background:transparent;border-radius:9px;font-family:inherit;font-size:13px;font-weight:500;color:var(--ink2);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .otype button.on{background:#eef0ff;color:var(--brand);font-weight:600}
   .hint{font-size:11px;color:var(--ink3);margin:2px 0 12px;line-height:1.6}
 
   /* toast */
@@ -218,12 +221,11 @@
   <div class="sb">
     <div class="fld">
       <label>关联订单（已入库 / 已收货）</label>
-      <select id="orderSel">
-        <option value="">请选择订单</option>
-        <option>代购单 · FFGICJ261228791</option>
-        <option>代购单 · FFGICJ261201550</option>
-        <option>提包单 · B20261118061233AA81F2C0D9</option>
-      </select>
+      <div class="otype" id="orderType">
+        <button type="button" data-ot="self" class="on" aria-pressed="true">代购单</button>
+        <button type="button" data-ot="parcel" aria-pressed="false">提包单</button>
+      </div>
+      <select id="orderSel"></select>
     </div>
     <div class="fld">
       <label>分享的平台与链接（最多 3 组）</label>
@@ -319,6 +321,34 @@ function openDetail(no){
 }
 
 let linkCount = 1;
+const ORDER_POOL = {
+  self: [
+    {id:'FFGICJ261228791', label:'代购单 · FFGICJ261228791（已入库）'},
+    {id:'FFGICJ261201550', label:'代购单 · FFGICJ261201550（已入库）'}
+  ],
+  parcel: [
+    {id:'B20261118061233AA81F2C0D9', label:'提包单 · B20261118061233AA81F2C0D9（已收货）'}
+  ]
+};
+let orderType = 'self';
+function renderOrderOptions(){
+  const sel = document.getElementById('orderSel');
+  sel.innerHTML = '<option value="">请选择订单</option>' +
+    ORDER_POOL[orderType].map(o=>`<option value="${o.id}">${o.label}</option>`).join('');
+}
+function switchOrderType(ot){
+  orderType = ot;
+  document.querySelectorAll('#orderType button').forEach(b=>{
+    const on = b.dataset.ot === ot;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  renderOrderOptions();
+}
+document.getElementById('orderType').addEventListener('click', e=>{
+  const b = e.target.closest('button');
+  if(b) switchOrderType(b.dataset.ot);
+});
 function addLink(){
   if(linkCount>=3){ toast('最多 3 组平台与链接'); return; }
   linkCount++;
@@ -357,6 +387,7 @@ function toast(msg){
 }
 
 render();
+renderOrderOptions();
 
 /* 从活动页点「立即参与」进来时，直接打开提交弹层 */
 try{
