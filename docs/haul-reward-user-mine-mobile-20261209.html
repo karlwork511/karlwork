@@ -389,16 +389,7 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
 
   <div class="scroll" id="scroll">
 
-    <section class="overview" id="anno-2">
-      <div class="ovhead">
-        <div>
-          <h2>我的晒单 <span class="paid">已奖励 <b>¥120</b></span></h2>
-          <p>提交你在社媒发布的分享链接即可。</p>
-        </div>
-      </div>
-    </section>
-
-    <nav class="tabs" id="anno-3">
+    <nav class="tabs" id="anno-2">
       <div class="inner" id="tabs">
         <button class="tab on" data-f="all">全部 <span class="c">4</span></button>
         <button class="tab" data-f="wait">待审核 <span class="c">2</span></button>
@@ -435,7 +426,7 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
     </button>
   </div>
   <div class="sb">
-    <div class="fld" id="anno-5">
+    <div class="fld" id="anno-4">
       <label>关联订单（已入库 / 已收货）</label>
       <div class="otype" id="orderType">
         <button type="button" data-ot="self" class="on" aria-pressed="true">代购单</button>
@@ -443,7 +434,7 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
       </div>
       <select id="orderSel"></select>
     </div>
-    <div class="fld" id="anno-6">
+    <div class="fld" id="anno-5">
       <label>分享的平台与链接（最多 3 组）</label>
       <div id="linkBox">
         <div class="linkrow">
@@ -710,21 +701,9 @@ try{
     },
     {
       "id": 2,
-      "title": "奖励概览",
-      "summary": "展示累计已奖励金额与页面说明",
-      "target": "#anno-2",
-      "showMarker": true,
-      "type": "area",
-      "detail": {
-        "feature": "在页面顶部汇总已通过审核发放的奖励金额，并提示提交内容入口。",
-        "display": "已奖励金额为累计可确认到账的奖励；页面说明只介绍提交链接所需信息。"
-      }
-    },
-    {
-      "id": 3,
       "title": "状态筛选页签",
       "summary": "按全部、待审核、已通过、已驳回切换记录",
-      "target": "#anno-3",
+      "target": "#anno-2",
       "showMarker": true,
       "type": "area",
       "detail": {
@@ -734,7 +713,7 @@ try{
       }
     },
     {
-      "id": 4,
+      "id": 3,
       "title": "提交晒单底部弹层",
       "summary": "在手机端完成订单关联与链接填写后提交",
       "target": "#sheetSubmit",
@@ -742,16 +721,16 @@ try{
       "type": "interaction",
       "detail": {
         "feature": "用户在底部弹层关联符合条件的订单，填写平台链接，提交后进入审核。",
-        "interaction": "弹层从底部展开；取消或关闭后保留当前填写内容的方式按原型演示，提交成功后回到列表。",
-        "business": "订单类型和链接均为必填；最多三组链接；重复提交需拦截。",
-        "exception": "校验失败时关闭弹层不能跳过必填项，提示具体未完成的内容。"
+        "interaction": "弹层从底部展开；点取消、关闭按钮或遮罩返回记录页；提交校验通过后关闭弹层并提示待审核。",
+        "business": "订单类型和至少一组平台链接为必填；最多三组链接；同一订单只能关联一次。",
+        "exception": "未选订单或未填链接时不提交，定位到对应内容并提示具体未完成项。"
       }
     },
     {
-      "id": 5,
+      "id": 4,
       "title": "订单类型与关联订单",
       "summary": "代购单或提包单切换后再选择订单",
-      "target": "#anno-5",
+      "target": "#anno-4",
       "showMarker": true,
       "type": "field",
       "detail": {
@@ -761,16 +740,17 @@ try{
       }
     },
     {
-      "id": 6,
+      "id": 5,
       "title": "平台与链接填写区",
       "summary": "最多三组社媒平台和作品链接",
-      "target": "#anno-6",
+      "target": "#anno-5",
       "showMarker": true,
       "type": "field",
       "detail": {
         "feature": "记录用户发布晒单内容的平台和可访问链接，供审核打开核对。",
-        "display": "每组包含平台下拉和链接输入；可通过再加一组补充，也可删除多余组。",
-        "business": "至少填写一组；链接需为可打开的作品地址。"
+        "display": "每组包含平台下拉和链接输入；可通过再加一组补充，最多保留三组。",
+        "business": "至少填写一组；链接需为可打开的公开作品地址。",
+        "exception": "超过三组时不能继续新增；未填写链接的组不能作为有效提交内容。"
       }
     }
   ]
