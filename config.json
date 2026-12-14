@@ -1,64 +1,64 @@
 [
-{
-  "id": "haul-review-reward",
-  "name": "晒单返福利（营销工具）",
-  "desc": "运营中心营销工具新增晒单返福利：后台四 Tab（审核列表含审核/追加/详情/导出，审核状态与发送状态分列；规则配置、晒单返利黑名单、消息模板）+ 用户端晒单活动页（网页/移动）、会员中心我的晒单（网页/移动）；财务环节独立为「财务中心 › 支付管理 › 营销费用审核」，支持多活动归属与自动审核规则；PRD v1.0（2026-12-10 修订）",
-  "docs": [
-    {
-      "name": "晒单返福利 PRD v1.0（飞书）",
-      "file": "https://my.feishu.cn/docx/TD0mdVJaJo3iytxytPqcHSz0nQl",
-      "icon": "📄"
-    }
-  ],
-  "groups": [
-    {
-      "title": "运营后台",
-      "pages": [
-        {
-          "name": "标注原型（入口页 + 四个 Tab + 业务弹窗）",
-          "file": "docs/haul-review-reward-annotated-20261208.html",
-          "icon": "🗂️"
-        }
-      ]
-    },
-    {
-      "title": "财务中心",
-      "pages": [
-        {
-          "name": "支付管理 · 营销费用审核（多活动 + 自动审核规则）",
-          "file": "docs/marketing-expense-audit-annotated-20261210.html",
-          "icon": "💰"
-        }
-      ]
-    },
-    {
-      "title": "用户端",
-      "pages": [
-        {
-          "name": "晒单活动页（网页版 · 参与说明 + 提交晒单）",
-          "file": "docs/haul-reward-user-entry-20261209.html",
-          "icon": "📱"
-        },
-        {
-          "name": "晒单活动页（移动端）",
-          "file": "docs/haul-reward-activity-mobile-20261209.html",
-          "icon": "📲"
-        },
-        {
-          "name": "会员中心 · 我的晒单（网页版）",
-          "file": "docs/haul-reward-user-mine-20261209.html",
-          "icon": "📱"
-        },
-        {
-          "name": "我的晒单（移动端）",
-          "file": "docs/haul-reward-user-mine-mobile-20261209.html",
-          "icon": "📲"
-        }
-      ]
-    }
-  ]
-},
-{
+  {
+    "id": "haul-review-reward",
+    "name": "晒单返福利（营销工具）",
+    "desc": "运营中心营销工具新增晒单返福利：后台四 Tab（审核列表含审核/追加/详情/导出，审核状态与发送状态分列；规则配置、晒单返利黑名单、消息模板）+ 用户端晒单活动页（网页/移动）、会员中心我的晒单（网页/移动）；财务环节独立为「财务中心 › 支付管理 › 营销费用审核」，支持多活动归属与自动审核规则；PRD v1.0（2026-12-10 修订）",
+    "docs": [
+      {
+        "name": "晒单返福利 PRD v1.0（飞书）",
+        "file": "https://my.feishu.cn/docx/TD0mdVJaJo3iytxytPqcHSz0nQl",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "运营后台",
+        "pages": [
+          {
+            "name": "标注原型（入口页 + 四个 Tab + 业务弹窗）",
+            "file": "docs/haul-review-reward-annotated-20261208.html",
+            "icon": "🗂️"
+          }
+        ]
+      },
+      {
+        "title": "财务中心",
+        "pages": [
+          {
+            "name": "支付管理 · 营销费用审核（多活动 + 自动审核规则）",
+            "file": "docs/marketing-expense-audit-annotated-20261210.html",
+            "icon": "💰"
+          }
+        ]
+      },
+      {
+        "title": "用户端",
+        "pages": [
+          {
+            "name": "标注原型 · 活动入口（网页版）",
+            "file": "docs/haul-reward-user-entry-20261209.html",
+            "icon": "📱"
+          },
+          {
+            "name": "标注原型 · 活动介绍（移动端）",
+            "file": "docs/haul-reward-activity-mobile-20261209.html",
+            "icon": "📲"
+          },
+          {
+            "name": "标注原型 · 我的晒单（网页版）",
+            "file": "docs/haul-reward-user-mine-20261209.html",
+            "icon": "📱"
+          },
+          {
+            "name": "标注原型 · 我的晒单（移动端）",
+            "file": "docs/haul-reward-user-mine-mobile-20261209.html",
+            "icon": "📲"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "goods-category",
     "name": "商品库两级分类打通",
     "desc": "严格两级分类配置、商品唯一二级挂接与商城页联动；含后台配置、PC/移动商城及全部分类抽屉，PRD v1.3",
