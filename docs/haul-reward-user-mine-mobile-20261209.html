@@ -854,7 +854,8 @@ try{
     Array.prototype.slice.call(document.querySelectorAll(".anno-marker")).forEach(function(m){ m.remove(); });
     annotations.forEach(function(a){
       if(!a.showMarker || !a._el) return;
-      a._el.style.position = "relative";
+      var _cs = getComputedStyle(a._el);
+      if(_cs.position === "static") a._el.style.position = "relative";
       var m = document.createElement("div");
       m.className = "anno-marker";
       m.setAttribute("data-id", a.id);
