@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平台-偏远地区收费维护-标注原型v1.16</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: #333; background: #F5F7FA; height: 100vh; overflow: hidden; }
+
+.app-container { display: flex; flex-direction: column; height: 100vh; }
+.content-row { display: flex; flex: 1; min-height: 0; }
+
+/* 顶部标注工具栏 */
+.annotation-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 8px 16px;
+    background: #fff;
+    border-bottom: 1px solid #E4E7ED;
+    flex-shrink: 0;
+    z-index: 100;
+}
+.toolbar-edit-btn {
+    padding: 6px 14px;
+    border: 1px solid #DCDFE6;
+    background: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+}
+.toolbar-edit-btn:hover { border-color: #165DFF; color: #165DFF; }
+
+.preview-area { flex: 1; min-width: 0; overflow-y: auto; padding: 24px; position: relative; }
+
+/* 右侧标注面板 */
+.annotation-panel {
+    width: 300px;
+    background: #F7F8FA;
+    border-left: 1px solid #E4E7ED;
+    overflow-y: auto;
+    flex-shrink: 0;
+    transition: width 0.3s ease;
+}
+.annotation-panel.collapsed {
+    width: 0;
+    border-left: none;
+    overflow: hidden;
+}
+.panel-header {
+    padding: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 1px solid #E4E7ED;
+    background: #F7F8FA;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.panel-toggle-btn {
+    width: 24px;
+    height: 24px;
+    border: none;
+    background: #E8EAED;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.panel-toggle-btn:hover { background: #DCDFE6; color: #333; }
+.panel-expand-btn {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 48px;
+    background: #165DFF;
+    color: #fff;
+    border: none;
+    border-radius: 8px 0 0 8px;
+    cursor: pointer;
+    font-size: 18px;
+    z-index: 999;
+    display: none;
+    box-shadow: -2px 2px 8px rgba(0,0,0,0.15);
+}
+.panel-expand-btn.show { display: block; }
+.panel-expand-btn:hover { background: #0E42D2; }
+.annotation-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid #E4E7ED;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.annotation-item:hover { background: #EEF0F3; }
+.annotation-item.active { background: #E8F3FF; }
+.annotation-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.annotation-badge {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #165DFF;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.annotation-title { font-size: 14px; font-weight: 600; color: #333; }
+.annotation-summary { font-size: 12px; color: #666; line-height: 1.6; padding-left: 32px; }
+
+/* 数字角标 */
+.anno-marker {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #165DFF;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.5;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    z-index: 9999;
+    user-select: none;
+}
+.anno-marker.highlight,
+.anno-marker:hover {
+    opacity: 1;
+    transform: scale(1.2);
+    box-shadow: 0 2px 8px rgba(22, 93, 255, 0.4);
+}
+
+/* 弹窗 */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+    background: #fff;
+    border-radius: 8px;
+    width: 560px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    overflow: hidden;
+}
+.modal-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid #E4E7ED;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.modal-title { font-size: 16px; font-weight: 600; color: #333; }
+.modal-close {
+    width: 28px; height: 28px;
+    border: none; background: transparent;
+    font-size: 20px; color: #999;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { color: #333; }
+.modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+.modal-footer {
+    padding: 14px 24px;
+    border-top: 1px solid #E4E7ED;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* 详情表格 */
+.detail-table { width: 100%; border-collapse: collapse; }
+.detail-table th {
+    background: #FAFAFA;
+    width: 100px;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+    border: 1px solid #E4E7ED;
+    vertical-align: top;
+}
+.detail-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #333;
+    border: 1px solid #E4E7ED;
+    line-height: 1.7;
+}
+.detail-table textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 8px 12px;
+    border: 1px solid #DCDFE6;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+}
+.detail-table textarea:focus { border-color: #165DFF; }
+
+/* 按钮 */
+.btn {
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-primary { background: #165DFF; color: #fff; }
+.btn-primary:hover { background: #0E42D2; }
+.btn-default { background: #fff; border-color: #DCDFE6; color: #666; }
+.btn-default:hover { border-color: #165DFF; color: #165DFF; }
+.btn-danger { background: #fff; border-color: #F53F3F; color: #F53F3F; }
+.btn-danger:hover { background: #F53F3F; color: #fff; }
+
+/* 滚动定位闪烁动画 */
+.anno-flash {
+    animation: flashHighlight 1.5s ease-out;
+}
+@keyframes flashHighlight {
+    0% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.6); }
+    100% { box-shadow: 0 0 0 3px rgba(22, 93, 255, 0); }
+}
+
+/* ================= 以下为左侧产品界面样式 ================= */
+.page-container { background: #F0F2F5; border-radius: 8px; overflow: hidden; position: relative; display: flex; min-height: 1240px; }
+
+/* 侧边导航 */
+.sidebar { width: 210px; background: #0F172A; color: #94A3B8; flex-shrink: 0; padding-bottom: 24px; }
+.sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.sidebar-logo .logo-box { width: 34px; height: 34px; border-radius: 8px; background: #2B6DE5; color: #fff; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.sidebar-logo .logo-name { color: #fff; font-size: 15px; font-weight: 600; }
+.sidebar-logo .logo-sub { font-size: 11px; color: #64748B; }
+.sidebar-role { margin: 12px 12px 4px; padding: 10px 12px; background: rgba(43,109,229,0.1); border-radius: 8px; }
+.sidebar-role .role-title { color: #fff; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.sidebar-role .role-dot { width: 7px; height: 7px; border-radius: 50%; background: #2B6DE5; }
+.sidebar-role .role-sub { font-size: 11px; color: #64748B; margin-top: 4px; }
+.menu { margin-top: 8px; }
+.menu-item { display: flex; align-items: center; gap: 10px; padding: 11px 18px; font-size: 13px; cursor: pointer; color: #94A3B8; }
+.menu-item .menu-arrow { margin-left: auto; font-size: 10px; color: #64748B; }
+.sub-menu { background: #0A1120; padding: 4px 0; }
+.sub-menu-item { display: flex; align-items: center; gap: 10px; padding: 9px 18px 9px 34px; font-size: 13px; color: #7C8698; cursor: pointer; border-left: 3px solid transparent; }
+.sub-menu-item.active { background: rgba(43,109,229,0.15); color: #5B93F0; border-left-color: #2B6DE5; font-weight: 600; }
+
+/* 主区 */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar { background: #fff; padding: 12px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #EBEEF2; }
+.topbar .crumb { font-size: 12px; color: #999; }
+.topbar .crumb b { color: #333; font-weight: 600; font-size: 14px; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.topbar-user { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #333; }
+.topbar-user .avatar { width: 28px; height: 28px; border-radius: 50%; background: #E8EAED; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #999; }
+
+.content { padding: 20px; }
+
+/* 页头 */
+.page-title-bar { background: #fff; border-radius: 8px; padding: 16px 20px; display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.pt-title { font-size: 16px; font-weight: 600; color: #1F2329; }
+.pt-desc { font-size: 12px; color: #999; margin-top: 4px; }
+.pt-actions { margin-left: auto; display: flex; gap: 10px; }
+.btn-ghost { padding: 8px 16px; border: 1px solid #DCDFE6; background: #fff; border-radius: 6px; font-size: 13px; color: #333; cursor: pointer; }
+.btn-main { padding: 8px 16px; border: none; background: #2B6DE5; color: #fff; border-radius: 6px; font-size: 13px; cursor: pointer; }
+
+/* 概览指标 */
+.overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+.ov-card { background: #fff; border-radius: 8px; padding: 16px 18px; }
+.ov-label { font-size: 12px; color: #999; }
+.ov-value { font-size: 22px; font-weight: 600; color: #1F2329; margin-top: 6px; }
+.ov-value span { font-size: 12px; font-weight: 400; color: #999; margin-left: 4px; }
+.ov-foot { font-size: 12px; color: #B0B6C0; margin-top: 4px; }
+
+/* 卡片 */
+.card { background: #fff; border-radius: 8px; padding: 18px 20px; position: relative; }
+
+/* 筛选 */
+.filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid #F2F4F7; }
+.filter-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #666; }
+.filter-ctl { border: 1px solid #E4E7ED; border-radius: 6px; padding: 7px 12px; font-size: 13px; color: #333; background: #fff; min-width: 132px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.filter-ctl .arrow { color: #C0C4CC; font-size: 10px; }
+.filter-search { border: 1px solid #E4E7ED; border-radius: 6px; padding: 7px 12px; font-size: 13px; color: #B0B6C0; width: 200px; }
+.filter-line-search { width: 170px; }
+.filter-right { margin-left: auto; display: flex; gap: 8px; }
+
+/* 表格 */
+.tbl-wrap { overflow-x: auto; }
+.tbl { width: 100%; min-width: 1160px; border-collapse: collapse; margin-top: 4px; }
+.tbl th { text-align: left; font-size: 12px; font-weight: 600; color: #666; padding: 12px 10px; background: #FAFBFC; border-bottom: 1px solid #EBEEF2; white-space: nowrap; }
+.tbl td { font-size: 13px; color: #333; padding: 14px 10px; border-bottom: 1px solid #F2F4F7; vertical-align: top; }
+.tbl .rule-name { font-weight: 600; color: #1F2329; }
+.tbl .rule-code { font-size: 11px; color: #B0B6C0; margin-top: 3px; }
+.tag { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 11px; margin: 0 4px 4px 0; }
+.tag-area { background: rgba(43,109,229,0.08); color: #2B6DE5; }
+.tag-zip { background: rgba(255,153,0,0.12); color: #D97A00; }
+.tag-line { background: #F2F4F7; color: #666; }
+.badge-on { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #00B42A; }
+.badge-on .dot { width: 6px; height: 6px; border-radius: 50%; background: #00B42A; }
+.badge-off, .badge-draft { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #999; }
+.badge-off .dot, .badge-draft .dot { width: 6px; height: 6px; border-radius: 50%; background: #C0C4CC; }
+.op-link { color: #2B6DE5; font-size: 12px; cursor: pointer; margin-right: 10px; }
+.op-link.danger { color: #F53F3F; }
+.priority-pill { display: inline-block; min-width: 26px; text-align: center; padding: 2px 6px; border-radius: 4px; background: #F2F4F7; font-size: 12px; color: #333; }
+.pager { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; font-size: 12px; color: #999; }
+.pager .pages { display: flex; gap: 6px; }
+.pager .pg { width: 26px; height: 26px; border: 1px solid #E4E7ED; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #666; cursor: pointer; }
+.pager .pg.on { background: #2B6DE5; border-color: #2B6DE5; color: #fff; }
+
+/* 编辑页（第二屏） */
+.page-split { margin: 22px 0 14px; text-align: center; position: relative; }
+.page-split::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #DDE3EC; }
+.page-split span { background: #F0F2F5; padding: 0 14px; font-size: 12px; color: #8A94A6; position: relative; z-index: 1; }
+.edit-page { background: #fff; border-radius: 8px; overflow: hidden; position: relative; }
+.edit-header { padding: 16px 22px; border-bottom: 1px solid #EBEEF2; display: flex; align-items: center; gap: 10px; }
+.drawer-title { font-size: 15px; font-weight: 600; color: #1F2329; }
+.drawer-sub { font-size: 12px; color: #999; }
+.drawer-close { margin-left: auto; width: 26px; height: 26px; border: none; background: transparent; font-size: 18px; color: #999; cursor: pointer; }
+.edit-body { padding: 18px 22px 8px; }
+.edit-footer { padding: 12px 22px; border-top: 1px solid #EBEEF2; display: flex; justify-content: flex-end; gap: 10px; background: #fff; }
+#anno-3, #anno-4 { position: relative; }
+
+.block { position: relative; background: #FAFBFC; border: 1px solid #EBEEF2; border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+.block-title { font-size: 13px; font-weight: 600; color: #1F2329; padding-left: 9px; border-left: 3px solid #2B6DE5; line-height: 1.2; margin-bottom: 14px; }
+.block-title .sub { font-size: 11px; color: #B0B6C0; font-weight: 400; margin-left: 8px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; }
+.field label { display: block; font-size: 12px; color: #666; margin-bottom: 6px; }
+.field label .req { color: #F53F3F; margin-right: 2px; }
+.control { border: 1px solid #E4E7ED; border-radius: 6px; padding: 8px 12px; font-size: 13px; color: #333; background: #fff; display: flex; align-items: center; justify-content: space-between; min-height: 34px; }
+.control .arrow { color: #C0C4CC; font-size: 10px; }
+.control.hint { color: #B0B6C0; }
+.field-hint { font-size: 11px; color: #B0B6C0; margin-top: 6px; }
+.line-type-options { display: flex; gap: 10px; }
+.field label.line-type-option { flex: 1; display: flex; align-items: flex-start; gap: 9px; margin: 0; padding: 10px 12px; border: 1px solid #DCE5F2; border-radius: 7px; background: #fff; cursor: pointer; transition: all .2s ease; }
+.field label.line-type-option.on { border-color: #2B6DE5; background: #F5F9FF; }
+.line-type-option input { margin: 3px 0 0; accent-color: #2B6DE5; flex-shrink: 0; }
+.line-type-name { display: block; font-size: 13px; font-weight: 600; color: #333; line-height: 1.4; }
+.line-type-desc { display: block; margin-top: 3px; font-size: 11px; color: #8A94A6; line-height: 1.5; }
+.line-type-option.on .line-type-name { color: #2B6DE5; }
+.selected-lines-box { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border: 1px solid #E4E7ED; border-radius: 6px; background: #fff; }
+.selected-line-tags { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+.selected-line-tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid #D6E4FB; border-radius: 5px; background: #F2F7FF; color: #1D5FD1; font-size: 12px; }
+.selected-line-tag button { border: 0; background: transparent; color: #6E8FBF; font-size: 14px; line-height: 1; cursor: pointer; padding: 0 1px; }
+.selected-line-tag button:hover { color: #D92D20; }
+.selected-line-empty { color: #98A2B3; font-size: 12px; line-height: 28px; }
+.selected-lines-box .btn { flex-shrink: 0; padding: 5px 13px; font-size: 12px; }
+.line-modal { width: 920px; max-width: 96%; position: relative; }
+.line-modal > .anno-marker { top: 12px; right: 52px; }
+.line-modal .modal-body { flex: 0 0 auto; max-height: calc(86vh - 142px); }
+.line-modal-sub { margin-top: 4px; font-size: 12px; color: #98A2B3; font-weight: 400; }
+.line-filter-grid { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.line-filter-grid .field { flex: 1 1 150px; width: auto; min-width: 0; margin: 0; }
+.line-filter-grid .field:first-child { flex: 1.35 1 190px; }
+.line-filter-actions { flex: 0 0 auto; }
+.line-filter-grid label { display: block; margin-bottom: 5px; font-size: 12px; color: #667085; }
+.line-filter-actions { display: flex; gap: 8px; }
+.line-filter-actions .btn { min-height: 32px; padding: 5px 15px; font-size: 12px; }
+.line-modal-tip { margin: 12px 0 10px; padding: 8px 10px; border-radius: 5px; background: #F7F9FC; color: #667085; font-size: 12px; line-height: 1.6; }
+.line-table-wrap { max-height: 350px; overflow: auto; border: 1px solid #EBEEF2; border-radius: 6px; }
+.line-select-table { width: 100%; min-width: 690px; border-collapse: collapse; }
+.line-select-table th { position: sticky; top: 0; z-index: 1; background: #F7F9FC; color: #667085; font-size: 12px; font-weight: 600; text-align: left; padding: 9px 12px; border-bottom: 1px solid #EBEEF2; }
+.line-select-table td { padding: 9px 12px; border-bottom: 1px solid #F2F4F7; color: #333; font-size: 12px; vertical-align: middle; }
+.line-select-table tr:last-child td { border-bottom: none; }
+.line-select-table tbody tr:hover { background: #FAFCFF; }
+.line-select-table .col-check { width: 60px; text-align: center; white-space: nowrap; }
+.line-select-table .col-check input { accent-color: #2B6DE5; }
+.line-name { font-weight: 500; }
+.line-code { color: #667085; }
+.line-row-note { margin-top: 3px; color: #B54708; font-size: 11px; }
+.line-row-disabled td { color: #B0B6C0; background: #FCFCFD; }
+.line-row-disabled:hover td { background: #FCFCFD; }
+.line-empty { padding: 34px 12px !important; text-align: center; color: #98A2B3; }
+.line-modal-error { margin-top: 10px; color: #D92D20; background: #FEF3F2; border: 1px solid #FDA29B; border-radius: 5px; padding: 7px 10px; font-size: 12px; }
+.line-modal-count { margin-right: auto; align-self: center; color: #667085; font-size: 12px; }
+.line-modal-count b { color: #2B6DE5; }
+
+/* 地区选择 */
+.area-box { border: 1px solid #E4E7ED; border-radius: 6px; padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; min-height: 42px; }
+.area-tag { display: inline-flex; align-items: center; gap: 5px; background: rgba(43,109,229,0.08); color: #2B6DE5; border-radius: 4px; padding: 3px 8px; font-size: 12px; }
+.zip-tag { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,153,0,0.12); color: #D97A00; border-radius: 4px; padding: 3px 8px; font-size: 12px; }
+.area-tag .x, .zip-tag .x { cursor: pointer; opacity: 0.6; font-size: 11px; }
+.area-add { color: #2B6DE5; font-size: 12px; cursor: pointer; }
+
+/* 收费方式卡片 */
+.way-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.way-card { border: 1px solid #E4E7ED; border-radius: 6px; padding: 11px 12px; cursor: pointer; }
+.way-card.on { border-color: #2B6DE5; background: rgba(43,109,229,0.04); }
+.way-name { font-size: 13px; font-weight: 600; color: #333; display: flex; align-items: center; gap: 6px; }
+.way-card.on .way-name { color: #2B6DE5; }
+.way-desc { font-size: 11px; color: #999; margin-top: 5px; line-height: 1.5; }
+.radio { width: 14px; height: 14px; border: 1px solid #DCDFE6; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.way-card.on .radio { border-color: #2B6DE5; }
+.way-card.on .radio::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #2B6DE5; }
+
+/* 公式卡 */
+.formula { background: #fff; border: 1px dashed #D6E0F5; border-radius: 6px; padding: 12px 14px; font-size: 13px; color: #333; line-height: 1.9; }
+.formula b { color: #2B6DE5; }
+.formula .em { color: #F53F3F; font-weight: 600; }
+.calc-line { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #666; margin-top: 10px; flex-wrap: wrap; }
+.calc-chip { background: #FAFBFC; border: 1px solid #E4E7ED; border-radius: 4px; padding: 3px 8px; color: #333; }
+.calc-eq { color: #B0B6C0; }
+.calc-total { color: #F53F3F; font-weight: 600; font-size: 13px; }
+
+/* 优先级提示 */
+.prio-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #666; margin-top: 10px; }
+.prio-input { border: 1px solid #E4E7ED; border-radius: 6px; padding: 6px 10px; font-size: 13px; width: 76px; color: #333; }
+.prio-tip { font-size: 11px; color: #B0B6C0; }
+.chain { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #666; flex-wrap: wrap; margin-top: 10px; }
+.chain .step { background: #F2F4F7; border-radius: 4px; padding: 4px 9px; color: #333; }
+.chain .step.top { background: rgba(43,109,229,0.1); color: #2B6DE5; font-weight: 600; }
+.chain .gt { color: #C0C4CC; }
+
+
+
+
+
+/* v1.5 条件行 */
+.cond-line { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.cond-region { font-size: 12px; color: #475467; min-width: 62px; }
+.cond-more { font-size: 11px; color: #98A2B3; margin-top: 3px; }
+.cond-table-wrap { border: 1px solid #EBEEF2; border-radius: 6px; overflow: hidden; background: #fff; }
+.cond-table { width: 100%; border-collapse: collapse; }
+.cond-table th { background: #F7F9FC; text-align: left; font-size: 12px; color: #667085; font-weight: 600; padding: 8px 10px; border-bottom: 1px solid #EBEEF2; }
+.cond-table td { padding: 8px 10px; border-bottom: 1px solid #F2F4F7; vertical-align: middle; }
+.cond-table tr:last-child td { border-bottom: none; }
+.ctl-mini { border: 1px solid #E4E7ED; border-radius: 5px; padding: 6px 9px; font-size: 12px; color: #333; background: #fff; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; }
+.cond-del { font-size: 12px; color: #D92D20; cursor: pointer; white-space: nowrap; }
+.region-note { font-size: 11px; color: #98A2B3; margin-top: 3px; white-space: nowrap; }
+.cond-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.cond-actions .btn-ghost { padding: 5px 12px; font-size: 12px; }
+.cond-actions .field-hint { margin-top: 0; }
+
+/* v1.8 匹配字段与地址输入 */
+.cond-table-wrap { overflow-x: auto; }
+.cond-table { min-width: 850px; }
+.line-input, .line-select { width: 100%; min-width: 0; min-height: 30px; border: 1px solid #E4E7ED; border-radius: 5px; padding: 5px 9px; font-size: 12px; color: #333; background: #fff; font-family: inherit; line-height: 1.5; outline: none; resize: vertical; }
+.line-input:focus, .line-select:focus { border-color: #2B6DE5; }
+.line-select { cursor: pointer; padding-right: 5px; }
+.trial-address { grid-column: 1 / -1; }
+.addr-tag { background: #FFF7E8; border: 1px solid #FEDF89; color: #B54708; }
+
+/* v1.2 智能识别输入 */
+.smart-input { border: 1px solid #DCDFE6; border-radius: 6px; background: #fff; overflow: hidden; }
+.smart-input textarea { width: 100%; min-height: 76px; border: none; outline: none; padding: 10px 12px; font-size: 13px; font-family: inherit; line-height: 1.7; color: #333; resize: vertical; }
+.smart-input textarea::placeholder { color: #B0B6C0; }
+.smart-foot { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-top: 1px solid #F0F2F5; background: #FAFBFC; }
+.smart-hint { font-size: 11px; color: #98A2B3; }
+.smart-foot .btn-main { padding: 5px 13px; font-size: 12px; }
+.recognized { margin: 8px 0 10px; font-size: 12px; color: #475467; }
+.rec-ok { color: #0A8A3D; }
+.rec-link { color: #2B6DE5; margin-left: 10px; cursor: pointer; }
+.tag-type { font-size: 10px; opacity: 0.72; margin-right: 3px; }
+.state-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.state-row .btn-ghost { padding: 5px 12px; font-size: 12px; flex-shrink: 0; }
+.state-row .field-hint { margin-top: 0; }
+
+/* v1.1 清单库与匹配方式 */
+.tabs-bar { background: #fff; border-radius: 8px; padding: 0 20px; display: flex; align-items: center; gap: 26px; margin-bottom: 16px; border-bottom: 1px solid #EBEEF2; }
+.tab-item { padding: 13px 2px; font-size: 14px; color: #666; cursor: pointer; border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 6px; }
+.tab-item.on { color: #2B6DE5; font-weight: 600; border-bottom-color: #2B6DE5; }
+.tab-count { font-size: 12px; background: #F0F2F5; color: #8A94A6; border-radius: 9px; padding: 1px 7px; font-weight: 400; }
+.tab-item.on .tab-count { background: #E8F0FE; color: #2B6DE5; }
+.tab-tip { margin-left: auto; font-size: 12px; color: #98A2B3; }
+.match-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+.match-card { border: 1px solid #E4E7ED; border-radius: 7px; padding: 11px 12px; background: #fff; }
+.match-card.on { border-color: rgba(43,109,229,0.45); background: #F5F9FF; }
+.match-name { font-size: 13px; font-weight: 600; color: #333; margin-bottom: 4px; }
+.match-name::before { content: '○'; color: #C0C4CC; margin-right: 5px; }
+.match-card.on .match-name::before { content: '●'; color: #2B6DE5; }
+.match-desc { font-size: 11px; color: #8A94A6; line-height: 1.55; min-height: 34px; }
+.match-example { margin-top: 6px; font-size: 11px; color: #2B6DE5; background: #fff; border: 1px dashed #D6E0F5; border-radius: 4px; padding: 3px 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prefix-tag { background: #F0F7FF; border: 1px solid #D6E8FF; color: #1D5FD1; }
+.range-tag { background: #F6F3FF; border: 1px solid #E4DCFF; color: #6941C6; }
+.prefix-tag, .range-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 5px; font-size: 12px; }
+.list-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 20px 14px; }
+.list-title { font-size: 15px; font-weight: 600; color: #1F2329; }
+.list-sub { font-size: 12px; color: #98A2B3; margin-top: 5px; }
+.list-head-actions { display: flex; gap: 10px; }
+.ver-badge { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #F0F2F5; color: #667085; }
+.ver-badge.live { background: #E8F8EF; color: #0A8A3D; }
+.ref-link { color: #2B6DE5; }
+.import-layout { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; padding: 4px 20px 20px; }
+.upload-box { border: 1.5px dashed #C9D5E8; border-radius: 8px; background: #FAFCFF; padding: 34px 18px; text-align: center; color: #5B6B84; font-size: 13px; }
+.upload-box b { color: #2B6DE5; }
+.import-tpl { font-size: 11px; color: #98A2B3; line-height: 1.8; margin: 10px 0 14px; }
+.import-tpl a { color: #2B6DE5; }
+.result-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.result-ok { font-size: 11px; font-weight: 400; color: #0A8A3D; background: #E8F8EF; padding: 2px 8px; border-radius: 4px; }
+.result-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.result-stats > div { background: #F7F9FC; border-radius: 6px; padding: 9px 6px; text-align: center; }
+.result-stats b { display: block; font-size: 18px; color: #1F2329; }
+.result-stats span { font-size: 11px; color: #98A2B3; }
+.result-stats > div.err b { color: #D92D20; }
+.result-errors { font-size: 12px; color: #B54708; background: #FFFAEB; border: 1px solid #FEDF89; border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; }
+.result-errors a { color: #B54708; font-weight: 600; }
+.result-check { font-size: 12px; color: #475467; line-height: 1.9; background: #F9FAFB; border-radius: 6px; padding: 9px 12px; }
+.import-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+
+/* 第三屏：选择州/省弹窗 */
+.modal-demo { position: relative; background: #fff; border-radius: 8px; padding: 24px; display: flex; justify-content: center; }
+.demo-modal { width: 640px; max-width: 100%; border: 1px solid #E4E7ED; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); overflow: hidden; background: #fff; }
+.demo-head { padding: 14px 20px; border-bottom: 1px solid #EBEEF2; display: flex; align-items: center; justify-content: space-between; }
+.demo-title { font-size: 15px; font-weight: 600; color: #1F2329; }
+.demo-close { width: 24px; height: 24px; border: none; background: transparent; font-size: 17px; color: #999; cursor: pointer; }
+.demo-body { padding: 16px 20px; }
+.demo-search { border: 1px solid #E4E7ED; border-radius: 6px; padding: 8px 12px; font-size: 13px; color: #B0B6C0; }
+.demo-toolbar { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 10px; font-size: 12px; color: #666; }
+.demo-toolbar b { color: #2B6DE5; }
+.demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.demo-item { border: 1px solid #EBEEF2; border-radius: 6px; padding: 8px 10px; font-size: 13px; color: #333; display: flex; align-items: center; gap: 6px; }
+.demo-item.checked { border-color: rgba(43,109,229,0.4); background: rgba(43,109,229,0.05); color: #2B6DE5; }
+.demo-item.disabled { background: #F5F7FA; color: #C0C4CC; }
+.demo-item .owner { margin-left: auto; font-size: 11px; color: #B0B6C0; }
+.demo-cb { width: 14px; height: 14px; border: 1px solid #DCDFE6; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; flex-shrink: 0; }
+.demo-item.checked .demo-cb { background: #2B6DE5; border-color: #2B6DE5; }
+.demo-foot { padding: 12px 20px; border-top: 1px solid #EBEEF2; display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.demo-count { margin-right: auto; font-size: 12px; color: #999; }
+.demo-count b { color: #2B6DE5; }
+
+/* 试算 */
+.trial { background: #fff; border: 1px solid #E4E7ED; border-radius: 8px; padding: 14px; }
+.trial-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.trial-result { margin-top: 14px; background: #fff; border: 1px solid #E4E7ED; border-radius: 6px; padding: 14px; }
+.tr-line { display: flex; justify-content: space-between; font-size: 13px; color: #333; padding: 6px 0; }
+.tr-line .k { color: #666; }
+.tr-line .v { font-weight: 500; }
+.tr-hit { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #2B6DE5; background: rgba(43,109,229,0.08); border-radius: 4px; padding: 4px 9px; margin-bottom: 10px; }
+.tr-divider { height: 1px; background: #F2F4F7; margin: 6px 0; }
+.tr-total { font-size: 14px; font-weight: 600; color: #F53F3F; }
+
+/* v1.5 批量导入弹窗 */
+.import-modal { width: 880px; max-width: 96%; }
+.import-step { font-size: 13px; font-weight: 600; color: #333; margin: 4px 0 10px; }
+.import-step span { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: #EAF1FE; color: #2B6DE5; align-items: center; justify-content: center; font-size: 12px; margin-right: 6px; }
+.import-textarea { width: 100%; min-height: 92px; border: 1px solid #DCDFE6; border-radius: 6px; padding: 10px 12px; font-size: 12px; line-height: 1.8; color: #475467; background: #FAFBFC; resize: vertical; }
+.import-options { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 12px; align-items: end; margin: 12px 0 16px; }
+.import-options .field { margin: 0; }
+.import-options label { display: block; font-size: 12px; color: #667085; margin-bottom: 5px; }
+.import-table { width: 100%; border-collapse: collapse; border: 1px solid #EBEEF2; border-radius: 6px; overflow: hidden; }
+.import-table th { background: #F7F9FC; color: #667085; font-size: 12px; font-weight: 600; text-align: left; padding: 8px 10px; border-bottom: 1px solid #EBEEF2; }
+.import-table td { font-size: 12px; color: #333; padding: 8px 10px; border-bottom: 1px solid #F2F4F7; vertical-align: top; }
+.import-table tr:last-child td { border-bottom: none; }
+.import-table .raw { color: #667085; white-space: nowrap; }
+.parse-ok { color: #079455; white-space: nowrap; }
+.parse-err { color: #D92D20; }
+.import-tip { margin-top: 10px; font-size: 12px; color: #667085; }
+.import-tip .err-text { color: #D92D20; }
+.import-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+
+
+/* v1.5 控件宽度与弹性布局修正 */
+.demo-modal { position: relative; }
+select.control, input.control { width: 100%; box-sizing: border-box; display: block; min-height: 36px; padding: 7px 10px; }
+.control input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 13px; color: #333; }
+.form-grid { display: flex; flex-wrap: wrap; }
+.form-grid > .field { width: calc(50% - 9px); margin: 0 18px 14px 0; box-sizing: border-box; }
+.form-grid > .field:nth-child(2n) { margin-right: 0; }
+#fee-fixed > .form-grid > .field { width: 100%; margin-right: 0; }
+.way-grid { display: flex; gap: 10px; }
+.way-card { flex: 1 1 0; min-width: 0; }
+.import-options { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.import-options .field { flex: 1 1 240px; min-width: 0; }
+.import-options .field:nth-child(2) { flex-basis: 170px; }
+.import-options .btn-main { flex: 0 0 auto; }
+.import-textarea { height: 112px; }
+@media (max-width: 1000px) {
+  .form-grid > .field { width: 100%; margin-right: 0; }
+}
+
+#anno-2,#anno-3,#anno-4,#anno-5,#anno-6,#anno-7,#anno-8,#anno-9 { position: relative; }
+
+/* v1.6 保存校验提示 */
+.edit-footer { gap: 10px; }
+
+</style>
+</head>
+<body>
+<div class="app-container">
+    <!-- 顶部标注工具栏 -->
+    <div class="annotation-toolbar" id="annotation-toolbar">
+        <button class="toolbar-edit-btn" onclick="openEditMode()" title="编辑标注">✏️ 编辑标注</button>
+    </div>
+    <div class="content-row">
+    <!-- 左侧原型区 -->
+    <div class="preview-area">
+        <div class="page-container" id="anno-1">
+            <!-- 左侧导航 -->
+            <aside class="sidebar">
+                <div class="sidebar-logo">
+                    <div class="logo-box">S</div>
+                    <div>
+                        <div class="logo-name">SztBuy</div>
+                        <div class="logo-sub">平台管理中心</div>
+                    </div>
+                </div>
+                <div class="sidebar-role">
+                    <div class="role-title"><span class="role-dot"></span>平台管理员</div>
+                    <div class="role-sub">可维护全平台计费规则</div>
+                </div>
+                <div class="menu">
+                    <div class="menu-item">工作台</div>
+                    <div class="menu-item">订单管理</div>
+                    <div class="menu-item">包裹管理</div>
+                    <div class="menu-item">物流管理<span class="menu-arrow">▾</span></div>
+                    <div class="sub-menu">
+                        <div class="sub-menu-item">物流线路</div>
+                        <div class="sub-menu-item">省/州计费</div>
+                        <div class="sub-menu-item active">偏远地区收费</div>
+                        <div class="sub-menu-item">承运商管理</div>
+                    </div>
+                    <div class="menu-item">租户管理</div>
+                    <div class="menu-item">财务管理</div>
+                    <div class="menu-item">系统设置</div>
+                </div>
+            </aside>
+
+            <!-- 主区 -->
+            <div class="main">
+                <div class="topbar">
+                    <div class="crumb">物流管理 / <b>偏远地区收费</b></div>
+                    <div class="topbar-right">
+                        <div class="topbar-user"><span class="avatar">管</span>平台管理员</div>
+                    </div>
+                </div>
+                <div class="content">
+                    <!-- 页头 -->
+                    <div class="page-title-bar">
+                        <div>
+                            <div class="pt-title">偏远地区收费</div>
+                            <div class="pt-desc">按地区、邮编和详细地址维护偏远条件与附加费规则，命中后叠加在基础运费之上收取</div>
+                        </div>
+                        <div class="pt-actions">
+                            <button class="btn-ghost">报价试算</button>
+                            <button class="btn-main">+ 新增偏远规则</button>
+                        </div>
+                    </div>
+
+                    <!-- 列表 -->
+                    <div class="card" id="anno-2">
+                        <div class="anno-marker" data-id="2">2</div>
+                        <div class="filters">
+                            <div class="filter-item">适用国家
+                                <div class="filter-ctl">全部 <span class="arrow">▾</span></div>
+                            </div>
+                            <div class="filter-item">收费方式
+                                <div class="filter-ctl">全部 <span class="arrow">▾</span></div>
+                            </div>
+                            <div class="filter-item">状态
+                                <div class="filter-ctl">全部状态 <span class="arrow">▾</span></div>
+                            </div>
+                            <div class="filter-search">搜索规则名称 / 地区 / 详细地址</div>
+                            <div class="filter-search filter-line-search">搜索生效线路</div>
+                            <div class="filter-right">
+                                <button class="btn-ghost">重置</button>
+                            </div>
+                        </div>
+
+                        <div class="tbl-wrap">
+                        <table class="tbl">
+                            <thead>
+                                <tr>
+                                    <th style="width:170px;">规则名称</th>
+                                    <th style="width:90px;">适用国家</th>
+                                    <th style="width:300px;">地区 / 匹配条件</th>
+                                    <th style="width:110px;">收费方式</th>
+                                    <th style="width:130px;">收费标准</th>
+                                    <th style="width:130px;">生效线路</th>
+                                    <th style="width:86px;">状态</th>
+                                    <th style="width:96px;">更新时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="rule-name">英国偏远地区附加费</div>
+                                        <div class="rule-code">规则编码 YM-000001</div>
+                                    </td>
+                                    <td>英国</td>
+                                    <td id="anno-3">
+                                        <div class="anno-marker" data-id="3">3</div>
+                                        <div class="cond-line"><span class="cond-region">北爱尔兰</span><span class="tag tag-zip">模糊 BT</span></div>
+                                        <div class="cond-line"><span class="cond-region">详细地址</span><span class="tag addr-tag">模糊 Main Street</span></div>
+                                        <div class="cond-more">共 26 条条件，含 2 条地址条件 · 点击查看全部</div>
+                                    </td>
+                                    <td>按重量</td>
+                                    <td>8.00 元 / kg</td>
+                                    <td>
+                                        <span class="tag tag-line">英国快递专线</span>
+                                        <span class="tag tag-line">英国空运专线</span>
+                                        <span class="tag tag-line">等 1 条</span>
+                                    </td>
+                                    <td>
+                                        <div class="badge-on"><span class="dot"></span>启用</div>
+                                    </td>
+                                    <td>12-01 14:22</td>
+                                    <td id="anno-4">
+                                        <div class="anno-marker" data-id="4">4</div>
+                                        <span class="op-link">编辑</span>
+                                        <span class="op-link">复制</span>
+                                        <span class="op-link danger">停用</span>
+                                        <span class="op-link danger">删除</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="rule-name">加拿大北部偏远</div>
+                                        <div class="rule-code">规则编码 YM-000002</div>
+                                    </td>
+                                    <td>加拿大</td>
+                                    <td>
+                                        <div class="cond-line"><span class="cond-region">育空等</span><span class="tag tag-zip">区间 A0A0A0–A0K1M0</span></div>
+                                        <div class="cond-more">共 3 个地区 · 1,026 条区间</div>
+                                    </td>
+                                    <td>固定金额</td>
+                                    <td>120.00 元 / 票</td>
+                                    <td><span class="tag tag-line">不限线路</span></td>
+                                    <td><div class="badge-on"><span class="dot"></span>启用</div></td>
+                                    <td>11-28 09:40</td>
+                                    <td>
+                                        <span class="op-link">编辑</span>
+                                        <span class="op-link">复制</span>
+                                        <span class="op-link danger">停用</span>
+                                        <span class="op-link danger">删除</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="rule-name">澳洲内陆偏远</div>
+                                        <div class="rule-code">规则编码 YM-000003</div>
+                                    </td>
+                                    <td>澳大利亚</td>
+                                    <td>
+                                        <div class="cond-line"><span class="cond-region">西澳 / 北领地</span><span class="tag tag-zip">区间 0870–0879</span></div>
+                                    </td>
+                                    <td>固定金额</td>
+                                    <td>85.00 元 / 票</td>
+                                    <td>
+                                        <span class="tag tag-line">澳邮空运</span>
+                                        <span class="tag tag-line">澳邮海运</span>
+                                    </td>
+                                    <td><div class="badge-on"><span class="dot"></span>启用</div></td>
+                                    <td>11-26 16:05</td>
+                                    <td>
+                                        <span class="op-link">编辑</span>
+                                        <span class="op-link">复制</span>
+                                        <span class="op-link danger">停用</span>
+                                        <span class="op-link danger">删除</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="rule-name">日本离岛偏远</div>
+                                        <div class="rule-code">规则编码 YM-000004</div>
+                                    </td>
+                                    <td>日本</td>
+                                    <td>
+                                        <div class="cond-line"><span class="cond-region">冲绳 / 北海道</span><span class="tag tag-zip">模糊 901、907</span></div>
+                                    </td>
+                                    <td>固定金额</td>
+                                    <td>45.00 元 / 票</td>
+                                    <td><span class="tag tag-line">不限线路</span></td>
+                                    <td><div class="badge-off"><span class="dot"></span>停用</div></td>
+                                    <td>11-20 10:18</td>
+                                    <td>
+                                        <span class="op-link">编辑</span>
+                                        <span class="op-link">复制</span>
+                                        <span class="op-link">启用</span>
+                                        <span class="op-link danger">删除</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="rule-name">英国详细地址补收</div>
+                                        <div class="rule-code">规则编码 YM-000005</div>
+                                    </td>
+                                    <td>英国</td>
+                                    <td><div class="rule-code">暂未配置条件</div></td>
+                                    <td>未设置</td>
+                                    <td>—</td>
+                                    <td>未设置</td>
+                                    <td><div class="badge-draft"><span class="dot"></span>草稿</div></td>
+                                    <td>12-10 16:58</td>
+                                    <td>
+                                        <span class="op-link">编辑</span>
+                                        <span class="op-link">复制</span>
+                                        <span class="op-link danger">删除</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        </div>
+
+                        <div class="pager">
+                            <div>共 5 条规则 · 每页 20 条</div>
+                            <div class="pages">
+                                <div class="pg">‹</div>
+                                <div class="pg on">1</div>
+                                <div class="pg">›</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 分隔提示 -->
+                    <div class="page-split">
+                        <span>第二屏 · 编辑页（从列表点击「编辑」进入，此处平铺展示完整表单）</span>
+                    </div>
+
+                    <!-- 编辑页 -->
+                    <div class="edit-page">
+                <div class="edit-header">
+                    <div>
+                        <div class="drawer-title">编辑收费规则 · 英国偏远地区附加费</div>
+                        <div class="drawer-sub">规则编码 YM-000001 · 最后修改 12-01 14:22</div>
+                    </div>
+                    <button class="drawer-close">×</button>
+                </div>
+                <div class="edit-body">
+                    <!-- 基础信息 -->
+                    <div class="block">
+                        <div class="block-title">基础信息</div>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label><span class="req">*</span>规则名称</label>
+                                <div class="control">英国偏远地区附加费</div>
+                                <div class="field-hint">规则编码在首次保存时自动生成，格式如 YM-000001；保存后不可修改，复制规则生成新编码，删除后不复用。</div>
+                            </div>
+                            <div class="field">
+                                <label><span class="req">*</span>适用国家</label>
+                                <div class="control">英国 <span class="arrow">▾</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 地区与邮编条件 -->
+                    <div class="block" id="anno-5">
+                        <div class="anno-marker" data-id="5">5</div>
+                        <div class="block-title">地区与地址条件<span class="sub">每行选择邮编或详细地址；多行为“或”，标准州省开启校验后参与“且”判断</span></div>
+                        <div class="cond-table-wrap">
+                            <datalist id="region-options">
+                                <option value="北爱尔兰"></option>
+                                <option value="马恩岛"></option>
+                                <option value="苏格兰高地"></option>
+                                <option value="育空地区"></option>
+                                <option value="冲绳"></option>
+                                <option value="北海道"></option>
+                            </datalist>
+                            <table class="cond-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:170px;"><span class="req">*</span>地区 / 分组</th>
+                                        <th style="width:104px;">匹配字段</th>
+                                        <th style="width:142px;">匹配方式</th>
+                                        <th>条件值</th>
+                                        <th style="width:56px;">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="condition-rows">
+                                    <tr data-field="postcode">
+                                        <td><input class="line-input region-input" list="region-options" required aria-required="true" value="北爱尔兰" placeholder="搜索或输入地区／分组"></td>
+                                        <td><select class="line-select cond-field" data-field="postcode" onchange="handleFieldChange(this)"><option value="postcode" selected>邮编</option><option value="address">详细地址</option></select></td>
+                                        <td><select class="line-select cond-method"><option value="fuzzy" selected>模糊匹配</option><option value="exact">精准匹配</option><option value="range">区间匹配</option></select></td>
+                                        <td><textarea class="line-input cond-value" rows="1" placeholder="输入邮编；多个值用逗号或换行分隔">BT</textarea></td>
+                                        <td><span class="cond-del" onclick="removeConditionRow(this)">删除</span></td>
+                                    </tr>
+                                    <tr data-field="postcode">
+                                        <td><input class="line-input region-input" list="region-options" required aria-required="true" value="马恩岛" placeholder="搜索或输入地区／分组"></td>
+                                        <td><select class="line-select cond-field" data-field="postcode" onchange="handleFieldChange(this)"><option value="postcode" selected>邮编</option><option value="address">详细地址</option></select></td>
+                                        <td><select class="line-select cond-method"><option value="fuzzy" selected>模糊匹配</option><option value="exact">精准匹配</option><option value="range">区间匹配</option></select></td>
+                                        <td><textarea class="line-input cond-value" rows="1" placeholder="输入邮编；多个值用逗号或换行分隔">IM</textarea></td>
+                                        <td><span class="cond-del" onclick="removeConditionRow(this)">删除</span></td>
+                                    </tr>
+                                    <tr data-field="postcode">
+                                        <td><input class="line-input region-input" list="region-options" required aria-required="true" value="苏格兰高地" placeholder="搜索或输入地区／分组"></td>
+                                        <td><select class="line-select cond-field" data-field="postcode" onchange="handleFieldChange(this)"><option value="postcode" selected>邮编</option><option value="address">详细地址</option></select></td>
+                                        <td><select class="line-select cond-method"><option value="fuzzy" selected>模糊匹配</option><option value="exact">精准匹配</option><option value="range">区间匹配</option></select></td>
+                                        <td><textarea class="line-input cond-value" rows="1" placeholder="输入邮编；多个值用逗号或换行分隔">AB36, AB55, FK17, IV1, KW1, PA21, PH19</textarea></td>
+                                        <td><span class="cond-del" onclick="removeConditionRow(this)">删除</span></td>
+                                    </tr>
+                                    <tr data-field="postcode">
+                                        <td><input class="line-input region-input" list="region-options" required aria-required="true" value="苏格兰高地" placeholder="搜索或输入地区／分组"></td>
+                                        <td><select class="line-select cond-field" data-field="postcode" onchange="handleFieldChange(this)"><option value="postcode" selected>邮编</option><option value="address">详细地址</option></select></td>
+                                        <td><select class="line-select cond-method"><option value="fuzzy">模糊匹配</option><option value="exact" selected>精准匹配</option><option value="range">区间匹配</option></select></td>
+                                        <td><textarea class="line-input cond-value" rows="1" placeholder="输入邮编；多个值用逗号或换行分隔">AB36 3AA</textarea></td>
+                                        <td><span class="cond-del" onclick="removeConditionRow(this)">删除</span></td>
+                                    </tr>
+                                    <tr data-field="address">
+                                        <td><input class="line-input region-input" list="region-options" required aria-required="true" value="苏格兰高地" placeholder="搜索或输入地区／分组"></td>
+                                        <td><select class="line-select cond-field" data-field="address" onchange="handleFieldChange(this)"><option value="postcode">邮编</option><option value="address" selected>详细地址</option></select></td>
+                                        <td><select class="line-select cond-method"><option value="fuzzy" selected>模糊匹配</option><option value="exact">精准匹配</option></select></td>
+                                        <td><textarea class="line-input cond-value" rows="1" placeholder="输入地址；多个值用换行分隔，地址内逗号不拆分">Main Street, Portree</textarea></td>
+                                        <td><span class="cond-del" onclick="removeConditionRow(this)">删除</span></td>
+                                    </tr>
+                                    <tr data-field="address">
+                                        <td><input class="line-input region-input" list="region-options" required aria-required="true" value="苏格兰高地" placeholder="搜索或输入地区／分组"></td>
+                                        <td><select class="line-select cond-field" data-field="address" onchange="handleFieldChange(this)"><option value="postcode">邮编</option><option value="address" selected>详细地址</option></select></td>
+                                        <td><select class="line-select cond-method"><option value="fuzzy">模糊匹配</option><option value="exact" selected>精准匹配</option></select></td>
+                                        <td><textarea class="line-input cond-value" rows="1" placeholder="输入地址；多个值用换行分隔，地址内逗号不拆分">15 Main Street, Portree</textarea></td>
+                                        <td><span class="cond-del" onclick="removeConditionRow(this)">删除</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="cond-actions">
+                            <button class="btn-ghost" onclick="addConditionRow()">+ 添加条件行</button>
+                            <span class="field-hint">模糊匹配：邮编从开头匹配，详细地址任意位置包含；精准：完整邮编或完整地址一致。邮编多值用逗号或换行分隔，地址多值仅用换行分隔</span>
+                        </div>
+                        <div class="field-hint" style="margin-top:8px;">同一规则内所有条件同权；详细地址读取订单现有地址明细及补充地址行，不匹配收件人或电话，也不做繁简、错别字或语义近似转换。</div>
+                    </div>
+
+                    <!-- 收费规则 -->
+                    <div class="block" id="anno-6">
+                        <div class="anno-marker" data-id="6">6</div>
+                        <div class="block-title">收费规则<span class="sub">固定金额或按重量，二选一；金额统一为人民币</span></div>
+                        <div class="way-grid" style="margin-bottom:14px;">
+                            <div class="way-card" data-way="fixed" onclick="selectFeeWay('fixed')">
+                                <div class="way-name"><span class="radio"></span>固定金额</div>
+                                <div class="way-desc">每票固定收取，与重量无关</div>
+                            </div>
+                            <div class="way-card on" data-way="weight" onclick="selectFeeWay('weight')">
+                                <div class="way-name"><span class="radio"></span>按重量</div>
+                                <div class="way-desc">按线路计费重量 × 单价，不重复进位</div>
+                            </div>
+                        </div>
+
+                        <div class="fee-pane" id="fee-fixed" style="display:none;">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label><span class="req">*</span>每票收费金额</label>
+                                    <div class="control">30.00 元 / 票</div>
+                                </div>
+                            </div>
+                            <div class="field-hint">固定金额每票收取一次，与计费重量、基础运费无关；币种统一为人民币，无需选择。</div>
+                        </div>
+
+                        <div class="fee-pane" id="fee-weight">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label><span class="req">*</span>收费单价</label>
+                                    <div class="control">8.00 元 / kg</div>
+                                </div>
+                                <div class="field">
+                                    <label>最低收费<span class="optional">（选填）</span></label>
+                                    <div class="control"><input id="weight-min" type="number" min="0" step="0.01" value="20.00" placeholder="留空表示不设最低收费" oninput="updateWeightTrial()"></div>
+                                </div>
+                                <div class="field">
+                                    <label>单票上限<span class="optional">（选填）</span></label>
+                                    <div class="control"><input id="weight-cap" type="number" min="0" step="0.01" value="40.00" oninput="updateWeightTrial()"></div>
+                                </div>
+                            </div>
+                            <div class="field-hint">币种统一为人民币。按重量方式直接沿用订单实际计价线路的最终计费重量，不重复进位，也不提供实际重量或自定义步长换算。按重量计算结果低于最低收费时按最低收费收取，再判断单票上限。</div>
+                        </div>
+                    </div>
+
+                    <!-- 生效范围 -->
+                    <div class="block" id="anno-7">
+                        <div class="anno-marker" data-id="7">7</div>
+                        <div class="block-title">生效范围</div>
+                        <div class="form-grid">
+                            <div class="field">
+                                <label>适用线路<span class="req">*</span></label>
+                                <div class="line-type-options" role="radiogroup" aria-label="适用线路">
+                                    <label class="line-type-option" data-line-type="unlimited">
+                                        <input type="radio" id="line-radio-unlimited" name="line-type" value="unlimited" onchange="selectLineType('unlimited')">
+                                        <span>
+                                            <span class="line-type-name">不限线路</span>
+                                            <span class="line-type-desc">该国家全部线路，含后续新增线路</span>
+                                        </span>
+                                    </label>
+                                    <label class="line-type-option on" data-line-type="specified">
+                                        <input type="radio" id="line-radio-specified" name="line-type" value="specified" checked onchange="selectLineType('specified')">
+                                        <span>
+                                            <span class="line-type-name">指定线路</span>
+                                            <span class="line-type-desc">从线路库选择一条或多条适用线路</span>
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label>规则状态</label>
+                                <div class="control">启用 <span class="arrow">▾</span></div>
+                            </div>
+                        </div>
+                        <div class="field" id="specified-line-field" style="margin-top:0;" aria-required="true">
+                            <label><span class="req">*</span>已选指定线路<span class="optional">（可多选，已选 <span id="line-selected-count">3</span> 条）</span></label>
+                            <div class="selected-lines-box">
+                                <div class="selected-line-tags" id="selected-line-list"></div>
+                                <button type="button" class="btn btn-default" id="open-line-modal-btn" onclick="openLineModal()">选择线路</button>
+                            </div>
+                        </div>
+                        <div class="field-hint">同一规则的多条指定线路共用地址条件、收费标准和有效期，不按线路拆成多套价格；每条线路分别进行占用校验。同一国家、同一指定线路在重叠有效期内只能被一条已启用或待生效的指定线路规则占用；不限线路可与指定线路共存，指定线路地址条件也命中时优先。草稿、停用、到期、已删除及有效期不重叠的规则不占用。</div>
+                    </div>
+
+                    <!-- 报价试算 -->
+                    <div class="block" id="anno-8">
+                        <div class="anno-marker" data-id="8">8</div>
+                        <div class="block-title">报价试算<span class="sub">保存前自助验证，不写库、不产生订单</span></div>
+                        <div class="trial">
+                            <div class="trial-grid">
+                                <div class="field"><label>目的国家</label><div class="control">英国 <span class="arrow">▾</span></div></div>
+                                <div class="field"><label>地区分组</label><div class="control">苏格兰高地</div></div>
+                                <div class="field"><label>邮编</label><div class="control">IV51 9EH</div></div>
+                                <div class="field"><label>重量</label><div class="control">实际 2.40 kg／线路 3 kg</div></div>
+                                <div class="field trial-address"><label>详细地址</label><div class="control">15 Main Street, Portree</div></div>
+                            </div>
+                            <div class="trial-result">
+                                <div class="tr-hit">命中规则：英国偏远地区附加费 · 详细地址模糊命中“Main Street, Portree”</div>
+                                <div class="tr-line"><span class="k">基础运费</span><span class="v">68.00 元</span></div>
+                                <div class="tr-line"><span class="k" id="trial-fee-label">偏远附加费（8.00 × 3 kg）</span><span class="v" id="trial-fee-value">24.00 元</span></div>
+                                <div class="tr-divider"></div>
+                                <div class="tr-line"><span class="k">合计</span><span class="tr-total" id="trial-total">92.00 元</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="edit-footer" id="anno-9" style="position:relative;">
+                    <div class="anno-marker" data-id="9" style="top:-10px; left:12px; right:auto;">9</div>
+                    <button class="btn-ghost">取消</button>
+                    <button class="btn-ghost">保存草稿</button>
+                    <button class="btn-main">保存并启用</button>
+                </div>
+            </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧标注面板 -->
+    <div class="annotation-panel" id="annotation-panel">
+        <div class="panel-header">
+            <button class="panel-toggle-btn" onclick="togglePanel()" title="收起面板">◀</button>
+            <span>📌 标注说明</span>
+        </div>
+        <div id="annotation-list"></div>
+    </div>
+
+    <!-- 折叠态悬浮按钮 -->
+    <button class="panel-expand-btn" id="panel-expand-btn" onclick="togglePanel()" title="展开标注面板">📌</button>
+    </div>
+</div>
+
+<!-- 选择线路弹窗 -->
+<div class="modal-overlay" id="line-select-modal">
+    <div class="modal line-modal" id="line-select-dialog" role="dialog" aria-modal="true" aria-labelledby="line-modal-title">
+        <div class="anno-marker" data-id="10">10</div>
+        <div class="modal-header">
+            <div>
+                <div class="modal-title" id="line-modal-title">选择线路</div>
+                <div class="line-modal-sub">可多选；多条线路共用本规则的地址条件、收费标准和有效期</div>
+            </div>
+            <button type="button" class="modal-close" onclick="closeLineModal()" aria-label="关闭">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="line-filter-grid">
+                <div class="field">
+                    <label for="line-filter-name">线路名称</label>
+                    <input class="line-input" id="line-filter-name" type="text" placeholder="请输入线路名称" onkeydown="if(event.key === 'Enter'){applyLineFilters();}">
+                </div>
+                <div class="field">
+                    <label for="line-filter-transport">运输方式</label>
+                    <select class="line-select" id="line-filter-transport">
+                        <option value="">全部方式</option>
+                        <option value="快递">快递</option>
+                        <option value="空运">空运</option>
+                        <option value="海运">海运</option>
+                        <option value="陆运">陆运</option>
+                    </select>
+                </div>
+                <div class="line-filter-actions">
+                    <button type="button" class="btn btn-primary" onclick="applyLineFilters()">查询</button>
+                    <button type="button" class="btn btn-default" onclick="resetLineFilters()">重置</button>
+                </div>
+            </div>
+            <div class="line-modal-tip">当前规则国家为<span id="line-rule-country">英国</span>，仅可选择配送国家为英国且仍服务该国家的线路；其他国家的线路置灰不可选。</div>
+            <div class="line-table-wrap">
+                <table class="line-select-table">
+                    <thead>
+                        <tr>
+                            <th class="col-check">选择</th>
+                            <th>线路名称</th>
+                            <th>线路编码</th>
+                            <th>配送国家</th>
+                            <th>运输方式</th>
+                        </tr>
+                    </thead>
+                    <tbody id="line-table-body"></tbody>
+                </table>
+            </div>
+            <div class="line-modal-error" id="line-modal-error" style="display:none;"></div>
+        </div>
+        <div class="modal-footer">
+            <span class="line-modal-count">本次已选 <b id="line-modal-count">3</b> 条</span>
+            <button type="button" class="btn btn-default" onclick="closeLineModal()">取消</button>
+            <button type="button" class="btn btn-primary" onclick="confirmLineSelection()">确定</button>
+        </div>
+    </div>
+</div>
+
+<!-- 详情弹窗 -->
+<div class="modal-overlay" id="detail-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title" id="modal-title">标注详情</div>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <table class="detail-table" id="detail-table"></table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-default btn-danger" id="delete-btn" style="display:none; margin-right:auto;" onclick="deleteAnnotation()">删除标注</button>
+            <button class="btn btn-default" id="reset-btn" style="display:none;" onclick="resetAnnotation()">重置</button>
+            <button class="btn btn-default" id="export-btn" onclick="exportAnnotatedHTML()">导出HTML</button>
+            <button class="btn btn-default" id="edit-btn" onclick="toggleEdit()">编辑</button>
+            <button class="btn btn-primary" id="save-btn" style="display:none;" onclick="saveAnnotation()">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- 标注管理弹窗 -->
+<div class="modal-overlay" id="manage-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">📌 标注管理</div>
+            <button class="modal-close" onclick="closeManageModal()">×</button>
+        </div>
+        <div class="modal-body" id="manage-modal-body"></div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" onclick="closeManageModal();addAnnotation()">+ 新增标注</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'annotated-prototype-remote-area-fee-v116';
+let currentAnnotation = null;
+let isEditing = false;
+let customAnnotations = null;
+
+// ===== 标注数据 =====
+const annotations = [
+    {
+        id: 1,
+        title: '页面总说明',
+        summary: '平台管理中心·物流管理下的偏远地区收费维护页。每条规则由若干地区、邮编或详细地址条件组成，命中后在基础运费上叠加收取偏远附加费。',
+        target: '#anno-1',
+        showMarker: false,
+        type: 'overview',
+        detail: {
+            feature: '面向平台运营，按国家维护偏远收费规则；每条规则内可直接配置地区、邮编、详细地址匹配条件，以及附加费金额。偏远地区是省／州计费的补充维度：省／州计费解决同国不同州基础价不同，偏远收费解决特定区域或具体地址额外加收。',
+            display: '页面由规则列表和规则编辑页组成。列表用于查找、按生效线路筛选与管理，编辑页维护条件行和收费方式；地区／分组在条件行内搜索、选择或输入，启用时每行必选，不再打开州省选择弹窗，也不提供批量粘贴导入。保存并启用前校验必填项、金额、条件、有效期、线路归属、指定线路占用和不限线路同级重叠；草稿可暂不完整，列表可继续编辑、复制或删除；启用需进入编辑页点击“保存并启用”。保存后，下单、预报价、订单确认均按同一套规则匹配计费。',
+            interaction: '通过列表进入编辑或试算；地区、邮编和详细地址均在条件行内直接维护。',
+            business: '同一规则内多个条件行之间为或，任意一行命中即使用该规则收费；命中多行也只收取一次。',
+            state: '规则未配置或全部停用时，新订单不收取偏远附加费；历史订单仍读取原费用快照。'
+        }
+    },
+    {
+        id: 2,
+        title: '规则列表与筛选区',
+        summary: '按国家、收费方式、状态和生效线路筛选规则，列表展示规则编码、地址条件、收费标准、适用线路和状态；草稿仅支持编辑、复制和删除，启用需进入编辑页。',
+        target: '#anno-2',
+        showMarker: true,
+        type: 'field',
+        detail: {
+            feature: '规则列表是偏远地区收费的唯一维护入口，一条规则对应一套地区与地址范围、收费方式和适用线路。',
+            display: '列表字段依次为：规则名称（含规则编码）、适用国家、地区／匹配条件、收费方式、收费标准（人民币）、适用线路、状态、更新时间、操作。条件摘要同时展示邮编和详细地址，地址条件以“地址模糊”或“地址精准”标识；超过两行折叠为条件总数，悬停或展开可查看全部。',
+            interaction: '搜索支持规则名称、地区、详细地址条件和生效线路；生效线路可单独筛选，并与国家、收费方式、状态组合。状态筛选包含草稿、待生效、启用、停用和已失效。点击编辑进入规则编辑页；点击复制以当前规则为模板生成新规则，名称自动追加副本，完整规则的副本默认停用，未完成内容先按草稿保存；点击停用二次确认后执行；停用规则可在列表点击启用，草稿不提供列表启用，需进入编辑页保存并启用。',
+            business: '规则编码由系统在首次保存时生成，格式为 YM- 加 6 位全局递增流水，例如 YM-000001；不足 6 位时前面补零，超过 6 位后按实际位数递增。编码全局唯一、不可编辑，复制生成新编码，删除后原编码不再复用。',
+            exception: '筛选无结果时展示空状态并给出新增偏远规则入口，不展示空白表格。'
+        }
+    },
+    {
+        id: 3,
+        title: '地区与匹配条件列',
+        summary: '列表按条件行展示地区、匹配字段、匹配方式和条件值；地区／分组启用时必选，业务分组仅作展示和筛选，标准州省开启校验后才参与订单地址判断。',
+        target: '#anno-3',
+        showMarker: true,
+        type: 'field',
+        detail: {
+            feature: '让运营在列表中快速看清每条规则覆盖哪些地区、按邮编还是详细地址匹配，以及使用哪种匹配方式。',
+            display: '每行展示地区名称、匹配字段、匹配方式和条件值。邮编显示模糊、精准或区间；详细地址显示模糊或精准，并保留地址关键词。条件较多时只展示前两行，其余折叠为共 N 条条件，点击展开全部。',
+            interaction: '点击查看全部展开该规则的完整条件抽屉，可按地区、邮编或详细地址搜索，并直接跳转编辑。',
+            business: '每个启用条件行必须选择地区／分组，不允许以“不限地区”或空白地区将规则扩大为全国收费。业务分组只作展示、筛选和分组，不参与订单地址校验；标准州省开启校验后，州省与当前行所选的邮编或详细地址条件为且关系，未开启时仍只按邮编或详细地址判断。多个条件行之间为或，一行多个条件值也为或。',
+            exception: '草稿条件行的地区／分组可暂空，保存并启用时逐行校验并定位；已启用或待生效规则不得存在地区／分组为空的启用条件行。订单州省无法识别且该行开启州省校验时，该条件无法完成评估，不能直接视为不命中。'
+        }
+    },
+    {
+        id: 4,
+        title: '草稿与状态操作',
+        summary: '草稿显示灰色标识，行内操作为编辑、复制、删除，不显示启用和停用；草稿只能进入编辑页保存并启用，且不参与计价、不占用线路。',
+        target: '#anno-4',
+        showMarker: true,
+        type: 'state',
+        detail: {
+            feature: '控制单条规则的草稿暂存、启用、停用和删除，同时保留历史订单的计费依据。',
+            interaction: '草稿显示「编辑、复制、删除」，不提供列表启用；启用状态显示「编辑、复制、停用、删除」；停用状态显示「编辑、复制、启用、删除」。待生效规则可停用，已失效规则可调整有效期后重新启用。停用和删除均需二次确认。草稿只能进入编辑页点击「保存并启用」，完整校验失败仍保持草稿并定位原因；通过后按开始时间进入待生效或启用。删除启用状态的规则时，明确提示删除后立即停止新订单命中和计费；删除其他状态规则时，提示删除后不再在普通列表展示。',
+            state: '草稿：仅保存草稿或尚未通过启用校验，不参与计价、不占用指定线路，首次保存即生成规则编码。待生效：已通过启用校验但未到开始时间。启用：处于生效期内并参与匹配。停用：人工停止，不参与匹配。已失效：超过失效时间。已删除规则不出现在普通列表，也不参与新单匹配。',
+            business: '草稿未填写的字段在列表显示未设置，未配置条件时显示暂未配置条件，金额显示横线。删除采用逻辑删除，系统保留规则编码和审计记录，但不允许继续编辑或重新启用。已下单、已生成费用或已完成计费的订单读取下单时的规则快照；删除规则不会重算、退款、补收或改变租户加价，也不影响后续售后按原订单快照处理。',
+            exception: '历史订单详情和费用明细不得依赖规则当前是否存在来展示。即使规则已删除，订单快照中的规则编码、名称、命中条件、收费方式和金额仍需完整保留；快照缺失时只能查询删除留痕，不能按最新配置补算。'
+        }
+    },
+    {
+        id: 5,
+        title: '地区、邮编与详细地址条件配置',
+        summary: '每行先选择邮编或详细地址，再选择匹配方式；模糊匹配由系统按字段执行邮编前缀或地址包含，多行之间为或。',
+        target: '#anno-5',
+        showMarker: true,
+        type: 'field',
+        detail: {
+            feature: '定义订单地址满足什么条件时收取偏远费。原区域邮编条件与详细地址条件并列，可在同一条规则内混合配置，共用收费标准和生效范围。',
+            display: '条件行包含地区／分组、匹配字段、匹配方式和条件值，表头以必填标识提示。匹配字段二选一：邮编支持模糊、精准和区间；详细地址支持模糊和精准。地区／分组在行内搜索、选择或输入，不再通过弹窗选择，也不提供“不限地区”选项；业务分组只展示、筛选，不参与地址校验，标准州省开启校验后才形成且关系。邮编多值可用逗号或换行分隔；详细地址多值只用换行分隔，地址内部逗号不拆分。',
+            interaction: '点击添加条件行新增一行，默认邮编模糊，地区／分组保持待填写并在启用时校验。切换匹配字段后，系统只保留该字段支持的匹配方式；已有条件值时需确认清空，避免把邮编误当详细地址。点击删除移除当前行。',
+            business: '页面统一显示“模糊匹配”，无需选择前缀或包含：邮编模糊由系统按从开头匹配执行，详细地址模糊按规范化后的订单地址任意位置包含执行；邮编精准为完整邮编一致，详细地址精准为规范化后的完整详细地址完全一致，不是相似度判断。区间为闭区间。详细地址读取订单现有地址明细及补充地址行并按固定顺序拼接，不额外拼接国家、州省、城市或邮编，除非这些内容本身就在详细地址字段中；不匹配收件人、电话。匹配前去除所有空白字符、全角转半角、英文字母大写；不做繁简转换、错别字纠正、地图距离或语义近似识别。',
+            exception: '启用条件的地区／分组或条件值为空、邮编区间起止不完整或倒置、标准州省开启校验但未选择州省时，保存校验不通过并定位到具体行。地区／分组必填不代表必须开启州省校验，也不能替代邮编或详细地址条件值。详细地址只校验非空，不校验地址是否真实存在，也不判断与国家、地区是否一致；关键词过短或过于通用时提示范围可能过大。'
+        }
+    },
+    {
+        id: 6,
+        title: '收费方式与金额',
+        summary: '仅支持固定金额和按重量两种方式，币种统一为人民币；按重量直接沿用线路计费重量，可选填最低收费与单票上限，不提供续重进位模式或自定义步长。',
+        target: '#anno-6',
+        showMarker: true,
+        type: 'field',
+        detail: {
+            feature: '配置命中偏远条件后如何收费。固定金额与按重量互斥，一条规则只使用一种；点击方式卡片可切换对应配置，报价试算同步变化。',
+            display: '固定金额填写每票金额；按重量填写单价、最低收费和单票上限。收费金额统一使用人民币，不提供币种切换；重量单位统一为 kg。按重量方式直接使用订单实际计价线路的最终计费重量，不再次取整，也不在规则内切换为订单实际重量或设置独立进位步长。',
+            interaction: '最低收费与单票上限为输入框，均可留空。切换收费方式不会清除另一种方式已填写的内容，但只有当前选中方式参与保存和计价。页面不展示续重进位模式、自定义步长或实际重量换算入口。',
+            business: '固定金额每票收取一次；按重量的原始费用等于线路计费重量乘以单价。例如线路计费重量为 3 kg、单价 8 元/kg 时，原始费用为 24 元；即使订单实际重量为 2.4 kg，也不重新取整或改用 2.4 kg。最低收费与单票上限均为非必填，计算顺序为原始金额、最低收费、单票上限；最低收费大于单票上限时保存校验不通过。此处不包含首重价、续重单价、按重量区间分段定价或偏远费独立进位。',
+            exception: '固定金额和重量单价必须大于 0；最低收费和单票上限不得小于 0。最低收费留空表示不设下限，单票上限留空表示不封顶。'
+        }
+    },
+    {
+        id: 7,
+        title: '适用线路与命中顺序',
+        summary: '适用线路以不限线路、指定线路两个互斥单选项维护；选择指定线路打开线路弹窗，可按线路名称和运输方式筛选并多选。多条线路共用条件、价格和有效期，指定优先且只收一次。',
+        target: '#anno-7',
+        showMarker: true,
+        type: 'field',
+        detail: {
+            feature: '说明基础运费与偏远附加费的关系，以及同一地区多条件、指定线路与不限线路共存时的处理边界。运营不需要填写行级或规则级优先级数字。',
+            display: '生效范围通过“不限线路／指定线路”两个互斥单选项维护。选择指定线路时立即打开选择线路弹窗，也可点击已选区域的“选择线路”再次打开；确认后在页面回填线路标签、数量和移除入口。切换不限线路时保留已选内容但不参与适用范围及占用校验。列表展示前两条线路，其余折叠为“等 N 条”。页面不展示独立的“计费叠加与命中顺序”卡片，也不提供优先级数字输入。',
+            interaction: '命中多条条件行时展示全部命中记录，但只使用当前规则的收费标准计费；若指定线路与不限线路同时命中，展示指定线路优先的取舍原因；若历史异常产生多条同级候选规则，展示实际采用规则、命中字段、条件值和未采用原因。',
+            business: '最终运费等于基础运费加偏远附加费，基础运费沿用现有线路计费结果。同一规则内同一地区可以添加多条不同邮编或详细地址条件，多行为或关系，命中任意一行即可，同时命中也只收一次费；同一规则只有一套收费标准。同一规则可选择多条指定线路，这些线路共用本规则的条件、价格、有效期和状态，订单实际线路属于所选集合并命中地址条件时才适用，不因线路数量重复收费。同一国家、同一指定线路在重叠有效期内只能有一条已启用或待生效的指定线路规则，但不排斥不限线路规则。指定线路规则必须自身地区、邮编或详细地址条件也命中才优先；仅线路适用而地址未命中时，继续匹配不限线路。两类规则均命中时只取指定线路，不比较谁的邮编更精准、不叠加。多条不限线路属于同级规则，仍按地址重叠进行保存校验。',
+            exception: '指定线路被其他指定线路规则占用时必须拦截，并定位冲突线路、展示占用规则；指定与不限线路重叠只提示优先关系，不做互斥拦截。多条不限线路明确重叠时拦截，疑似跨字段或包含冲突需确认。历史脏数据或并发导致同级多规则命中时，按精准、邮编区间、模糊、最近更新的顺序兜底，最终只收一条并记录取舍原因。指定线路因地址字段缺失无法评估时不能视为明确未命中；若不限线路已明确命中可正常收费，否则进入地址信息不足流程。'
+        }
+    },
+    {
+        id: 8,
+        title: '报价试算',
+        summary: '保存前输入国家、州省、邮编、详细地址和计费重量，实时展示命中的规则、命中字段与费用拆解，不写库、不产生订单。',
+        target: '#anno-8',
+        showMarker: true,
+        type: 'field',
+        detail: {
+            feature: '让运营在保存前自助验证邮编和详细地址配置是否正确，减少错收、漏收。',
+            display: '入参为目的国家、州／省、邮编、详细地址、适用线路和计费重量；结果区展示命中规则名称、规则编码、命中字段及具体条件，例如详细地址包含某关键词，并展示基础运费、偏远附加费和合计。',
+            interaction: '验证邮编条件时填写邮编，验证详细地址条件时填写详细地址；同一单也可同时填写，用于检查混合条件和多规则命中。点击开始试算后按已保存版本计算，未保存修改不参与。',
+            business: '试算使用与正式下单一致的地址拼接、规范化和匹配逻辑。详细地址模糊为任意位置包含，精准为完整地址一致。',
+            exception: '不校验邮编是否符合某个国家的格式，也不提示邮编格式不正确。测试详细地址时详细地址不能为空；测试邮编时邮编不能为空。未命中属于正常结果，提示未命中偏远规则且不收偏远费。缺少对应地址字段导致条件无法评估时，应明确提示信息不足，不能直接当作未命中。'
+        }
+    },
+    {
+        id: 9,
+        title: '保存草稿与启用校验',
+        summary: '草稿可暂存未完成内容，只能在编辑页点击保存并启用并执行完整校验；指定线路唯一占用和不限线路同级重叠分别检查，指定与不限线路共存不拦截。',
+        target: '#anno-9',
+        showMarker: true,
+        type: 'field',
+        detail: {
+            feature: '在规则正式参与计价前拦截漏填、错填和明显冲突，避免错误规则直接影响订单费用。',
+            display: '编辑页底部保存区提供取消、保存草稿和保存并启用，不再常驻展示“保存并启用前，系统校验”提示面板。校验失败时定位到具体字段或条件行，并展示冲突规则名称。',
+            interaction: '保存草稿只要求填写规则名称，允许其他内容暂不完整，保存后仍为草稿。草稿不提供列表启用，只能进入编辑页点击保存并启用；启用中规则再次保存、停用及已失效规则重新启用时，均执行完整校验，停用规则仍可在列表点击启用。草稿启用失败仍保持草稿；通过后按开始时间进入待生效或启用。',
+            business: '完整校验包括：规则名称、国家、适用线路、生效时间、收费方式和金额必填；结束时间晚于开始时间；至少选择一条指定线路，且所选线路均与国家匹配、规则内不重复；至少有一条启用条件，且地区／分组、匹配字段、匹配方式和条件值完整；邮编区间起止完整且起始不大于结束；金额最多两位小数且最低收费不大于单票上限。系统检查规则内重复条件；同一指定线路在重叠有效期内不得与其他指定线路规则冲突，多条不限线路按同级地址重叠校验。指定与不限线路共存只提示优先关系，不做互斥拦截。',
+            exception: '不校验邮编是否符合某个国家的格式，也不校验详细地址是否真实，只要求参与匹配的条件值非空。停用条件行不阻断启用；已启用规则中的异常行必须修正。指定线路占用冲突和不限线路明确重叠必须拦截；不限线路疑似冲突需运营确认。同一地区不同条件本身不构成冲突，规范化后的重复条件在规则内合并或提示删除。'
+        }
+    },
+    {
+        id: 10,
+        title: '选择线路弹窗',
+        summary: '选择指定线路时打开；支持按线路名称、运输方式筛选，多选确认后回填，取消不修改本次已选内容。',
+        target: '#line-select-dialog',
+        showMarker: true,
+        type: 'field',
+        detail: {
+            feature: '从线路库中查找并选择当前规则适用的多条指定线路，避免在规则页面平铺全部线路。',
+            display: '弹窗筛选区包含线路名称、运输方式及查询、重置操作，不提供配送国家筛选；列表仍展示选择框、线路名称、线路编码、配送国家和运输方式，底部显示本次已选数量及取消、确定按钮。未设置筛选条件时展示全部国家的线路，可通过国家列识别；重置只清空线路名称和运输方式。不属于当前规则国家或已停止服务该国家的线路不可新选。',
+            interaction: '选择指定线路单选项时立即打开弹窗；已处于指定线路时，可点击“选择线路”再次打开。勾选或取消勾选只更新本次待确认选择，切换筛选条件不会清空已选；取消关闭弹窗并放弃本次修改，确定后按线路编码去重并回填到规则页面。已选标签可逐条移除，切换为不限线路时保留已选内容但不参与计价和占用校验。',
+            business: '同一规则可选择多条指定线路，这些线路共用地址条件、收费标准、有效期和状态，不拆成独立规则、不按线路分别定价或重复收费。保存并启用时逐条检查国家归属、服务状态、规则内重复及线路占用；任一线路冲突均阻止启用并定位具体线路。',
+            exception: '未选择任何线路时点击确定，在弹窗内提示“请至少选择一条指定线路”；通过异常数据带入其他国家或不可服务线路时，确认和保存均拦截。筛选无结果时展示空状态，不清空此前已勾选但当前被筛选隐藏的线路。'
+        }
+    }
+];
+
+const DETAIL_LABELS = {
+    feature: '功能说明',
+    display: '字段/展示规则',
+    interaction: '交互规则',
+    business: '业务规则',
+    state: '状态说明',
+    exception: '异常/边界',
+    copywriting: '文案规范'
+};
+
+// ===== 下方代码不要修改 =====
+
+function loadCustomAnnotations() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) customAnnotations = JSON.parse(saved);
+    } catch(e) {}
+}
+function getActiveAnnotations() {
+    return customAnnotations || annotations;
+}
+function renderAnnotationList() {
+    const list = document.getElementById('annotation-list');
+    const data = getActiveAnnotations();
+    list.innerHTML = data.map(item => `
+        <div class="annotation-item" data-id="${item.id}" onclick="handleAnnotationClick(${item.id})" onmouseenter="highlightMarker(${item.id})" onmouseleave="unhighlightMarker(${item.id})">
+            <div class="annotation-header">
+                <div class="annotation-badge">${item.id}</div>
+                <div class="annotation-title">${item.title}</div>
+            </div>
+            <div class="annotation-summary">${item.summary}</div>
+        </div>
+    `).join('');
+}
+function highlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.add('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.add('active');
+}
+function unhighlightMarker(id) {
+    const marker = document.querySelector(`.anno-marker[data-id="${id}"]`);
+    if (marker) marker.classList.remove('highlight');
+    const item = document.querySelector(`.annotation-item[data-id="${id}"]`);
+    if (item) item.classList.remove('active');
+}
+document.querySelectorAll('.anno-marker').forEach(marker => {
+    marker.addEventListener('mouseenter', () => highlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('mouseleave', () => unhighlightMarker(parseInt(marker.dataset.id)));
+    marker.addEventListener('click', () => showDetail(parseInt(marker.dataset.id)));
+});
+
+function handleAnnotationClick(id) {
+    if (id === 10) {
+        var specifiedRadio = document.getElementById('line-radio-specified');
+        if (specifiedRadio && !specifiedRadio.checked) {
+            selectLineType('specified');
+        } else {
+            openLineModal();
+        }
+    }
+    scrollToAnnotation(id);
+    setTimeout(() => showDetail(id), 300);
+}
+
+function scrollToAnnotation(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item) return;
+    const target = document.querySelector(item.target);
+    const previewArea = document.querySelector('.preview-area');
+    if (target && previewArea) {
+        const targetTop = target.offsetTop - 20;
+        previewArea.scrollTo({ top: targetTop, behavior: 'smooth' });
+        target.classList.remove('anno-flash');
+        void target.offsetWidth;
+        target.classList.add('anno-flash');
+        setTimeout(() => target.classList.remove('anno-flash'), 1500);
+    }
+}
+
+function showDetail(id) {
+    const item = getActiveAnnotations().find(a => a.id === id);
+    if (!item) return;
+    currentAnnotation = item;
+    isEditing = false;
+    document.getElementById('modal-title').textContent = `${item.id}. ${item.title}`;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = customAnnotations ? 'inline-flex' : 'none';
+    document.getElementById('delete-btn').style.display = (id !== 1) ? 'inline-flex' : 'none';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function renderDetailTable(item) {
+    const detail = item.detail;
+    const rows = [];
+    const moduleOrder = ['feature', 'display', 'interaction', 'business', 'state', 'exception', 'copywriting'];
+    moduleOrder.forEach(key => {
+        if (detail[key]) {
+            rows.push({ label: DETAIL_LABELS[key], value: detail[key], key: key });
+        }
+    });
+    const table = document.getElementById('detail-table');
+    if (isEditing) {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td><textarea data-key="${row.key}">${row.value}</textarea></td></tr>
+        `).join('');
+    } else {
+        table.innerHTML = rows.map(row => `
+            <tr><th>${row.label}</th><td>${row.value.replace(/\n/g, '<br>')}</td></tr>
+        `).join('');
+    }
+}
+function toggleEdit() {
+    isEditing = !isEditing;
+    renderDetailTable(currentAnnotation);
+    document.getElementById('edit-btn').style.display = isEditing ? 'none' : 'inline-flex';
+    document.getElementById('save-btn').style.display = isEditing ? 'inline-flex' : 'none';
+}
+function saveAnnotation() {
+    const textareas = document.querySelectorAll('#detail-table textarea');
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const item = customAnnotations.find(a => a.id === currentAnnotation.id);
+    if (!item) return;
+    textareas.forEach(ta => { item.detail[ta.dataset.key] = ta.value; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    currentAnnotation = item;
+    isEditing = false;
+    renderDetailTable(item);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'inline-flex';
+    renderAnnotationList();
+    const btn = document.getElementById('save-btn');
+    const original = btn.textContent;
+    btn.textContent = '已保存 ✓';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+}
+function resetAnnotation() {
+    if (!confirm('确定要重置为原始内容吗？所有自定义修改都会丢失。')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    customAnnotations = null;
+    const original = annotations.find(a => a.id === currentAnnotation.id);
+    currentAnnotation = original;
+    isEditing = false;
+    renderDetailTable(original);
+    document.getElementById('edit-btn').style.display = 'inline-flex';
+    document.getElementById('save-btn').style.display = 'none';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'none';
+    renderAnnotationList();
+}
+function closeModal() {
+    document.getElementById('detail-modal').classList.remove('show');
+}
+document.getElementById('detail-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+});
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeModal();
+});
+
+const PANEL_STATE_KEY = STORAGE_KEY + '-panel';
+function initPanelState() {
+    try {
+        const collapsed = localStorage.getItem(PANEL_STATE_KEY) === '1';
+        if (collapsed) {
+            document.getElementById('annotation-panel').classList.add('collapsed');
+            document.getElementById('panel-expand-btn').classList.add('show');
+        }
+    } catch(e) {}
+}
+function togglePanel() {
+    const panel = document.getElementById('annotation-panel');
+    const expandBtn = document.getElementById('panel-expand-btn');
+    const isCollapsed = panel.classList.toggle('collapsed');
+    expandBtn.classList.toggle('show', isCollapsed);
+    try {
+        localStorage.setItem(PANEL_STATE_KEY, isCollapsed ? '1' : '0');
+    } catch(e) {}
+}
+
+function openEditMode() {
+    const data = getActiveAnnotations();
+    let listHtml = '<div style="display:flex;flex-direction:column;gap:0;">';
+    data.forEach(item => {
+        listHtml += `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #E4E7ED;">
+            <div style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;" onclick="closeManageModal();showDetail(${item.id})">
+                <div class="annotation-badge">${item.id}</div>
+                <div style="font-size:14px;font-weight:600;color:#333;">${item.title}</div>
+                <div style="font-size:12px;color:#999;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.summary}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+                <button class="btn btn-default" style="padding:4px 12px;font-size:12px;" onclick="closeManageModal();showDetail(${item.id});setTimeout(()=>toggleEdit(),100)">编辑</button>
+                ${item.id !== 1 ? `<button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="deleteAnnotationById(${item.id})">删除</button>` : ''}
+            </div>
+        </div>`;
+    });
+    listHtml += '</div>';
+    document.getElementById('manage-modal-body').innerHTML = listHtml;
+    document.getElementById('manage-modal').classList.add('show');
+}
+function closeManageModal() {
+    document.getElementById('manage-modal').classList.remove('show');
+}
+function deleteAnnotationById(id) {
+    const data = getActiveAnnotations();
+    const item = data.find(a => a.id === id);
+    if (!item || item.id === 1) return;
+    if (!confirm(`确定要删除标注「${item.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== id);
+    customAnnotations.forEach((a, i) => { a.id = i + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    openEditMode();
+}
+function addAnnotation() {
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    const newId = customAnnotations.length + 1;
+    const newItem = {
+        id: newId,
+        title: '新标注 ' + newId,
+        summary: '点击编辑修改标注内容...',
+        target: '#anno-' + newId,
+        showMarker: true,
+        type: 'area',
+        detail: {
+            feature: '请填写功能说明...',
+        }
+    };
+    customAnnotations.push(newItem);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    renderAnnotationList();
+    closeManageModal();
+    currentAnnotation = newItem;
+    isEditing = true;
+    document.getElementById('modal-title').textContent = `${newItem.id}. ${newItem.title}`;
+    renderDetailTable(newItem);
+    document.getElementById('edit-btn').style.display = 'none';
+    document.getElementById('save-btn').style.display = 'inline-flex';
+    document.getElementById('reset-btn').style.display = 'none';
+    document.getElementById('delete-btn').style.display = 'inline-flex';
+    document.getElementById('detail-modal').classList.add('show');
+}
+function deleteAnnotation() {
+    if (!currentAnnotation || currentAnnotation.id === 1) return;
+    if (!confirm(`确定要删除标注「${currentAnnotation.title}」吗？删除后序号会自动重排。`)) return;
+    if (!customAnnotations) customAnnotations = JSON.parse(JSON.stringify(annotations));
+    customAnnotations = customAnnotations.filter(a => a.id !== currentAnnotation.id);
+    customAnnotations.forEach((item, index) => { item.id = index + 1; });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customAnnotations));
+    closeModal();
+    renderAnnotationList();
+}
+
+function exportAnnotatedHTML() {
+    const activeData = getActiveAnnotations();
+    const originalHTML = document.documentElement.outerHTML;
+    const dataStr = JSON.stringify(activeData, null, 2);
+    const replacement = 'const annotations = ' + dataStr + ';';
+    const newHTML = originalHTML.replace(/const annotations = \[[\s\S]*?\n\];/, replacement);
+    const blob = new Blob([newHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const title = document.title || '带标注原型';
+    const date = new Date().toISOString().slice(0,10).replace(/-/g, '');
+    a.download = `${title}_${date}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    const btn = document.getElementById('export-btn');
+    const original = btn.textContent;
+    btn.textContent = '导出成功 ✓';
+    setTimeout(() => { btn.textContent = original; }, 2000);
+}
+loadCustomAnnotations();
+renderAnnotationList();
+initPanelState();
+</script>
+
+<script>
+function addConditionRow() {
+    var tbody = document.getElementById('condition-rows');
+    var tr = document.createElement('tr');
+    tr.setAttribute('data-field', 'postcode');
+    tr.innerHTML = '<td><input class="line-input region-input" list="region-options" required aria-required="true" value="" placeholder="请选择或输入地区／分组（必选）"></td>' +
+        '<td><select class="line-select cond-field" data-field="postcode" onchange="handleFieldChange(this)">' +
+        '<option value="postcode" selected>邮编</option><option value="address">详细地址</option></select></td>' +
+        '<td><select class="line-select cond-method">' +
+        '<option value="fuzzy" selected>模糊匹配</option><option value="exact">精准匹配</option><option value="range">区间匹配</option></select></td>' +
+        '<td><textarea class="line-input cond-value" rows="1" placeholder="输入邮编；多个值用逗号或换行分隔"></textarea></td>' +
+        '<td><span class="cond-del" onclick="removeConditionRow(this)">删除</span></td>';
+    tbody.appendChild(tr);
+}
+function removeConditionRow(el) {
+    var row = el.closest('tr');
+    if (row) row.remove();
+}
+function handleFieldChange(select) {
+    var row = select.closest('tr');
+    var oldField = select.getAttribute('data-field') || 'postcode';
+    var newField = select.value;
+    var value = row.querySelector('.cond-value');
+    if (oldField !== newField && value.value.trim() && !confirm('切换匹配字段后需重新填写条件值，是否继续？')) {
+        select.value = oldField;
+        return;
+    }
+    var method = row.querySelector('.cond-method');
+    if (newField === 'address') {
+        method.innerHTML = '<option value="fuzzy">模糊匹配</option><option value="exact">精准匹配</option>';
+        value.placeholder = '输入地址；多个值用换行分隔，地址内逗号不拆分';
+    } else {
+        method.innerHTML = '<option value="fuzzy">模糊匹配</option><option value="exact">精准匹配</option><option value="range">区间匹配</option>';
+        value.placeholder = '输入邮编；多个值用逗号或换行分隔';
+    }
+    value.value = '';
+    select.setAttribute('data-field', newField);
+    row.setAttribute('data-field', newField);
+}
+function fmtMoney(n) { return Number(n).toFixed(2) + ' 元'; }
+function renderFeeTrial(fee, label, calcText) {
+    var base = 68.00;
+    document.getElementById('trial-fee-label').textContent = label;
+    document.getElementById('trial-fee-value').textContent = fmtMoney(fee);
+    document.getElementById('trial-total').textContent = fmtMoney(base + fee);
+}
+function formatKg(value) {
+    return String(Math.round(value * 1000) / 1000);
+}
+const RULE_COUNTRY = '英国';
+const lineRoutes = [
+    { code: 'UK-KD-01', name: '英国快递专线', country: '英国', transport: '快递' },
+    { code: 'UK-KY-01', name: '英国空运专线', country: '英国', transport: '空运' },
+    { code: 'UK-HY-01', name: '英国海运专线', country: '英国', transport: '海运' },
+    { code: 'UK-KA-01', name: '英国卡航专线', country: '英国', transport: '陆运' },
+    { code: 'CA-KY-01', name: '加拿大空运专线', country: '加拿大', transport: '空运' },
+    { code: 'CA-KD-01', name: '加拿大快递专线', country: '加拿大', transport: '快递' },
+    { code: 'AU-KY-01', name: '澳邮空运', country: '澳大利亚', transport: '空运' },
+    { code: 'AU-HY-01', name: '澳邮海运', country: '澳大利亚', transport: '海运' },
+    { code: 'JP-KY-01', name: '日本空运专线', country: '日本', transport: '空运' }
+];
+let selectedLineCodes = ['UK-KD-01', 'UK-KY-01', 'UK-HY-01'];
+let draftLineSelection = new Set(selectedLineCodes);
+
+function selectLineType(type) {
+    document.querySelectorAll('.line-type-option').forEach(function(card) {
+        card.classList.toggle('on', card.getAttribute('data-line-type') === type);
+    });
+    var radio = document.getElementById('line-radio-' + type);
+    if (radio) radio.checked = true;
+    var field = document.getElementById('specified-line-field');
+    if (field) field.style.display = type === 'specified' ? '' : 'none';
+    if (type === 'specified') openLineModal();
+}
+
+function openLineModal() {
+    draftLineSelection = new Set(selectedLineCodes);
+    var error = document.getElementById('line-modal-error');
+    if (error) {
+        error.style.display = 'none';
+        error.textContent = '';
+    }
+    renderLineTable();
+    updateLineModalCount();
+    document.getElementById('line-select-modal').classList.add('show');
+}
+
+function closeLineModal() {
+    document.getElementById('line-select-modal').classList.remove('show');
+}
+
+function applyLineFilters() {
+    var error = document.getElementById('line-modal-error');
+    if (error) {
+        error.style.display = 'none';
+        error.textContent = '';
+    }
+    renderLineTable();
+}
+
+function resetLineFilters() {
+    document.getElementById('line-filter-name').value = '';
+    document.getElementById('line-filter-transport').value = '';
+    renderLineTable();
+}
+
+function getFilteredLineRoutes() {
+    var name = document.getElementById('line-filter-name').value.trim().toLowerCase();
+    var transport = document.getElementById('line-filter-transport').value;
+    return lineRoutes.filter(function(route) {
+        return (!name || route.name.toLowerCase().indexOf(name) !== -1) &&
+            (!transport || route.transport === transport);
+    });
+}
+
+function renderLineTable() {
+    var rows = getFilteredLineRoutes();
+    var body = document.getElementById('line-table-body');
+    if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="5" class="line-empty">没有符合筛选条件的线路</td></tr>';
+        return;
+    }
+    body.innerHTML = rows.map(function(route) {
+        var unavailable = route.country !== RULE_COUNTRY;
+        var checked = draftLineSelection.has(route.code) ? ' checked' : '';
+        var disabled = unavailable ? ' disabled' : '';
+        var note = unavailable ? '<div class="line-row-note">非当前规则国家，不可选</div>' : '';
+        return '<tr class="' + (unavailable ? 'line-row-disabled' : '') + '">' +
+            '<td class="col-check"><input type="checkbox" aria-label="选择' + route.name + '"' + checked + disabled +
+            ' onchange="toggleLineSelection(\'' + route.code + '\', this.checked)"></td>' +
+            '<td><div class="line-name">' + route.name + '</div>' + note + '</td>' +
+            '<td class="line-code">' + route.code + '</td>' +
+            '<td>' + route.country + '</td>' +
+            '<td>' + route.transport + '</td>' +
+            '</tr>';
+    }).join('');
+}
+
+function toggleLineSelection(code, checked) {
+    if (checked) draftLineSelection.add(code);
+    else draftLineSelection.delete(code);
+    var error = document.getElementById('line-modal-error');
+    if (error) {
+        error.style.display = 'none';
+        error.textContent = '';
+    }
+    updateLineModalCount();
+}
+
+function updateLineModalCount() {
+    var count = document.getElementById('line-modal-count');
+    if (count) count.textContent = String(draftLineSelection.size);
+}
+
+function confirmLineSelection() {
+    var error = document.getElementById('line-modal-error');
+    if (!draftLineSelection.size) {
+        error.textContent = '请至少选择一条指定线路';
+        error.style.display = '';
+        return;
+    }
+    var invalid = lineRoutes.filter(function(route) {
+        return draftLineSelection.has(route.code) && route.country !== RULE_COUNTRY;
+    });
+    if (invalid.length) {
+        error.textContent = '所选线路包含不属于当前规则国家的线路，请重新选择';
+        error.style.display = '';
+        return;
+    }
+    selectedLineCodes = lineRoutes.filter(function(route) {
+        return draftLineSelection.has(route.code);
+    }).map(function(route) { return route.code; });
+    renderSelectedLines();
+    closeLineModal();
+}
+
+function removeSelectedLine(code) {
+    selectedLineCodes = selectedLineCodes.filter(function(item) { return item !== code; });
+    renderSelectedLines();
+}
+
+function renderSelectedLines() {
+    var count = document.getElementById('line-selected-count');
+    if (count) count.textContent = String(selectedLineCodes.length);
+    var list = document.getElementById('selected-line-list');
+    if (!list) return;
+    if (!selectedLineCodes.length) {
+        list.innerHTML = '<span class="selected-line-empty">暂未选择线路，请点击“选择线路”</span>';
+        return;
+    }
+    list.innerHTML = selectedLineCodes.map(function(code) {
+        var route = lineRoutes.find(function(item) { return item.code === code; });
+        if (!route) return '';
+        return '<span class="selected-line-tag" data-line-code="' + route.code + '">' + route.name +
+            '<button type="button" aria-label="移除' + route.name + '" onclick="removeSelectedLine(\'' + route.code + '\')">×</button></span>';
+    }).join('');
+}
+
+document.getElementById('line-select-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeLineModal();
+});
+renderSelectedLines();
+
+function updateWeightTrial() {
+    var minEl = document.getElementById('weight-min');
+    var capEl = document.getElementById('weight-cap');
+    var minVal = parseFloat(minEl.value);
+    var capVal = parseFloat(capEl.value);
+    // 原型示例：订单实际重量 2.40 kg，线路最终计费重量 3.00 kg。
+    var billableWeight = 3.00;
+    var raw = Math.round(billableWeight * 8.00 * 100) / 100;
+    var fee = raw;
+    var isMin = false;
+    if (!isNaN(minVal) && fee < minVal) { fee = minVal; isMin = true; }
+    if (!isNaN(capVal) && fee > capVal) { fee = capVal; }
+    var weightText = formatKg(billableWeight);
+    var label = isMin ? '偏远附加费（按最低收费）' : '偏远附加费（8.00 × ' + weightText + ' kg）';
+    renderFeeTrial(fee, label, '偏远费 8.00 × ' + weightText + ' kg = ' + raw.toFixed(2) + ' 元');
+}
+function selectFeeWay(way) {
+    document.querySelectorAll('.way-card').forEach(function(card) {
+        card.classList.toggle('on', card.getAttribute('data-way') === way);
+    });
+    ['fixed','weight'].forEach(function(k) {
+        document.getElementById('fee-' + k).style.display = (k === way) ? '' : 'none';
+    });
+    if (way === 'fixed') {
+        renderFeeTrial(30.00, '偏远附加费（30.00 元/票）', '偏远费 30.00 元/票 = 30.00 元');
+    } else {
+        updateWeightTrial();
+    }
+}
+</script>
+</body>
+</html>
