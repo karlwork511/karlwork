@@ -434,6 +434,10 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
   transform:translateY(10px) scale(.99);transition:transform .22s;
 }
 .ovl.on .mp{transform:none}
+#mask{top:0;left:0;width:100vw;height:100vh;}
+#modalSubmit{position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;}
+#modalSubmit:not(.on){opacity:0;visibility:hidden;pointer-events:none;}
+#modalSubmit.on{opacity:1!important;visibility:visible!important;pointer-events:auto!important;}
 .mp-h{flex:0 0 auto;padding:22px 26px 18px;border-bottom:1px solid var(--line-2);display:flex;align-items:flex-start;gap:14px;}
 .mp-h .ttl{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.4}
 .mp-h .sub{margin-top:6px;font-size:13px;color:var(--muted);line-height:1.65}
@@ -651,6 +655,25 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
   </main>
 </div>
 
+
+
+
+        
+        
+        
+      </div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <div class="panel-head">
+        <span>标注说明</span>
+        <span class="count" id="annoCount"></span>
+      </div>
+      <div class="panel-body" id="panelBody"></div>
+    </aside>
+  </main>
+</div>
+
 <div class="mask" id="mask" onclick="closeAll()"></div>
 
 <!-- 提交晒单：与活动入口网页版弹窗一致 -->
@@ -715,24 +738,6 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-
-
-        
-        
-        
-      </div>
-    </section>
-
-    <aside class="panel" id="panel">
-      <div class="panel-head">
-        <span>标注说明</span>
-        <span class="count" id="annoCount"></span>
-      </div>
-      <div class="panel-body" id="panelBody"></div>
-    </aside>
-  </main>
-</div>
 
 <button class="fab" id="fabExpand">展开标注面板</button>
 
@@ -1333,7 +1338,8 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
     Array.prototype.slice.call(document.querySelectorAll(".anno-marker")).forEach(function(m){ m.remove(); });
     annotations.forEach(function(a){
       if(!a.showMarker || !a._el) return;
-      a._el.style.position = "relative";
+      var _cs = getComputedStyle(a._el);
+      if(_cs.position === "static") a._el.style.position = "relative";
       var m = document.createElement("div");
       m.className = "anno-marker";
       m.setAttribute("data-id", a.id);
