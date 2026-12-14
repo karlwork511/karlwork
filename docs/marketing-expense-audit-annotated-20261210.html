@@ -71,6 +71,9 @@
   .way{display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#f2f3f5;color:#4e5969;white-space:nowrap}
   .way.auto{background:#ecfdf5;color:#047857}
   .rowops{display:flex;gap:10px;flex-wrap:wrap}
+  .rej{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#c2410c;line-height:1.45}
+  table.list th.cb,table.list td.cb{width:36px;text-align:center}
+  table.list input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:#2563eb}
   .lk{border:0;background:none;color:#2563eb;font-size:12.5px;cursor:pointer;padding:0}
   .lk:hover{text-decoration:underline}
   .lk.gray{color:#8a8f99}
@@ -121,20 +124,14 @@
       <button class="btn primary" id="anno-4" onclick="openM('mRule')">自动审核规则</button>
     </div>
 
-    <div class="crumb">财务中心 / <b>支付管理</b> / 营销费用审核</div>
+    <div class="crumb" id="anno-1">财务中心 / <b>支付管理</b> / 营销费用审核</div>
     <h1>营销费用审核</h1>
-    <div class="sub">所有营销活动的应发费用统一在这里审核与打款，含晒单返福利、邀请返利、首单立减、社群推广奖励等；运营在活动侧只负责审批通过与金额确认。</div>
-
-    <div class="banner" id="anno-1">
-      <span class="ic">!</span>
-      <div>本页取代原先挂在营销工具里的「财务处理」。运营点「通过」只代表同意发放，钱不会直接到用户余额；必须在这里<b>财务点「通过」</b>后才直接入账并发出到账通知，符合自动审核规则的由系统自动通过、同样直接入账。单笔费用由「活动类型」标识归属，新增营销活动无需改本页。</div>
-    </div>
 
     <div class="stats" id="anno-6">
       <div class="stat"><div class="n">2</div><div class="l">待审核笔数</div></div>
       <div class="stat warn"><div class="n">¥50.00</div><div class="l">待审核金额</div></div>
       <div class="stat ok"><div class="n">13 笔 / ¥910</div><div class="l">今日已打款</div></div>
-      <div class="stat"><div class="n">2</div><div class="l">已驳回待处理</div></div>
+      <div class="stat"><div class="n">2</div><div class="l">已驳回</div></div>
       <div class="stat blue"><div class="n">62%</div><div class="l">近 7 天自动通过占比</div></div>
     </div>
 
@@ -143,13 +140,13 @@
         <div class="fbar">
           <div class="fld"><span>关键词</span><input type="text" placeholder="子单号 / 业务单号 / 用户邮箱"></div>
           <div class="fld"><span>活动类型</span>
-            <select><option>全部活动</option><option>晒单返福利</option><option>邀请返利</option><option>首单立减</option><option>社群推广奖励</option></select>
+            <select><option>全部活动</option><option>晒单返福利</option></select>
           </div>
           <div class="fld"><span>审核状态</span>
             <select><option>全部</option><option>待审核</option><option>已打款</option><option>已驳回</option></select>
           </div>
           <div class="fld"><span>审核方式</span>
-            <select><option>全部</option><option>自动通过</option><option>人工审核</option></select>
+            <select><option>全部</option><option>自动通过</option><option>人工</option></select>
           </div>
           <div class="fld"><span>提交时间</span>
             <div class="dt-range"><input type="date" value="2026-12-03" aria-label="开始日期"><em>至</em><input type="date" value="2026-12-10" aria-label="结束日期"></div>
@@ -158,19 +155,20 @@
           <button class="btn" onclick="toast('已清空筛选条件（演示）')">重置</button>
         </div>
         <div class="fbar" style="justify-content:flex-end;margin-top:8px">
-          <span style="font-size:12.5px;color:#6b7280">已选 1 笔 · 合计 ¥20.00</span>
-          <button class="btn" onclick="toast('已批量通过 1 笔，逐笔调用入账，失败单笔单独提示（演示）')" id="anno-8">批量通过（1）</button>
+          <span style="font-size:12.5px;color:#6b7280" id="selInfo">已选 0 笔 · 合计 ¥0.00</span>
+          <button class="btn" onclick="batchPass()" id="anno-8">批量通过</button>
         </div>
       </div>
 
       <div id="anno-7">
         <table class="list">
           <colgroup>
-            <col style="width:15%"><col style="width:14%"><col style="width:12%"><col style="width:8%">
-            <col style="width:12%"><col style="width:8%"><col style="width:10%"><col style="width:9%"><col style="width:12%">
+            <col style="width:36px"><col style="width:17%"><col style="width:13%"><col style="width:12%"><col style="width:8%">
+            <col style="width:12%"><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:12%">
           </colgroup>
           <thead>
             <tr>
+              <th class="cb"><input type="checkbox" aria-label="全选" onclick="toggleAll(this)"></th>
               <th>子单号 / 业务单号</th>
               <th>活动类型</th>
               <th>用户（昵称 / ID）</th>
@@ -184,8 +182,9 @@
           </thead>
           <tbody>
             <tr>
-              <td><div class="c-no">AP-2612-0715-F1</div><div class="c-sub">晒单申请 AP-2612-0715</div></td>
-              <td><span class="tagk">晒单返福利</span><div class="c-sub">首次奖励</div></td>
+              <td class="cb"><input type="checkbox" class="rowcb" data-amt="20" onclick="syncBatch()"></td>
+              <td><div class="c-no">AP-2612-0715-F1</div></td>
+              <td><span class="tagk">晒单返福利</span></td>
               <td><div>Kate C.</div><div class="c-sub">U88231</div></td>
               <td class="pay">¥20.00</td>
               <td><div>运营-李工</div><div class="c-sub">12-10 09:40</div></td>
@@ -195,19 +194,21 @@
               <td id="anno-9"><div class="rowops"><button class="lk" onclick="openM('mSend')">通过</button><button class="lk danger" onclick="openM('mRej')">驳回</button></div></td>
             </tr>
             <tr>
+              <td class="cb"></td>
               <td><div class="c-no">AP-2612-0608-A1</div><div class="c-sub">晒单申请 AP-2612-0608 · 追加 1</div></td>
-              <td><span class="tagk">晒单返福利</span><div class="c-sub">追加奖励</div></td>
+              <td><span class="tagk">晒单返福利</span></td>
               <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td>
               <td class="pay">¥50.00</td>
               <td><div>运营-王敏</div><div class="c-sub">12-10 08:30</div></td>
               <td><span class="way auto">自动通过</span></td>
               <td><span class="st ok">已打款</span><div class="c-sub">12-10 08:31</div></td>
               <td><div class="c-no" style="font-size:12px">RW20261210083102</div></td>
-              <td><div class="rowops"><button class="lk gray" onclick="toast('查看详情（演示）')">详情</button></div></td>
+              <td></td>
             </tr>
             <tr>
-              <td><div class="c-no">IV-2612-0107-F1</div><div class="c-sub">邀请单 INV-2612-0107</div></td>
-              <td><span class="tagk ivt">邀请返利</span><div class="c-sub">新客首单返利</div></td>
+              <td class="cb"><input type="checkbox" class="rowcb" data-amt="30" onclick="syncBatch()"></td>
+              <td><div class="c-no">AP-2612-0107-F1</div><div class="c-sub">晒单申请 AP-2612-0107</div></td>
+              <td><span class="tagk">晒单返福利</span></td>
               <td><div>Mia Xu</div><div class="c-sub">U12093</div></td>
               <td class="pay">¥30.00</td>
               <td><div>系统</div><div class="c-sub">12-10 07:15</div></td>
@@ -217,37 +218,40 @@
               <td><div class="rowops"><button class="lk" onclick="openM('mSend')">通过</button><button class="lk danger" onclick="openM('mRej')">驳回</button></div></td>
             </tr>
             <tr>
+              <td class="cb"></td>
               <td><div class="c-no">AP-2611-0337-A1</div><div class="c-sub">晒单申请 AP-2611-0337 · 追加 1</div></td>
-              <td><span class="tagk reb">晒单返福利</span><div class="c-sub">追加奖励</div></td>
+              <td><span class="tagk">晒单返福利</span></td>
               <td><div>Lena Petrova</div><div class="c-sub">U30485</div></td>
               <td class="pay">¥100.00</td>
               <td><div>运营-王敏</div><div class="c-sub">12-10 08:05</div></td>
               <td><span class="way">人工</span></td>
-              <td><span class="st fin">已驳回</span><div class="c-sub">财务-张 12-10 09:05</div><div class="c-sub" style="color:#c2410c">原因：追加 100 与内容质量不匹配，建议改 60</div></td>
+              <td><span class="st fin">已驳回</span><div class="c-sub">财务-张 12-10 09:05</div><div class="rej" title="追加 100 与内容质量不匹配，建议改 60；该用户近 30 天已通过 3 篇，本次内容为 12 秒短视频，未达到平台要求的 15 秒时长下限。">原因：追加 100 与内容质量不匹配，建议改 60；该用户近 30 天已通过 3 篇，本次内容为 12 秒短视频，未达到平台要求的 15 秒时长下限。</div></td>
               <td>—</td>
-              <td id="anno-11"><div class="rowops"><button class="lk" onclick="openM('mResubmit')">重新提交</button><button class="lk gray" onclick="toast('已放弃该笔，业务单与已到账金额不受影响（演示）')">放弃</button></div></td>
+              <td></td>
             </tr>
             <tr>
-              <td><div class="c-no">FC-2612-0042-F1</div><div class="c-sub">首单活动 FC-2612-0042</div></td>
-              <td><span class="tagk cmp">首单立减</span><div class="c-sub">新客立减补贴</div></td>
+              <td class="cb"></td>
+              <td><div class="c-no">AP-2612-0042-F1</div><div class="c-sub">晒单申请 AP-2612-0042</div></td>
+              <td><span class="tagk">晒单返福利</span></td>
               <td><div>Ivan S.</div><div class="c-sub">U55018</div></td>
               <td class="pay">¥15.00</td>
               <td><div>系统</div><div class="c-sub">12-10 06:02</div></td>
               <td><span class="way auto">自动通过</span></td>
               <td><span class="st ok">已打款</span><div class="c-sub">12-10 06:03</div></td>
               <td><div class="c-no" style="font-size:12px">RW20261210060201</div></td>
-              <td><div class="rowops"><button class="lk gray" onclick="toast('查看详情（演示）')">详情</button></div></td>
+              <td></td>
             </tr>
             <tr>
-              <td><div class="c-no">CM-2611-0018-F1</div><div class="c-sub">社群活动 CM-2611-0018</div></td>
-              <td><span class="tagk reb">社群推广奖励</span><div class="c-sub">达人晒单激励</div></td>
+              <td class="cb"></td>
+              <td><div class="c-no">AP-2611-0018-F1</div><div class="c-sub">晒单申请 AP-2611-0018</div></td>
+              <td><span class="tagk">晒单返福利</span></td>
               <td><div>Diego R.</div><div class="c-sub">U76140</div></td>
               <td class="pay">¥200.00</td>
               <td><div>运营-赵</div><div class="c-sub">12-09 17:20</div></td>
               <td><span class="way">人工</span></td>
-              <td><span class="st fin">已驳回</span><div class="c-sub">财务-张 12-10 09:20</div><div class="c-sub" style="color:#c2410c">原因：缺结算依据，需补达人合作截图</div></td>
+              <td><span class="st fin">已驳回</span><div class="c-sub">财务-张 12-10 09:20</div><div class="rej" title="缺结算依据，需补达人合作截图与近 30 天引流订单明细。">原因：缺结算依据，需补达人合作截图与近 30 天引流订单明细。</div></td>
               <td>—</td>
-              <td><div class="rowops"><button class="lk" onclick="openM('mResubmit')">重新提交</button><button class="lk gray" onclick="toast('已放弃该笔（演示）')">放弃</button></div></td>
+              <td></td>
             </tr>
           </tbody>
         </table>
@@ -262,7 +266,7 @@
   </div>
 
   <aside class="panel">
-    <div class="panel-h">标注说明<span>共 12 条</span></div>
+    <div class="panel-h">标注说明<span>共 11 条</span></div>
     <ul class="anno-list" id="annoList"></ul>
   </aside>
 </div>
@@ -296,7 +300,7 @@
     <div class="mb">
       <dl class="kv">
         <dt>子单号</dt><dd>AP-2612-0715-F1</dd>
-        <dt>活动类型</dt><dd>晒单返福利 · 首次奖励</dd>
+        <dt>活动类型</dt><dd>晒单返福利</dd>
         <dt>用户</dt><dd>Kate C.（U88231）</dd>
         <dt>应发金额</dt><dd class="pay">¥20.00</dd>
         <dt>入账去向</dt><dd>用户余额（不可提现）</dd>
@@ -321,31 +325,7 @@
     </div>
     <div class="mf">
       <button class="btn" onclick="closeM('mRej')">取消</button>
-      <button class="btn primary" onclick="closeM('mRej');toast('已驳回，原因已留痕，业务侧可重新提交（演示）')">提交驳回</button>
-    </div>
-  </div>
-</div>
-
-<!-- 重新提交 -->
-<div class="mask" id="mResubmit">
-  <div class="modal narrow">
-    <div class="mh">重新提交<div class="spacer"></div><button class="x" onclick="closeM('mResubmit')">×</button></div>
-    <div class="mb">
-      <dl class="kv">
-        <dt>子单号</dt><dd>AP-2611-0337-A1（沿用原单号，不新开）</dd>
-        <dt>活动类型</dt><dd>晒单返福利 · 追加奖励</dd>
-        <dt>上次驳回</dt><dd>财务-张 12-10 09:05 ·「追加 100 与内容质量不匹配」</dd>
-        <dt>已到账</dt><dd>该单基础奖励 ¥20 不受影响</dd>
-      </dl>
-      <div class="frow" style="margin-top:14px"><label>本次应发金额<em class="req">*</em></label><input type="number" value="60"></div>
-      <div class="tip" style="margin-left:160px">改金额需运营或财务主管权限，财务专员只读；上限仍受该活动最高奖励约束（晒单返福利单条 ¥120）。</div>
-      <div class="frow" style="align-items:flex-start"><label style="padding-top:6px">调整说明<em class="req">*</em></label>
-        <textarea placeholder="必填，例如：与运营确认后调整为 60 元，附内容截图补充说明"></textarea>
-      </div>
-    </div>
-    <div class="mf">
-      <button class="btn" onclick="closeM('mResubmit')">取消</button>
-      <button class="btn primary" onclick="closeM('mResubmit');toast('已按原单号重新提交，金额 ¥60.00，重新进入待审核（演示）')">重新提交</button>
+      <button class="btn primary" onclick="closeM('mRej');toast('已驳回，原因已留痕（演示）')">提交驳回</button>
     </div>
   </div>
 </div>
@@ -357,12 +337,12 @@ var ANNOS = [
   {
     id:1,
     title:"营销费用审核（独立模块）",
-    summary:"从晒单工具里拆出，统一收口所有营销活动的对外付款",
+    summary:"从晒单工具里拆出，作为财务侧独立的营销付款模块",
     target:"#anno-1",
     detail:{
       feature:"财务侧唯一的营销付款出口。任何营销活动要给用户打钱，都必须在这里生成一笔子单并完成审核、打款。",
-      display:"页面标题下固定说明条，讲清「运营通过 ≠ 已付款」以及本页承担多活动。",
-      business:"模块位置：财务中心 › 支付管理 › 营销费用审核（原「财务处理」Tab 已从晒单工具删除）。运营仍在自己活动后台做业务审批，本页只看钱；一个活动上线不需要改本页代码，只需在自动审核规则里勾选活动类型。",
+      display:"面包屑固定在「财务中心 › 支付管理 › 营销费用审核」，顶部不额外放说明长文。",
+      business:"模块位置：财务中心 › 支付管理 › 营销费用审核（原「财务处理」Tab 已从晒单工具删除）。运营仍在自己活动后台做业务审批，本页只看钱。",
       exception:"活动方提交的子单缺少活动类型或业务单号时，本页拒收并在活动侧报错，不允许出现无归属的费用。"
     }
   },
@@ -374,19 +354,19 @@ var ANNOS = [
     detail:{
       feature:"按财务管理体系挂载，而不是挂在某个营销工具下，避免每个活动都复制一套财务页。",
       display:"顶部标签显示所属菜单，左侧导航在正式后台里为「财务中心 › 支付管理 › 营销费用审核」。",
-      business:"财务专员：查看 + 通过 + 驳回；财务主管：额外可改自动审核规则、可重新提交改金额、可导出全量；运营主管：只读（查自己活动产生的费用）；运营专员：无入口。",
+      business:"财务专员：查看 + 通过 + 驳回；财务主管：额外可改自动审核规则、可导出全量；运营主管：只读（查自己活动产生的费用）；运营专员：无入口。",
       exception:"无权限用户直接访问链接时提示无权限并跳回财务中心首页。"
     }
   },
   {
     id:3,
-    title:"活动类型：多活动共用的核心字段",
-    summary:"筛选 + 列表都有活动类型，新增活动不用改页面",
+    title:"活动类型",
+    summary:"第一期仅晒单返福利，作为归属字段保留，后续活动再扩展",
     target:"#anno-3",
     detail:{
-      feature:"本页要承接晒单返福利之外的后续活动（邀请返利、首单立减、社群推广奖励等），用活动类型做归属与筛选。",
-      display:"筛选区「活动类型」下拉：全部活动 / 晒单返福利 / 邀请返利 / 首单立减 / 社群推广奖励；列表第二列展示活动类型标签 + 具体奖励名（如「晒单返福利 · 追加奖励」）。",
-      business:"活动类型由活动侧注册，本页只读取；同一个用户在同一天可能产生多个活动的费用，必须能按活动类型分别对账——月度预算按活动类型归集，这是财务能核账的前提。",
+      feature:"第一期本页只承接「晒单返福利」，活动类型作为归属字段保留，后续接入其它活动时再扩展。",
+      display:"筛选区「活动类型」下拉：全部活动 / 晒单返福利；列表第二列只展示活动类型标签，不再带首次奖励、追加奖励等奖励名小字。",
+      business:"活动类型由活动侧注册，本页只读取；后续月度预算按活动类型归集，这是财务能核账的前提。",
       exception:"活动下线后历史子单仍保留活动类型并可按类型筛选导出；未注册的活动类型不允许落库。"
     }
   },
@@ -417,11 +397,11 @@ var ANNOS = [
   {
     id:6,
     title:"顶部统计",
-    summary:"待审核笔数/金额、今日已打款、已驳回待处理、自动通过占比",
+    summary:"待审核笔数/金额、今日已打款、已驳回、自动通过占比",
     target:"#anno-6",
     detail:{
       feature:"财务每天开工先看这五个数，判断今天要处理多少、有多少被驳回、自动化是否健康。",
-      display:"待审核笔数、待审核金额（红）、今日已打款（笔数 + 金额）、已驳回待处理、近 7 天自动通过占比。",
+      display:"待审核笔数、待审核金额（红）、今日已打款（笔数 + 金额）、已驳回、近 7 天自动通过占比。",
       business:"统计口径跟随当前筛选（活动类型/时间），点击卡片即按该条件筛选列表；自动通过占比用于判断阈值是否设得过松。",
       exception:"统计与列表查询不同源时以列表为准并在卡片上加「数据延迟」提示；跨天 0 点后「今日」重新计算。"
     }
@@ -433,19 +413,19 @@ var ANNOS = [
     target:"#anno-7",
     detail:{
       feature:"一行 = 一笔钱（子单），不是一张业务申请；这是财务记账的最小单位。",
-      display:"子单号为主、业务单号在下方小字（晒单 AP-xxxx、邀请 INV-xxxx 等）；审核方式只标「自动通过 / 人工」，不再挂任何副说明；已打款行带余额变动单号（RW/BL）。",
-      business:"首次奖励与追加奖励各自成子单（-F1 / -A1），驳回只影响该笔；应发金额只读，财务不能改，要改必须驳回后重新提交并留痕；审核状态三值：待审核、已打款、已驳回。",
+      display:"子单号为主、业务单号在下方小字；审核方式只标「自动通过 / 人工」，不再挂任何副说明；已打款行带余额变动单号（RW/BL），操作列不设「详情」入口。",
+      business:"基础奖励与追加奖励各自成子单（-F1 / -A1），驳回只影响该笔；应发金额只读，财务不能改；审核状态三值：待审核、已打款、已驳回。",
       exception:"同一子单并发处理时后提交者提示「该笔已被处理」；入账失败整笔回滚保持待审核，禁止出现已打款但未到账。"
     }
   },
   {
     id:8,
     title:"批量通过",
-    summary:"勾选后批量通过，逐笔调用入账，单笔失败不影响其他",
+    summary:"勾选待审核行后批量通过，逐笔调用入账，单笔失败不影响其他",
     target:"#anno-8",
     detail:{
       feature:"财务每天几十笔小额，逐笔点太慢。",
-      display:"筛选区右侧「批量通过（N）」，仅在勾选待审核行时出现；同时显示已选笔数与合计金额。",
+      display:"列表首列为勾选框，仅「待审核」行可勾选；筛选区右侧「批量通过」，旁边实时显示已选笔数与合计金额，未勾选时按钮只提示先选择。",
       business:"批量只处理「待审核」，已驳回与已打款不在勾选范围；逐笔调用入账并逐笔写单号，任一笔失败单独提示且该笔保持待审核，不做整体回滚。",
       exception:"入账接口限流时按队列串行重试 3 次，仍失败则停止批量并提示剩余未处理笔数。"
     }
@@ -469,21 +449,9 @@ var ANNOS = [
     target:"#mRej",
     detail:{
       feature:"财务对「该不该发/发多少」有否决权，但不直接改数。",
-      display:"弹窗只填原因（200 字，必填），无「同时通知」等附加开关；原因仅内部可见。",
-      business:"驳回后子单置「已驳回」，业务侧申请单回到待审核；用户端完全无感（仍显示审核中），不出现「财务驳回」字样；驳回原因作为子单独立字段存入「财务处理记录」，不写入内部备注、不覆盖运营备注，业务侧重新提交时必须填写调整说明。",
-      exception:"原因为空禁止提交；同一子单反复驳回需在详情里完整保留每轮原因与提交人。"
-    }
-  },
-  {
-    id:11,
-    title:"财务驳回后可在本页直接重新提交",
-    summary:"财务驳回行给「重新提交」「放弃」，不用回到活动后台",
-    target:"#anno-11",
-    detail:{
-      feature:"补上之前缺失的闭环：驳回后如果只是金额或说明需要调整，财务主管可直接在本页按原单号重提，不必等运营回到活动后台操作。",
-      display:"财务驳回行操作列：重新提交、放弃；重新提交弹窗带出上次驳回原因与已到账金额，可改应发金额（需权限）并必填调整说明。",
-      business:"沿用原子单号（不新开号），重新提交后回到「待审核」；改金额限运营主管 / 财务主管，财务专员只读；放弃仅对追加类子单生效，子单置已取消，不产生流水、不发通知，业务单与已到账金额不受影响；业务侧申请单此时已是待审核，从活动后台走正常审核即可，本页是财务侧的唯一重提入口。",
-      exception:"若该笔已被另一端重新提交，本页操作提示「该笔已重新提交，请刷新」；已打款的子单不出现重新提交，只能走补偿单。"
+      display:"弹窗只填原因（200 字，必填），无「同时通知」等附加开关；原因仅内部可见。列表中的驳回原因固定展示两行，超出部分省略号折叠，鼠标移入浮窗展示完整内容。",
+      business:"驳回后子单置「已驳回」，业务侧申请单回到待审核；用户端完全无感（仍显示审核中），不出现「财务驳回」字样；驳回原因作为子单独立字段存入「财务处理记录」，不写入内部备注、不覆盖运营备注；业务侧在活动后台重新提交时填写调整说明。",
+      exception:"原因为空禁止提交；同一子单反复驳回时，每轮原因与提交人都在「财务处理记录」中保留。"
     }
   },
   {
@@ -493,7 +461,7 @@ var ANNOS = [
     target:"#anno-12",
     detail:{
       feature:"月度结账、预算归集、审计抽查都要能导。",
-      display:"右上角「导出对账表」，导出列：子单号、业务单号、活动类型、奖励名、用户ID、用户邮箱、应发金额、运营审核人、审核时间、审核方式、审核状态、入账单号、入账时间、财务驳回原因。",
+      display:"右上角「导出对账表」，导出列：子单号、业务单号、活动类型、用户ID、用户邮箱、应发金额、运营审核人、审核时间、审核方式、审核状态、入账单号、入账时间、财务驳回原因。",
       business:"导出跟随当前筛选（含活动类型），单次上限 5 万行；与余额流水可按入账单号逐笔对应；只有财务主管与运营主管可导出。",
       exception:"超过 5 万行提示缩小时间范围；导出中按钮置加载态防重复点击。"
     }
@@ -511,6 +479,22 @@ Array.prototype.forEach.call(document.querySelectorAll('.mask'),function(m){
   m.addEventListener('click',function(e){ if(e.target===m){ m.classList.remove('on'); } });
 });
 function toggleSw(btn){ btn.setAttribute('aria-pressed', btn.getAttribute('aria-pressed')==='true'?'false':'true'); }
+
+function syncBatch(){
+  var cbs=document.querySelectorAll('.rowcb');
+  var n=0, sum=0;
+  cbs.forEach(function(c){ if(c.checked){ n++; sum+=parseFloat(c.getAttribute('data-amt')||'0'); } });
+  document.getElementById('selInfo').textContent='已选 '+n+' 笔 · 合计 ¥'+sum.toFixed(2);
+}
+function toggleAll(master){
+  document.querySelectorAll('.rowcb').forEach(function(c){ c.checked=master.checked; });
+  syncBatch();
+}
+function batchPass(){
+  var n=document.querySelectorAll('.rowcb:checked').length;
+  if(n===0){ toast('请先勾选需要批量通过的待审核行'); return; }
+  toast('已批量通过 '+n+' 笔，逐笔调用入账，失败单笔单独提示（演示）');
+}
 
 /* ---------- annotation panel ---------- */
 var list=document.getElementById('annoList');
