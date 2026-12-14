@@ -537,7 +537,7 @@
                     <td class="pay">¥316.40</td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /reel/Cz1…</a><br><a href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit · /r/FalconGoo…</a></td>
                     <td><span class="st ok">已通过</span><div class="c-sub">12-05 20:10</div></td>
-                    <td><span class="st wait">待审核</span><div class="c-sub">¥20 · 首次奖励</div></td>
+                    <td><span class="st wait">待审核</span></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
                     <td><div class="rowops"><button class="lk" onclick="openAppend('AP-2612-0608')">追加奖励</button><button class="lk gray" onclick="openInfo('AP-2612-0608')">详情</button></div></td>
                   </tr>
@@ -548,7 +548,7 @@
                     <td class="pay">¥486.00</td>
                     <td class="lnks"><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram · /reel/Bk9…</a></td>
                     <td><span class="st ok">已通过</span><div class="c-sub">11-17 13:05</div></td>
-                    <td><span class="st fin">已驳回</span><div class="c-sub">追加 ¥100 被驳回 · 原因见详情</div></td>
+                    <td><span class="st fin">已驳回</span></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
                     <td><div class="rowops"><button class="lk" onclick="openAppend('AP-2611-0337')">追加奖励</button><button class="lk gray" onclick="openInfo('AP-2611-0337')">详情</button></div></td>
                   </tr>
@@ -570,7 +570,7 @@
                     <td class="pay">¥528.00</td>
                     <td class="lnks"><a href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit · /r/FalconGoo…</a></td>
                     <td><span class="st ok">已通过</span><div class="c-sub">11-06 11:02</div></td>
-                    <td><span class="st ok">已打款</span><div class="c-sub">11-06 15:40 · 已入账</div></td>
+                    <td><span class="st ok">已打款</span></td>
                     <td class="rmk"><div class="rmk-input" contenteditable="true" data-ph="点击填写"></div></td>
                     <td><div class="rowops"><button class="lk" onclick="openAppend('AP-2610-0198')">追加奖励</button><button class="lk gray" onclick="openInfo('AP-2610-0198')">详情</button></div></td>
                   </tr>
@@ -912,7 +912,7 @@
     </div>
     <div class="modal-foot">
       <button class="btn" data-close="appendMask">取消</button>
-      <button class="btn primary" onclick="toast('追加 ¥100 已提交营销费用审核，财务确认后入账并发到账通知（演示）')">提交财务确认</button>
+      <button class="btn primary" onclick="toast('追加 ¥100 已提交营销费用审核，财务通过后入账并发到账通知（演示）')">提交财务审核</button>
     </div>
   </div>
 </div>
@@ -1077,10 +1077,10 @@
       "type": "state",
       "detail": {
         "feature": "承载全部晒单申请的处理与追溯，是运营每天主要使用的区域。",
-        "display": "按提交时间倒序，每页 20 条；每行展示申请号与提交时间、用户（昵称 + ID 同列）、用户邮箱、订单类型与订单号、分享链接（最多展示 2 条，其余收进详情）、审核状态、财务状态、内部备注、操作。状态拆成两列：审核状态只有待审核 / 已通过 / 已驳回（运营口径）；财务状态只有 — / 待审核 / 已驳回 / 已打款（财务口径），未进入财务环节一律显示「—」。已通过行在财务状态下展示本次应发金额与奖励类型（首次 / 追加 N）；已打款行标注入账时间。来自推广联盟的推广员，其申请提交时系统在内部备注预填「【推广员】」前缀，不额外占用用户列展示身份标记；运营可直接在此基础上补充或删除。",
-        "state": "审核状态三值：待审核 →（运营通过）已通过，或 待审核 →（运营驳回）已驳回。财务状态四值：—（未进入财务）→（运营通过）待审核 →（财务点通过并直接入账）已打款，或 待审核 →（财务驳回）已驳回；财务驳回后不回退运营，由财务在本页或财务页重新提交。两列组合唯一：待审核/—、已通过/待审核、已通过/已驳回、已通过/已打款、已驳回/—，不出现其他组合。已驳回（运营驳回）为终态，不支持撤回、不支持改判。用户端只看到三态（审核中 / 已通过 / 已驳回），财务侧的待审核与驳回都归入「审核中」。",
-        "business": "筛选区「审核状态」与「财务状态」为两个独立下拉，可组合筛选。链接均新窗口打开原帖用于人工核验；已驳回行不可再次审核，用户需重新提交生成新申请；已进入财务的申请（待审核 / 已打款 / 财务驳回）运营不再改金额，要改只能由财务驳回后在本页追加奖励或在财务页重新提交；财务驳回行的行内操作只有「追加奖励」「详情」，不出现「重新审核」；追加奖励在已通过与财务驳回行都可点，驳回原因只存在财务处理记录里，不写内部备注；同一笔申请累计被财务驳回次数不做限制，但每次都记流转日志。",
-        "exception": "订单在待审核期间退款或取消时，该行置为失效并提示，审核按钮置灰；一张申请单下若存在多笔追加子单，财务状态按「最需关注」的一笔展示（已驳回 > 待审核 > 已打款），并在小字里给出「已打款 N 笔 / 待打款 M 笔」。"
+        "display": "按提交时间倒序，每页 20 条；每行展示申请号与提交时间、用户（昵称 + ID 同列）、用户邮箱、订单类型与订单号、分享链接（最多展示 2 条，其余收进详情）、审核状态、财务状态、内部备注、操作。状态拆成两列：审核状态只有待审核 / 已通过 / 已驳回（运营口径）；财务状态只有 — / 待审核 / 已驳回 / 已打款（财务口径），未进入财务环节一律显示「—」，状态列只标状态，不附金额、奖励类型、入账时间等小字。来自推广联盟的推广员，其申请提交时系统在内部备注预填「【推广员】」前缀，不额外占用用户列展示身份标记；运营可直接在此基础上补充或删除。",
+        "state": "审核状态三值：待审核 →（运营通过）已通过，或 待审核 →（运营驳回）已驳回。财务状态四值：—（未进入财务）→（运营通过）待审核 →（财务点通过并直接入账）已打款，或 待审核 →（财务驳回）已驳回；财务驳回后不回退运营，运营在活动后台按正常流程重新审核。两列组合唯一：待审核/—、已通过/待审核、已通过/已驳回、已通过/已打款、已驳回/—，不出现其他组合。已驳回（运营驳回）为终态，不支持撤回、不支持改判。用户端只看到三态（审核中 / 已通过 / 已驳回），财务侧的待审核与驳回都归入「审核中」。",
+        "business": "筛选区「审核状态」与「财务状态」为两个独立下拉，可组合筛选。链接均新窗口打开原帖用于人工核验；已驳回行不可再次审核，用户需重新提交生成新申请；已进入财务的申请（待审核 / 已打款 / 财务驳回）运营不再改金额，要改只能由财务驳回后通过追加奖励处理；财务驳回行的行内操作只有「追加奖励」「详情」，不出现「重新审核」；追加奖励在已通过与财务驳回行都可点，驳回原因只存在财务处理记录里，不写内部备注；同一笔申请累计被财务驳回次数不做限制，但每次都记流转日志。",
+        "exception": "订单在待审核期间退款或取消时，该行置为失效并提示，审核按钮置灰；一张申请单下若存在多笔追加子单，财务状态按「最需关注」的一笔展示（已驳回 > 待审核 > 已打款）。"
       }
     },
     {
@@ -1165,7 +1165,7 @@
       "type": "state",
       "detail": {
         "feature": "触发点绑在审核动作的事务边界上，保证通知与结果一致。",
-        "state": "奖励到账通知：财务在「营销费用审核」点「通过」且余额入账成功后发送（不是运营点通过的瞬间）；后续追加奖励每次单独通过后各发一条，金额为该次追加金额。申请驳回通知：运营点「驳回」且状态落为已驳回后发送。财务驳回不通知用户——用户只看到「审核中」，财务重新提交并打款后仍会正常到账。",
+        "state": "奖励到账通知：财务在「营销费用审核」点「通过」且余额入账成功后发送（不是运营点通过的瞬间）；后续追加奖励每次单独通过后各发一条，金额为该次追加金额。申请驳回通知：运营点「驳回」且状态落为已驳回后发送。财务驳回不通知用户——用户只看到「审核中」，财务通过打款后仍会正常到账。",
         "business": "同一申请同一动作只发一次，重试幂等键为申请单号 + 通知类型；已驳回用户重新提交会生成新申请，通知按新单号独立发送。",
         "exception": "入账失败则不发到账通知（审核也回滚）；通知发送失败进入重试队列，最多重试 3 次，仍失败记入消息触达的发送记录供人工补发。"
       }
