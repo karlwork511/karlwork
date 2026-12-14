@@ -124,8 +124,7 @@
       <button class="btn primary" id="anno-4" onclick="openM('mRule')">自动审核规则</button>
     </div>
 
-    <div class="crumb" id="anno-1">财务中心 / <b>支付管理</b> / 营销费用审核</div>
-    <h1>营销费用审核</h1>
+    <h1 id="anno-1">营销费用审核</h1>
 
     <div class="stats" id="anno-6">
       <div class="stat"><div class="n">2</div><div class="l">待审核笔数</div></div>
@@ -340,8 +339,8 @@ var ANNOS = [
     summary:"从晒单工具里拆出，作为财务侧独立的营销付款模块",
     target:"#anno-1",
     detail:{
-      feature:"财务侧唯一的营销付款出口。任何营销活动要给用户打钱，都必须在这里生成一笔子单并完成审核、打款。",
-      display:"面包屑固定在「财务中心 › 支付管理 › 营销费用审核」，顶部不额外放说明长文。",
+      feature:"财务侧唯一的营销付款出口。第一期承接「晒单返福利」，子单在这里完成审核、打款。",
+      display:"页面标题为「营销费用审核」，不展示面包屑路径，顶部不额外放说明长文。",
       business:"模块位置：财务中心 › 支付管理 › 营销费用审核（原「财务处理」Tab 已从晒单工具删除）。运营仍在自己活动后台做业务审批，本页只看钱。",
       exception:"活动方提交的子单缺少活动类型或业务单号时，本页拒收并在活动侧报错，不允许出现无归属的费用。"
     }
