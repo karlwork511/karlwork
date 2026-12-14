@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>营销费用审核 · 标注原型（财务中心 › 支付管理）</title>
+<title>营销费用审核 · 标注原型</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:#f5f6f8;color:#1f2329;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -23,13 +23,6 @@
   h1{font-size:20px;margin:0 0 4px}
   .sub{font-size:12px;color:#8a8f99;margin-bottom:16px}
   .card{background:#fff;border:1px solid #e5e6eb;border-radius:10px}
-  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:14px}
-  .stat{background:#fff;border:1px solid #e5e6eb;border-radius:10px;padding:12px 14px}
-  .stat .n{font-size:20px;font-weight:700;letter-spacing:.3px}
-  .stat .l{font-size:12px;color:#8a8f99;margin-top:2px}
-  .stat.warn .n{color:#c2410c}
-  .stat.ok .n{color:#15803d}
-  .stat.blue .n{color:#1d4ed8}
   .panel-h{font-size:13px;font-weight:600;padding:14px 16px;border-bottom:1px solid #eef0f3;display:flex;align-items:center}
   .panel-h span{margin-left:auto;font-size:12px;color:#8a8f99;font-weight:400}
   .anno-list{list-style:none;margin:0;padding:8px}
@@ -119,20 +112,11 @@
     <div class="topbar">
       <div class="brand">财务中心</div><span class="tagline">财务管理后台</span>
       <div class="spacer"></div>
-      <span class="tagline" style="background:#f2f3f5;color:#4e5969" id="anno-2">财务中心 › 支付管理</span>
       <button class="btn" id="anno-12" onclick="toast('导出对账表（演示）')">导出对账表</button>
       <button class="btn primary" id="anno-4" onclick="openM('mRule')">自动审核规则</button>
     </div>
 
     <h1 id="anno-1">营销费用审核</h1>
-
-    <div class="stats" id="anno-6">
-      <div class="stat"><div class="n">2</div><div class="l">待审核笔数</div></div>
-      <div class="stat warn"><div class="n">¥50.00</div><div class="l">待审核金额</div></div>
-      <div class="stat ok"><div class="n">13 笔 / ¥910</div><div class="l">今日已打款</div></div>
-      <div class="stat"><div class="n">2</div><div class="l">已驳回</div></div>
-      <div class="stat blue"><div class="n">62%</div><div class="l">近 7 天自动通过占比</div></div>
-    </div>
 
     <div class="card">
       <div class="filters" id="anno-3">
@@ -265,7 +249,7 @@
   </div>
 
   <aside class="panel">
-    <div class="panel-h">标注说明<span>共 11 条</span></div>
+    <div class="panel-h">标注说明<span>共 9 条</span></div>
     <ul class="anno-list" id="annoList"></ul>
   </aside>
 </div>
@@ -340,21 +324,9 @@ var ANNOS = [
     target:"#anno-1",
     detail:{
       feature:"财务侧唯一的营销付款出口。第一期承接「晒单返福利」，子单在这里完成审核、打款。",
-      display:"页面标题为「营销费用审核」，不展示面包屑路径，顶部不额外放说明长文。",
-      business:"模块位置：财务中心 › 支付管理 › 营销费用审核（原「财务处理」Tab 已从晒单工具删除）。运营仍在自己活动后台做业务审批，本页只看钱。",
+      display:"页面标题为「营销费用审核」，不展示面包屑路径，不放顶部统计卡，不额外放说明长文。",
+      business:"原「财务处理」Tab 已从晒单工具删除，本页为财务侧独立的营销付款模块。权限：财务专员查看 + 通过 + 驳回；财务主管额外可改自动审核规则、可导出全量；运营主管只读；运营专员无入口。运营仍在自己活动后台做业务审批，本页只看钱。",
       exception:"活动方提交的子单缺少活动类型或业务单号时，本页拒收并在活动侧报错，不允许出现无归属的费用。"
-    }
-  },
-  {
-    id:2,
-    title:"菜单位置与权限",
-    summary:"财务中心 › 支付管理，财务角色默认可见，运营无入口",
-    target:"#anno-2",
-    detail:{
-      feature:"按财务管理体系挂载，而不是挂在某个营销工具下，避免每个活动都复制一套财务页。",
-      display:"顶部标签显示所属菜单，左侧导航在正式后台里为「财务中心 › 支付管理 › 营销费用审核」。",
-      business:"财务专员：查看 + 通过 + 驳回；财务主管：额外可改自动审核规则、可导出全量；运营主管：只读（查自己活动产生的费用）；运营专员：无入口。",
-      exception:"无权限用户直接访问链接时提示无权限并跳回财务中心首页。"
     }
   },
   {
@@ -391,18 +363,6 @@ var ANNOS = [
       display:"弹窗两组：总开关、单笔金额上限（填 0 表示全部人工）。",
       business:"自动通过 = 直接调用入账接口，与财务手点「通过」是同一条路径、同一个结果，差别只是谁点的。超过金额上限的一律转人工待办，由财务逐笔判断。第一期不做抽检。",
       exception:"金额上限为空或为负时禁止保存；保存失败保留原规则。"
-    }
-  },
-  {
-    id:6,
-    title:"顶部统计",
-    summary:"待审核笔数/金额、今日已打款、已驳回、自动通过占比",
-    target:"#anno-6",
-    detail:{
-      feature:"财务每天开工先看这五个数，判断今天要处理多少、有多少被驳回、自动化是否健康。",
-      display:"待审核笔数、待审核金额（红）、今日已打款（笔数 + 金额）、已驳回、近 7 天自动通过占比。",
-      business:"统计口径跟随当前筛选（活动类型/时间），点击卡片即按该条件筛选列表；自动通过占比用于判断阈值是否设得过松。",
-      exception:"统计与列表查询不同源时以列表为准并在卡片上加「数据延迟」提示；跨天 0 点后「今日」重新计算。"
     }
   },
   {
