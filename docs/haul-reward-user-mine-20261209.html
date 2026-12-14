@@ -316,6 +316,9 @@ tr:last-child td{border-bottom:none}
 /* 遮罩 / 弹窗 / 抽屉 */
 .mask{position:fixed;inset:0;background:rgba(18,20,34,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 .mask.on{opacity:1;pointer-events:auto}
+#detailMask,#manageMask{opacity:1;pointer-events:auto;z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+#detailMask.open,#manageMask.open{display:flex}
+#detailMask .modal,#manageMask .modal{opacity:1;pointer-events:auto;transform:none}
 .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%) scale(.98);width:min(620px,calc(100vw - 32px));max-height:86vh;overflow:hidden;
   background:#fff;border-radius:16px;z-index:70;opacity:0;pointer-events:none;transition:all .2s;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(18,20,34,.22)}
 .modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
@@ -766,34 +769,6 @@ body[data-end="app"] .btm{position:fixed;left:50%;transform:translateX(-50%);max
 </div>
 
 <!-- ==================== 标注数据（唯一数据源） ==================== -->
-
-<button class="fab" id="fabExpand">展开标注面板</button>
-
-<!-- 详情弹窗 -->
-<div class="mask" id="detailMask">
-  <div class="modal">
-    <div class="modal-head">
-      <span id="detailTitle"></span>
-      <button class="x" data-close="detailMask" aria-label="关闭">×</button>
-    </div>
-    <div class="modal-body" id="detailBody"></div>
-    <div class="modal-foot" id="detailFoot"></div>
-  </div>
-</div>
-
-<!-- 标注管理弹窗 -->
-<div class="mask" id="manageMask">
-  <div class="modal">
-    <div class="modal-head">
-      <span>标注管理</span>
-      <button class="x" data-close="manageMask" aria-label="关闭">×</button>
-    </div>
-    <div class="modal-body" id="manageBody"></div>
-    <div class="modal-foot">
-      <button class="btn" data-close="manageMask">关闭</button>
-    </div>
-  </div>
-</div>
 
 <script>
 (function(){
