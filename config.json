@@ -2,10 +2,15 @@
   {
     "id": "remote-area-fee",
     "name": "偏远地区收费 / 提包单优化",
-    "desc": "PRD v1.25；覆盖偏远地区费规则、订单费用快照、Web/H5 运费与费用明细，以及后台提包单重量与费用。",
+    "desc": "PRD v1.30；覆盖偏远地区费规则、订单费用快照、Web/H5 线路详情与运费明细，以及后台提包单重量与费用。",
     "docs": [
       {
-        "name": "需求文档 PRD v1.25（飞书）",
+        "name": "需求文档 PRD v1.30（在线版）",
+        "file": "docs/prd-v1-30-202612150925.html",
+        "icon": "📄"
+      },
+      {
+        "name": "飞书 PRD v1.25（历史发布版）",
         "file": "https://zcn9mbpydspc.feishu.cn/docx/WYjRdvbIso9j4Yxv6GocJd8QnTb",
         "icon": "📄"
       }
@@ -25,8 +30,8 @@
             "icon": "🧾"
           },
           {
-            "name": "Web 提交包裹·运费明细",
-            "file": "docs/submit-parcel-web-remote-fee-v2.html",
+            "name": "Web 提交包裹·线路详情",
+            "file": "docs/submit-parcel-web-remote-fee-v4.html",
             "icon": "📦"
           },
           {
@@ -35,8 +40,8 @@
             "icon": "📋"
           },
           {
-            "name": "H5 提交包裹·运费明细",
-            "file": "docs/submit-parcel-h5-remote-fee-v2.html",
+            "name": "H5 提交包裹·线路详情",
+            "file": "docs/submit-parcel-h5-remote-fee-v4.html",
             "icon": "📱"
           },
           {
