@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="prototype-version" content="v4">
+<title>提交包裹 - FalconGoo H5</title>
+<style>
+:root{
+  --purple:#5a3df2;
+  --purple-dark:#4930d8;
+  --purple-light:#f4f1ff;
+  --text:#19191d;
+  --text-2:#55555e;
+  --muted:#92929c;
+  --line:#ededf1;
+  --bg:#f5f5f7;
+  --red:#ef4d61;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:#e9e9ee;
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px;
+}
+button,textarea,input{font:inherit;}
+button{border:0;background:none;color:inherit;cursor:pointer;padding:0;}
+button:active{opacity:.78;}
+svg{display:block;}
+.h5-page{
+  position:relative;
+  width:100%;
+  max-width:480px;
+  min-height:100vh;
+  min-height:100dvh;
+  margin:0 auto;
+  background:var(--bg);
+  box-shadow:0 0 36px rgba(25,25,35,.08);
+  overflow-x:hidden;
+}
+.nav-bar{
+  position:sticky;
+  top:0;
+  z-index:30;
+  height:56px;
+  display:grid;
+  grid-template-columns:48px minmax(0,1fr) 48px;
+  align-items:center;
+  background:rgba(255,255,255,.98);
+  border-bottom:1px solid rgba(0,0,0,.03);
+}
+.nav-back{width:48px;height:56px;display:grid;place-items:center;}
+.nav-back svg{width:25px;height:25px;}
+.nav-title{text-align:center;font-size:19px;line-height:1.2;font-weight:700;letter-spacing:.2px;}
+.page-main{padding:12px 12px calc(108px + env(safe-area-inset-bottom));}
+.card{
+  background:#fff;
+  border-radius:16px;
+  padding:18px 16px;
+  margin:0 0 14px;
+}
+.goods-card{padding-bottom:17px;}
+.goods-top{display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.goods-thumb{
+  width:78px;
+  height:78px;
+  flex:0 0 78px;
+  border-radius:12px;
+  object-fit:cover;
+  background:#f1f0ed;
+}
+.goods-count{display:flex;align-items:center;gap:5px;color:#33333a;font-size:18px;white-space:nowrap;}
+.goods-count svg{width:17px;height:17px;color:#9b9ba3;}
+.goods-metrics{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  margin-top:17px;
+  padding:13px 0;
+  border-radius:10px;
+  background:#f6f6f8;
+}
+.metric{display:flex;align-items:baseline;justify-content:center;gap:7px;min-width:0;}
+.metric + .metric{border-left:1px solid #e4e4e9;}
+.metric-label{color:#8d8d96;font-size:15px;}
+.metric-value{color:#26262d;font-size:17px;font-weight:500;white-space:nowrap;}
+.warehouse-row{display:flex;align-items:center;gap:8px;margin-top:17px;color:#8e8e97;font-size:16px;}
+.warehouse-row svg{width:19px;height:19px;flex:0 0 19px;}
+.warehouse-row strong{color:#4a4a52;font-weight:500;}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px;}
+.section-title{margin:0;font-size:20px;line-height:1.25;font-weight:700;}
+.text-action{display:inline-flex;align-items:center;gap:4px;color:var(--purple);font-size:15px;white-space:nowrap;min-height:30px;}
+.text-action svg{width:15px;height:15px;color:#a6a3b5;}
+.route-box{border:1px solid #e5e2f1;border-radius:14px;padding:16px 14px 14px;}
+.route-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:12px;}
+.route-name{margin:0;font-size:17px;line-height:1.5;font-weight:700;word-break:break-word;}
+.route-price{font-size:20px;line-height:1.45;font-weight:700;white-space:nowrap;}
+.route-warehouse{margin-top:3px;font-size:16px;line-height:1.45;font-weight:600;}
+.route-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;}
+.route-time{color:#8b8b95;font-size:13px;line-height:1.55;}
+.route-detail-btn{
+  flex:0 0 auto;
+  border:1px solid #ddd9f1;
+  border-radius:10px;
+  padding:9px 12px;
+  color:#6549df;
+  background:#fff;
+  font-size:14px;
+  line-height:1.2;
+  min-height:38px;
+}
+.declaration-desc{
+  margin:0;
+  color:#85858f;
+  font-size:15px;
+  line-height:1.65;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.remark-wrap{position:relative;}
+.remark-input{
+  display:block;
+  width:100%;
+  height:143px;
+  resize:none;
+  border:0;
+  outline:0;
+  border-radius:12px;
+  background:#f6f6f8;
+  padding:16px 16px 38px;
+  color:#33333b;
+  font-size:16px;
+  line-height:1.6;
+}
+.remark-input::placeholder{color:#b3b3bb;}
+.remark-input:focus{box-shadow:inset 0 0 0 1px #d9d1ff;}
+.remark-count{position:absolute;right:15px;bottom:13px;color:#aaaab2;font-size:14px;pointer-events:none;}
+.fee-card{padding-top:18px;padding-bottom:8px;}
+.fee-card .section-head{padding-bottom:15px;margin-bottom:0;border-bottom:1px solid var(--line);}
+.fee-row{min-height:67px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);}
+.fee-row:last-child{border-bottom:0;min-height:64px;}
+.fee-label{color:#55555e;font-size:17px;}
+.fee-right{display:flex;align-items:center;justify-content:flex-end;min-width:0;}
+.fee-value{color:#17171c;font-size:19px;font-weight:600;white-space:nowrap;}
+.help-btn{
+  width:32px;
+  height:36px;
+  margin-right:-7px;
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 32px;
+}
+.help-icon{
+  width:16px;
+  height:16px;
+  display:inline-grid;
+  place-items:center;
+  border:1.5px solid #92929c;
+  border-radius:50%;
+  color:#7f7f89;
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:12px;
+  font-weight:700;
+  line-height:1;
+  padding-bottom:1px;
+}
+.help-btn[aria-expanded="true"] .help-icon{border-color:var(--purple);color:var(--purple);background:var(--purple-light);}
+.coupon-value{color:var(--red);font-size:16px;font-weight:500;white-space:nowrap;}
+.coupon-action{display:flex;align-items:center;gap:5px;min-height:40px;}
+.coupon-action svg{width:15px;height:15px;color:#b0b0b8;}
+.bottom-bar{
+  position:fixed;
+  left:50%;
+  bottom:0;
+  z-index:40;
+  width:100%;
+  max-width:480px;
+  transform:translateX(-50%);
+  background:#fff;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  box-shadow:0 -5px 22px rgba(25,25,35,.055);
+}
+.agreement{display:flex;align-items:center;gap:8px;min-height:28px;font-size:14px;color:#686872;white-space:nowrap;}
+.checkbox{
+  width:23px;
+  height:23px;
+  flex:0 0 23px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:var(--purple);
+  color:#fff;
+}
+.checkbox svg{width:14px;height:14px;}
+.checkbox[aria-checked="false"]{background:#fff;border:1.5px solid #c8c8d0;color:transparent;}
+.agreement-link{color:var(--purple);}
+.bottom-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:5px;}
+.total-label{color:#85858f;font-size:13px;line-height:1.3;}
+.total-amount{margin-top:2px;color:var(--purple);font-size:28px;line-height:1.15;font-weight:750;letter-spacing:-.4px;}
+.submit-btn{
+  min-width:184px;
+  height:55px;
+  border-radius:28px;
+  background:var(--purple);
+  color:#fff;
+  font-size:19px;
+  font-weight:700;
+  box-shadow:0 7px 16px rgba(90,61,242,.2);
+}
+.submit-btn:active{background:var(--purple-dark);transform:scale(.985);}
+.modal{position:fixed;inset:0;z-index:100;visibility:hidden;pointer-events:none;}
+.modal.is-open{visibility:visible;pointer-events:auto;}
+.modal-mask{position:absolute;inset:0;background:rgba(17,17,24,.48);opacity:0;transition:opacity .22s ease;}
+.modal-sheet{
+  position:absolute;
+  left:50%;
+  bottom:0;
+  width:100%;
+  max-width:480px;
+  max-height:86vh;
+  max-height:86dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  transform:translate(-50%,102%);
+  background:#fff;
+  border-radius:22px 22px 0 0;
+  padding:12px 18px calc(18px + env(safe-area-inset-bottom));
+  transition:transform .25s ease;
+  -webkit-overflow-scrolling:touch;
+}
+.modal.is-open .modal-mask{opacity:1;}
+.modal.is-open .modal-sheet{transform:translate(-50%,0);}
+.sheet-handle{width:38px;height:4px;border-radius:2px;background:#e4e4e9;margin:0 auto 14px;}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;}
+.sheet-title{margin:0;font-size:20px;font-weight:700;}
+.sheet-close{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#f5f5f7;color:#777781;}
+.sheet-close svg{width:17px;height:17px;}
+.fee-breakdown{margin:0;}
+.fee-line{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:13px 0;font-size:16px;}
+.fee-line dt{color:#62626c;}
+.fee-line dd{margin:0;color:#222228;font-weight:600;white-space:nowrap;}
+.fee-line.remote dd{color:#222228;}
+.fee-line.total{margin-top:5px;padding-top:18px;border-top:1px solid var(--line);}
+.fee-line.total dt{color:#19191d;font-size:17px;font-weight:700;}
+.fee-line.total dd{color:var(--purple);font-size:23px;font-weight:750;}
+.sheet-primary{width:100%;height:50px;margin-top:20px;border-radius:25px;background:var(--purple);color:#fff;font-size:17px;font-weight:700;}
+.route-options{display:grid;gap:12px;}
+.route-option{
+  width:100%;
+  display:grid;
+  grid-template-columns:20px minmax(0,1fr) auto;
+  align-items:start;
+  gap:11px;
+  padding:15px 13px;
+  border:1px solid #e7e4ef;
+  border-radius:14px;
+  text-align:left;
+  background:#fff;
+}
+.route-option[aria-checked="true"]{border-color:#bdb0ff;background:#faf9ff;}
+.route-radio{width:19px;height:19px;margin-top:3px;border:1.5px solid #c9c6d3;border-radius:50%;display:grid;place-items:center;}
+.route-option[aria-checked="true"] .route-radio{border-color:var(--purple);}
+.route-radio::after{content:"";width:9px;height:9px;border-radius:50%;background:transparent;}
+.route-option[aria-checked="true"] .route-radio::after{background:var(--purple);}
+.option-name{display:block;font-size:15px;line-height:1.5;font-weight:650;word-break:break-word;}
+.option-time{display:block;margin-top:6px;color:#8d8d96;font-size:12px;line-height:1.5;}
+.option-price{font-size:17px;font-weight:700;white-space:nowrap;}
+
+/* 线路详情：完整底部弹层，费用行位于合计上方 */
+.modal-sheet.route-detail-sheet{
+  height:94vh;
+  max-height:94vh;
+  height:94dvh;
+  max-height:94dvh;
+  padding:0;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  background:#f6f6f8;
+}
+.route-detail-sheet .sheet-handle{flex:0 0 auto;margin:9px auto 3px;}
+.route-detail-sheet .sheet-head{
+  flex:0 0 auto;
+  margin:0;
+  padding:9px 18px 13px;
+  background:#fff;
+  border-bottom:1px solid var(--line);
+}
+.route-detail-sheet .sheet-title{font-size:21px;}
+.rd-scroll{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:14px 14px calc(18px + env(safe-area-inset-bottom));
+}
+.rd-card{
+  background:#fff;
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:12px;
+}
+.rd-route-name{
+  margin:0;
+  color:var(--text);
+  font-size:18px;
+  font-weight:700;
+  line-height:1.45;
+  word-break:break-word;
+}
+.rd-route-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+.rd-tag{
+  display:inline-flex;
+  align-items:center;
+  min-height:24px;
+  padding:3px 9px;
+  border-radius:7px;
+  background:var(--purple-light);
+  color:var(--purple);
+  font-size:12px;
+  font-weight:600;
+}
+.rd-route-meta{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:17px;
+}
+.rd-time{min-width:0;color:var(--text-2);font-size:13px;line-height:1.5;}
+.rd-time strong{display:block;color:var(--text);font-size:14px;font-weight:600;margin-top:2px;}
+.rd-top-price{display:flex;align-items:baseline;gap:7px;flex:0 0 auto;color:var(--purple);font-size:25px;font-weight:750;line-height:1.1;letter-spacing:-.4px;}
+.rd-price-label{color:var(--text-2);font-size:13px;font-weight:400;letter-spacing:0;}
+.rd-description{display:flex;align-items:center;gap:11px;}
+.rd-description-label{flex:0 0 auto;padding:4px 9px;border-radius:7px;background:var(--purple-light);color:var(--purple);font-size:13px;font-weight:600;line-height:1.55;}
+.rd-description-text{margin:0;color:var(--muted);font-size:13px;line-height:1.65;}
+.rd-weight-row{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:16px;
+  padding:10px 0;
+  font-size:14px;
+  line-height:1.5;
+}
+.rd-weight-row:first-child{padding-top:0;}
+.rd-weight-row:last-child{padding-bottom:0;}
+.rd-weight-row dt{flex:0 0 auto;color:var(--text-2);}
+.rd-weight-row dd{margin:0;text-align:right;color:var(--text);font-weight:600;word-break:break-word;}
+.rd-weight-row dd.is-emphasis{color:var(--purple);}
+.rd-billing-card{padding:0;overflow:hidden;}
+.rd-billing-table{width:100%;border-collapse:collapse;table-layout:fixed;}
+.rd-billing-table th{
+  padding:12px 16px;
+  background:#fafafb;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:500;
+  text-align:left;
+}
+.rd-billing-table th:last-child{text-align:right;}
+.rd-billing-table td{padding:17px 16px;vertical-align:middle;border-top:1px solid var(--line);}
+.rd-billing-table td:last-child{text-align:right;}
+.rd-range{display:block;color:var(--text);font-size:16px;font-weight:650;line-height:1.4;}
+.rd-range-note{display:block;margin-top:6px;color:var(--muted);font-size:12px;}
+.rd-first-price{color:var(--text);font-size:15px;font-weight:650;white-space:nowrap;}
+.rd-rounding{
+  margin:0;
+  padding:13px 16px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+.rd-total-card{padding:15px 16px;}
+.rd-fee-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:6px 0;
+  font-size:14px;
+  line-height:1.5;
+}
+.rd-fee-row dt{color:var(--text-2);}
+.rd-fee-row dd{margin:0;color:var(--text);font-weight:600;}
+.rd-total-main{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-top:10px;
+  padding-top:15px;
+  border-top:1px solid var(--line);
+}
+.rd-total-main span{color:var(--text);font-size:17px;font-weight:700;}
+.rd-total-main strong{color:var(--purple);font-size:25px;line-height:1.2;letter-spacing:-.3px;}
+.rd-disclaimer{
+  margin:0;
+  padding:1px 4px 6px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.65;
+}
+@media (max-width:360px){
+  .rd-scroll{padding-left:11px;padding-right:11px;}
+  .rd-card{padding:14px;}
+  .rd-route-name{font-size:16px;}
+  .rd-route-meta{gap:8px;}
+  .rd-top-price{font-size:22px;}
+  .rd-time{font-size:12px;}
+  .rd-time strong{font-size:13px;}
+  .rd-billing-table th,.rd-billing-table td{padding-left:12px;padding-right:12px;}
+  .rd-first-price{font-size:13px;}
+  .rd-weight-row{gap:10px;font-size:13px;}
+}
+
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:calc(104px + env(safe-area-inset-bottom));
+  z-index:130;
+  max-width:min(86vw,390px);
+  transform:translate(-50%,12px);
+  padding:11px 17px;
+  border-radius:10px;
+  background:rgba(28,28,35,.92);
+  color:#fff;
+  font-size:14px;
+  line-height:1.5;
+  text-align:center;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transition:opacity .18s ease,transform .18s ease;
+}
+.toast.is-visible{opacity:1;visibility:visible;transform:translate(-50%,0);}
+button:focus-visible,textarea:focus-visible{outline:2px solid rgba(91,61,245,.62);outline-offset:2px;}
+@media (max-width:360px){
+  .page-main{padding-left:10px;padding-right:10px;}
+  .card{padding-left:13px;padding-right:13px;}
+  .section-title{font-size:18px;}
+  .route-name{font-size:15px;}
+  .route-price{font-size:17px;}
+  .route-bottom{align-items:flex-start;flex-direction:column;gap:10px;}
+  .route-detail-btn{width:100%;}
+  .submit-btn{min-width:158px;padding:0 20px;font-size:17px;}
+  .total-amount{font-size:25px;}
+  .agreement{font-size:12px;gap:6px;}
+  .metric{gap:4px;}
+  .metric-label{font-size:13px;}
+  .metric-value{font-size:15px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .modal-mask,.modal-sheet,.toast{transition:none;}
+}
+</style>
+</head>
+<body data-page-id="submit-parcel-h5" data-entry="true">
+<div class="h5-page">
+  <header class="nav-bar">
+    <button class="nav-back" type="button" data-toast="返回上一页（原型演示）" aria-label="返回">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <h1 class="nav-title">提交包裹</h1>
+    <span></span>
+  </header>
+
+  <main class="page-main">
+    <section class="card goods-card" aria-label="提包商品">
+      <div class="goods-top">
+        <img class="goods-thumb" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwMDAgQDAwMEBAQFBgoGBgUFBgwICQcKDgwPDg4MDQ0PERYTDxAVEQ0NExoTFRcYGRkZDxIbHRsYHRYYGRj/2wBDAQQEBAYFBgsGBgsYEA0QGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBj/wAARCAC2ALYDASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAABwAFBggDBAkCAf/EAEIQAAEDAwIEAwUEBgkEAwAAAAECAwQABREGEgcTITEIQVEUIjJhcRVCgZEkM1JyobEWFxgjQ2JjwdElNFaUCVOC/8QAGgEAAgMBAQAAAAAAAAAAAAAABAUBAgMABv/EADMRAAICAQMDAgQEBQUBAAAAAAABAgMRBBIhBTFBEyIyM1FxFEJhgQYjkaHRJDRiscHw/9oADAMBAAIRAxEAPwAkcaPHDo3QcxyzaPjI1Fc0e65hW1DR+vnVUL/45eOVzuK3LVeY9pYJyG0shZH4mq0KWpaypSionqSo5J/GjzwP8Ml94xWiRdU3MW2E2cIcKd2+rRTk8IpOcYLdJmf+2f4hv/Ok/wDrp/4r7/bN8Q3/AJ0j/wBdH/FWH05/8d9mYcEvUGuFSWANym0tbcD608jw8+FjT7zibm47cHEdOWFHuKmMG3hEK2ONxWRvxg+JZ8BTGqZDyT2U3CCgfyFSnT/H7xi6nGbPPnvD1VBCf5irI2vU/DnRkdMDSXD+HJiMfqg6gKP4k1ll8cdYPPBux6dg2pHYIaYBP8K3Wlm+xh+KimCO16i8fF3jpejOrQ0o43utIQB/Cp5Z9PeMqe0Hb3xhs9kR9/eylZT/ACp3/pVxm1KTHM9TTB+6hBRTeeG+v7m8FXYSOUT1cEoj+Gav+FS+J4Ieok/giSK3WzilBkJN68VlueUnq40i3AD881uXfWN1itpbicf2VSB3T7D0UfrTbC4OWdKB7fqFxk/eSfe/jTkNA6NhMhhyKLk2nuT7pP41yjUvOf2LKV0vCRALxxE41lxaLBxRiys9EqETOPnUYe1p4m96Eji82jcepFsJAqzOkdG6NET22Dpv2UeQUvdRKttkt4gKLlui8nGcFoZxUSdcfy/3MY2TlZ6e7lfoUubl+LyY4E2XivEuCSPiMMN/wNPUHTfjomqG/X0JhB+/yAf9qKGqeLOmLDqyVCtmmkyyydodQrZ1+lQqfxp1Y84VWl425Pkgq3Yqy0+5cRx/99y0r9jwpZNG4aQ8akBsK/rZt7iiOiTECc/jQ/veoPHXYn3UPXuK+032ea5ZCh9KmM7iRxDvLQi3G/GQknCEo92nKFoDU14G+5S5EPeAQ4ZBV0+mamOieOWWWqcuIxAFJ49eL+LKWw9fiFo7gMIP+1arniL8WjTHNXqM7fkwjP8AKrTxeC9hjqQ9d9Zk/wCly8lX41IG9D8MoDICbL9oOj/EJwCfpWc66oPDbLxlc+6SKWL8TfiwQcC9zF/uQgr+QrMjxL+LZCA+bjOUgdcLt/Q/wq7MV+HakBNts8JhIPulbIVit9++XKQ3sdatykY7CKkVhJL8pus+Sq2iPHjxBsMlmPxF0m5MYKgl2UWlNFseuMVd7hlxd0TxY00m8aRurcpI6OMnotCvMbe9VS8T8SG7wAukhcGIl1JThbbISRVJeFnFLVHCnXcXUmm5zjRbUOcxn3HUeYI7dqoWO4dKoDwk4oWbitwtgavtCxsfG11oHqhwfECPrSqDjiAO/wCFdNPAc09I4JPBH6tK8KrmWO9dLfAHdmmeD86K70AXnP5127aUnR6y2lvL37mlJ2OhDCu30rn9JuM529yWWhzFl9YAxk966AX9QXpGepB6FhX8qoLZZjEDiGZckAtIdcB3dupphoe0mBa3vFD5dYCbXp+DMM0mQ+CXG0p+D61n4Xy5d04pQIOQd6VY3DPWvM25RY9juO5xt0SzlGSDs+lZeBaQrj1Zh+9RmWoN/QFj8awEXUFy1fp24ohhKXHVuEISlOCRmn2E/KecZVMcd5xGVjccflRhu+krXOvTV7ejhclgHZ6UMrnFLOqHFhOEKPQYxip1Wur1NCjGCTXcZxjKGU2Y3fhOQD9aZpT/AC0L7DoaeX+jZqHTJYfmuMoVgIPWk6LYC7oKIuRo+OsLCMKJVk96nzzzKYS2wsZ5ZSMeuKBumblP9paiJfUlgfdHSiog7YaVlRPTzrmnJ5KKChJyS5ZVTVPCnXM/V9wnRLcSy4slJCu/WtN/hrdLVpB2ZdGXUzv8NpIJzVt0ZcGRXh1ltYKXG21g/tJzRn4mWEgZ6ddyikL2prUUZhwOIJdSn3wR3NH3VNl1BpuIy9HmOOB9pKmx6nFEi78O9MX2QiRItyEPoWFhxAx1FTB+12u6xozM5gKXGSEtE+WBRVHUvRmpOOV5JqoazyAi0OXY223OXlP6U9nclQ7Dyp7I79AKkGuLcpu9wJAaDbaAQMdqYVDFAa65XW+oljIauxqyEktAeea2MYAHyrw6MgfWs5Huj6UISBXxPnHh4uo+aa50eddFvFGdvh4uf1TXOk1BKLb+DjjWOGkTUUC4PFcN4oWy0o9EK8yKVVPjTpUPd7O8pvd3x50qkkwCug3gZdI4aXLYrqlfb8a58Crv+CmPrFnTtxkQbP7Rblno5uxVXGUsbVk309tdUt1jwjoBcHkL0NMwR/26s/lVDYLMBzWLwnoL8fnL3oHQnrVyUS9TO6YlxndN7C40pIUV/Kqb3az3yxX196RGS06HVKG07sdaY6Jpbk2KddiUk4cokU206WW0Awy60SCSFE4B8q3eBsR9nj9Zy4kBI34wc9Kgr99u8ppbbyyUn4sN4qWcF7nFtfG60zbi640whKty1A4BoufFclnwCQ+NcF7VfCRQw1mlKb+gJSAPlUxj6v0/MG1mfn6pIoe6xusFN9DhkJKB5g5pOhpOXKQzTF7WDQ3ek8jWi46uiXqm67wxclGLaWXZb5PRBQQPzqM3Th3xGn35q4M6a2pByEBfxD1qVyXWCW6Ob5sp1J+Js0V3CE2lKs+QFDfTFrl2m9JcuQZjDYeaHHAnBx261NG7rDkafG2fEJC8Y5w9avDkym8MfI6QiICfMd6xBfOe2pHQVrTLmxGtbYRJYUtYAG1wGt2Hy2Yif7xtS1DPQ5q2GV3GQgNp+demWlvrAGflX1DClbnHeyQVYppZ11aoqnC9GfQhJwXOWaq8+Cyw2aXEJITGgNk9etQdQzinHXuudPyjDcjSVuFGdyAnqKhwvF8nK2xLOWWj2fJ/2rKSa7l4PvkeXilABUpKBn7xxWGdebZAbCpUoY/0/e/lTY5bJ1xYEe6uEg/eScYpwh6dtVuY5bDBUPVw7qjHGS+GmVu8WOvCOGrNiiW9a4849ZJGNuKo6avn4xG2WuE8FKGW0knuE1Qw96gtx4FSpUq44+jv+FdL/AW1Ie4MSQgZbC/ePpXNAd/wrpb4ALm01whuEV3CQHMg/nXbtpSyj1ltZby9Eo0pOKSQUsKwR9K5/TrxPN2lJLi3Tz1DB94966AagUDpKeUnILCsflVBrHJixOIxkzQCwl1zduGRnPSmOh7SYFre8UO9ytj1r01b7o7ckLcmAn2cI+DHrWfhxKfu3EiFAUwhe5KiAEjqR2r7NuEJVpuQmLBW+f0Yd9o+XpWbgYgL48WdJ6g7qLziDk/AKvjSQQbvqm+WFaWrlbtyt5QEJGCRnpUk0/boV5usVU1hQdWN3VXaiZqLQVvu2pWL5J2rSwDlnHRVRiyQUNcSAwlARHOQmr6vWUXUL04Yl5/wMVGai45+xMrHYojHVhlkJSeiwkZNQzjdxBu2hrXbY9pkCO9LyOcoZ24osRYjMRkNMpwnOe9Vw8V/6rTn7y6U0/zbVuMFU6KP+XkD931LO1JMEm+Xl6Sv/TUUZpuS3AQrLMiUn5F80tKWtpbqr7MRzYUMjmtftZrLrGIpu4qurFr9hgzAPZkBeduO9NFhPagPLayyQ6ZtF8viy3AvTsSOwfecW4Tto4aMjuafU2qfevtfYO6lYxQw4FadOp7PfoalrCkgFJCsYrcGndQK1k5EgSX1sxFfpOQQMfKi6NLTqYyjKeGgqhJYk13Ds7xAhBRah24uuJ7gntTJc9RXK6JwGmYyP2NgNMUPPMWk4ykAVtY6d683bHbNpDHhPgYpEKM3qSCtTSFLdyVEgYNOqgATjoPQdKwS2gq9QXf2Aa2FjKj9arLwTlt8ms4nK0kHzrYUOn4VjKffTWdQ6VU4rt4tLJdL7w5t8a1x+c4D7yc4qid601eLByvtWJyOb8HXOa6N8dSRpqCnJGTVEeLNz9p1K3b8kiMP50J68vX9Jdjf0o+lvfcHdKlSoswDFbODTWA5PuH1QBV2vC/ZLfpvRciLbU7U5G4Z70AVMOMulCgcfOjLwQul1jS34sGAqS2T7xB6Ckel1Vlt0U3kd+lVRFylx+pb24uIXoaXhQ6sK/lVDGLfHe1W8i4v8iOXllTg6kdauYi5z3NKzI71tW2tbSkj64qlNzYuFo1JJEhhSXEuqVj4h1Nes0TxuR5XXNOSceUSCTYbItrazeVK6EgKTTtwJbWOP9nBScDeM1BHr446hSXG1BR8wnGKnXAu47eO9nMh0Ia2qypYwPzoyfFcufAJD44/cvIoJU2UqGQaGmokNwNVtORU8s5zRD9siOJ9yUwev7YoZaxntMajS4pxpYHTAUKRSeIPkd182wj9WTuw3NyYyEudcedATxYfqtOfvLot6XuDbZ3Nq3JX5elCXxUONGPpxTqMglWKJ0fzIkdUr2KSQCrFdlxLLKtrjDi40kgrUlJPavGoryLgxHjNBzlsjACgRit2wX5cG3mEw00tB6nekV4v1wbnskLjNxyrspOOtNfz9hF+XuGjwpjL99H7tWCuNpZQw8/EjoDiwd2BgqoA+FdtCJF72Ob/AIc1ZR0gNHNLdTJq5tDPTfKQFzDMKc+0Rgk5NettOV6wrUEjHatAp6dqGnJyk5MIi8o03QBMZ/GvRHXtWncZseJcYpdcABz2rCufIkqUIrRR6LNVOT5ZsPOIadRzFBP1rG9c2/eEdJdUPKmx2BLlTmEzHSEk9QPOn5uGwygBCB0864lrkA3GybdHW4ipTXKjJSpSfniqFatuP2pqyXMHYq2/lV9PE/PFs0bHlq6BKVDH1rno8vmPuOftKJoOmH86cvsEznmuKRipUqVGA5ZLQGv42rbd9n3BxLd0R2J6cyrd+GJh92ddG0shSQRuJHauXcCdKt09uXDdU26g5SUmukvhY1dNtehRqG7wipc5OPTt50osqhpLo3ZxENlu1lLpfcuBcUhqwyylKQUsLx0+Vc/rneZJvc3mYWeesdRnzq5knibY5doksrCmluNKSB36kVUyNo+8K1kqRNt4MJbqlk57gnpTvQdQ0vuzNf1FWt0l6wlB/wBDEq23JNgYuy4rXKezhKsA1t6BcjXPX0SIYeVEKUAg4PT508XOC5cIkmPOjuKjxE/oiUEjZ/zWhwXiuJ452puSytCCVAlYwMfWmld9c4uSaeAB1yjJJoI0nVFqjSg3cYspghWzPMI86cRptu/XiMlmS62lwbhlROBU21ZwzZvWqmZRdZRbmzuLScdTWGwxEMa4bjHCUJG0fStddZpbaFKlc+Q+Ckk/r4Hez6LuMdCUQ7vtCPv4zQ28QNmeFnthvd0EqQnIjo24qxcWGzEb2MpO3vVc/FataGtOlJI95dK9P7rVjgysVipbtll/fJXX7Klp6pUD9DivJt81Q99OR9c07aZgvTZ4mTkqNqZIElefhzWxqlLFuvbxtO77OUAY7h+/602z7tuRfjjISvD7qVnSdzuEedGUr2rG1QHQYqxiteWFbRQ48pBx1wnNVh4SQrlfbFexE2l9rBT7uTTg9fNTW6/NWsITgqwvACin61erpS1e6UZ+5eA6izEVF9gh3jVMQ3uSYDSpSifdTjGa1HEXu4hCw77K0rujHaty2RmC6t8tJ5pSMnFOW00gtW2TiGxht4yRNdnS1fYDEt8vhWTg1I+U2gbUIAA6dKbbxLtsKfGnzJKEJYBzg5P5VDbzxKSNzNqY+jxoXUauqlLe+Qiumy5+1E0nSI0RxuRKeS2hHfJ61FbzxIhx8tWxrnntzPShzcb1PuTvMnS8/U4FRS/aiNoaSYsVuasn3kpUMJH1pLf1ac+KlhDSnpsVzY8jrr9p3iDYJFuu6+YFJPLx5HyqjWorJM09qKVapzRbeZWeh9PKrVJ1Pen7+n2NKWoD2DziejeO4qJ8bNGx77p4artBDkiMMSNgyXPnUdP1ko2bbH8X/ZOt0q9PdBditlKvpBBwaVeiEg76Ws8i+6ugWuM2XFuupBSPTPWul9gtsXTejIlvZRtZjMBRSB5461TrwraPN44iu6idGWbb3SR8Wau2rYGzvKQj/N2xXmes37rFWvA+6VViDm/IJZ/Gm7x3H37fw+dm25lRCpZ6Hp3OKnGjNZ2vXGnk3O3koV2cZPds+lR3XXE7TenLVKtcJtmdc3ElpuIw2FBRUMdcVocI9OOaK0PKvN/WmG9NKn3WVHAbHcUrcU45xgahMmyoVuguTJziGY6PjWroBXm1XK3XOEi4Wl1txo/C82AD+BqtnFjWl61xp2e5ZubG05DcDS3uqfaienSjVwmtJsnBy0QnN3M271FR64PaolXtjufcjCYQmrzdWkbETXMfMk0hc54lIke0Hmp7KFDvW3Eq06Oaab2+3THVAJYa97p5k47U72rWun7nDacTPaacWkFTa1BO0+lQrb4r2yaX3M3TW3zFBRi8RNQx0BDjyXQPVNQ/iYh/iZHgNyn/AGJUPJC8Z3ZpruuprLZYjUm4TEpadBKFo94GsVk1lp3ULKnLXPS6lOSd3TtRFPUdXU90Jvj9zC3p+nsWJRGWBomXbLFMtKZvtDUkgqVjGMU36h0rfrhbo0KLESpEcYSrON1ECHOiT4wfhyEOtkkbknPUVl5zfO5QeTzP2N3vflRsP4i1sXltP7r/AACT6FpZLCTX7n3w+RnNIP3dGpUpic/Ab653UTV2TQzU6ddYOxUiV1cKlZyfLHpQ0J97BPX0868qUUAkrWABnvW8P4n1Km5NLnvjKyUXRKoxUYyfH1HaRfrdY3HxMfBcJ91I8xUJvnEea9uatyfZ09t3fNDa9atQ7r5+A68dqzhrJzWnfb0mzW4ySyp5w9UNpGd1Yanqt+pk2van9P8AJtV0+uv4uWPc2fJluqflPOLJ6nJ6VGb7q212KO2pxXOedOG22xnP19KhEHiFJn3l/wBufVDjEFHs6U7inPTNNi0u2l962qUJLUtW9m4OddvngCgNrz7g5RwSHUU+5361okhYt1tSRzF7veI+lM9rkR98222uMudEdAC5Ty9pSflmttpiLIJE9K5OwASFpOEk/dwKbpdqUqc87cJZAYKcMte7gHt271ZfQk+Itshcp2xuvLj29KSpZ+fyNSPSd2Yh6YTb7pCV7C8VMok/HzAenUVmd0veLlCbYMoNtFIzIx1WD5VKLRaYlg0+3AK21Mt9d7vbP41VyIbKm8UtFL0frRxtppRt8n+9juftA0qM3EjXnDxdwjwLo0m5PRwRhPZv8aVel02qsda3QeTz11MFN7ZLAXfDjpFOmeD7Eh+NyZ0xaueD3IHatrjbf7/bbBHt9jZd/STh11sElI86H9k8VelUR0Rn7WYqEny7UVtH8TtN69hOPWpDchLXxhaM7a89qa7o2O62Pkeaa6rYq4MHWiNT8MtMtMuzLdJVdCRzJD7RXlR+tSbidpvVPEOzwnNLylpthwpbQO0ufKpxNa0m6B9oW6MOuc8oDrTrDutpDKWYchtCE9EpCsAUN6vO5BSwVd18rWVvsll0POtCIzalhTLbZ6u7fXFWP0hMn3LQDCrlbzbHQxyy1n4QBjNY7rpSyXzV1v1FLcQ5Jg55QK8ipDIBfgPsowCtpSE7fLIqLLVJJJElWhGjRNc39s391SEEqbfU0XA6fQelOKrbaZ3DVl+TGdVepr4RHDbm1QGcEkCpbadOaw0sw/C/o21d2lOKXzVAZIJzWJq1XpzVrF1Y0YqFIbO5ThXlKcegrbemQaHEd5Vk05abHBJeXDaAeZcOSoqHqahtqtF2tVgkqk3b7NeSNzDbZzzAruOlTnWF1h3rWsV67WB5qKhsiS6kH3lAdKH8N5LlxdmSESktpcIYaWgnlpz3/Krwb24JJtwp+1uTcLg3e1woMEZRCX13qPnny61qQ5Gq7pxTXOi6mDctAUuSnd7rQHUAeualEhi3Wfh+6uwxF3Ry7NFT0g+4G8ChJabZcbHoOVqmSwsie6Wo76nMFHXB+tQsSbZJOmdZa8OoodyFyQ6Hlqb9mzgJwcZz86M/2tdI2hHrhem0sydh90HPeq2xLHJXc7Jp1l1Tj8lYdKkuZKRnNHLidNFt0dGtbazuU2lJ69cgVldFZSRWTwgEapkv86Pc2lEOhwqCvxqeWq4/0l0gFMuIZfKcEkbtuKhV8j8ywMnHUVh0XdHLReQ24oiO8cK+Vabcx4MHwN8hlrTGon7q42HCOm0pyPnkU7wBbtU27EhkxEoBMTr51LtSabbu6R7Kyn9IIL7nlit23aZgQVlPL3tJA5SR9w+dRv4/UtkhtvsV7cjxoTI5GFHnk9cDyPzqZxNN25qKPa2ue8fjcP3q3Z1xh22M48662ClOSAevSoZp7XD2q5c1EZksMMHaCfOpUZSW5diHId9Z62teibGJUs7lEYbaHnVatZ8XdR6qU7HaeVCgr/wUHr+dELj6NmmbaCckk96rzT3pemrdatayxLr7573BPg9KWpaipSionuVdTSrzSpwLT7mrUeFBYNqvCenlVVqtF4TVfo16T9KW9WX+mkG9P+fEsdPt7M+OWnR0+VR93RzXXlPOJ9MKqWDrX0jFeOTaPTNJg+u9mutrsUqVDnuJU2gqGSfShxw+4ha9uFhvk124GQuC6ENoI9TijlqROdKTwf8A6VH+FALhxFlW7hffp7LAfdmzByWgeqsK60bp8Ot5XlFJR+gT2tea2iQzz4Sn5QAIZPQHPzrRl8d7pbLm3bpmlC5JUMrQk9U1lmzZU6e+7IuiYDUNDXNjhGcEgdN1C3iJdririlHGmUOLnBKU/qiR1Her11Qk+YleV2YZ7Rxgsd4S6JVhLC2hlYWz2/5rJH4qcJ7ktTTjgbcB2lK420CmzRsSRGtHI1dKivXNYytpDYBaz60NOJtyTZJciBL08y/EkA+zz2khIV+IqsK4Sm44/uX9yLDxLpou72A2+LIaMNzyTgfxrzcdE6OvWn4dnfQ2qFFO5ptLmMGhFwXsDFw4boecWskqODu7URhpEtpyzIdH/wCzQ80oTaT7ErPk3rPwx07ZtXR79BWOYyMIQV7sCoZxKmmfqcx92Us1Jvsa8xv+3nLH1OaYJ2krhIkqkOrK3Fd1etVUuctkTTaIXOhc2xDp2qC6jdVZ9NPS2uju4JR8s+dF6XbFxohiuD3hQw4oQhH0m0MdFOpz+dG6dpzSZjNcE30NeW2tFITd5oU4yjet9XTII7UxXfiRNev0a32aEpuM8rpKWMbgO/SmTU7bcXQIMdDin1hohDeTv7elNGo/tsGBNkMpDpQlMWOz1KcjrnHaiIUwb3PyZ7mlgdij2nU91uM+cr2FaAGsq6FWOtOXDe2qii4SFLC0OqyhYGAoVoWPQ12fcEnUEz2eGBuEUnvn51OrOu0tMKt1rICGO4Bzj8ardNbXGPJZLkFniDP/AEO1p+ZqvdH/AMQas2u2D5mgBTzpn+3j+4i1/wA5ipUqVMAMVWc8Jy8O3pOfSqx1ZTwpOYuV3R6gUv6os6aQZoPnxLUg4zSJzXgHvX3NeMwemG++J3admp9WF/yqqnD1jVl5vr1stF1MGLHU6pTxGUt9+mKtddcLsk1PmWF4/Kq+cL71DZ0LqOHGhhua06tS5HmvBo7TNqEsfoczWZuGpp3Da6xY6FrUzICXJLidpeVu6HrTTc9baw09eobUuEzGurCAC9tCuYCOlFnRF1VqHh1IlXm2trSsqKG0e7zNtCDWOpoerL5Dj2+wLiPw3QFAHepQBoiEsyaaKoedF6im2293i6azM3mTmjy3EtKWCSOmPSmaLr5pGkbhpvU1nduUQqWqEXQUqaz55NFdd4mXGDFbsd8ZipQ2EmM/EHfHqRUJ42MKZ01pwyhHM9QXzlsgDd6ZxVYyzLld/wDwvkI/ATH9WSCBhO84HoPIUWEnpQl4CEf1Ytj/ADGiwk4TS+/5kiTJXzAPcV8CqW6sjiE39CVXdwULOK8Dm6NS+EqLbK0le0ZPeitfOt3cpgucqDDtq3riWwwnqoL65/Ci6ZbWpIyksoGMaLf9Tt29dkV9nQUIAXIdRknA9DUgcTpvRriH7i/zZr4wp1Xvbj8h92tO+60bfhR4unv7pl9WDLSjHKx/lpoEGO/qsLvbvtXMR77ij0Bx0IFHpSkvfwvp5MHhPg1XtTT7vqKXGkgqh49xgHG0fWpBodUflSgy1yhn4M5x+NQmLDcZv05LK1OlJIQ2B+sB+dTnR9uk26C8HopYQs5Tk5Jq+oUYwaRVZ3cg78QK8w7Yn60B6NvHqWw6bcw26hS05yEnOKCVOenLFERJrXm5ipUqVHAgqsZ4Vl7b/c0eoFVzqwHhfkNM6snJcebb3AY3qxmgepLOmmF6F4viW4z1P1r7mtdLqFElDra+v3FZrJuI+6r8q8WenPMpBegSWgOq2VpH1IqsGlEPaMuV7g6ggvIRJeV1SgnKSasvc5ioVsckoQVKR5Uyfa0SVHZcmWtpRd77kAkURTNxT4ymRkD7OvrFG1fbbRb2XodkioWC6Un3lKFb1ht+lLTriE/bbizImP8AMWt1zGOvbNESTatDT31tyrY0CPMJAzTceFuhbm2qRCbWyR0378Yrb1o/Ro5YMKW5Em3NC7SIj7hdOFM4T0z8qb9Q2G3XKyag+0bEUCE0DFklzdv6enlWRXCFpoYs+pXGcHICl7sGtSVw94gNw5kdjUwksyU7VpI7jFQpwzxIkduA5A4bADycUP40Vgs7RUK4caUf0fotu2SneY/kqWcetTAKoW1pzbRxn3DHelu+dYSRS3VmcRS9HN2XQt4pNOOW2E8CS00r+8RuxmibeVf9UcoYcTEpehwWjv3KVgbRmjtL8cTOzsyNPlsRre408lBV97b0PyxW4i0SLpe/amsuIjAAMdsZ88+dOLGi3Hm4qJEnDbYCkgDvmtnUGqbDom1fpDyA5j3W0nJX9aMdu5qNfLB21FZl2NmHaYVj5s2S+3jGQV9NnrQy11xiZjoct2mzvd+EyPJND7WfEu8aqkLaQtUaFn3WknyqDkk96Z6bp3O+7l/QVajXN+2s2J0+Xcpi5Ux9brqjklRrWpUqapY4QuFSogcNeG8/X65yITC3TFwVBIzjNKpOB/WzEnTYLvMhyXGFeqFYpUq5rJxLLTxS1zZgBCvTgA/b96pba/EfxAhuj2uU3JbHdJTjNKlQ09LTP4oo2jqLI9pMm0DxUvOJS1M0qy/noSV96K2leIUPVTDcr7DbjYHupBzjNKlSfXaOmuGYRwMdNqbZSxJktTarfJKXuRtNZ0WhhERxhCilK+2PKlSpDueRuhiVY3oMkrROcKD1Ka0Xr1OiX2IzHdKW3cgpJ9KVKt4e58kpYJBZ7rMl3Zxh9zcgdvlT+VHNKlWFiWS0T7uyKWaVKs0WZDr0oi5OUxSmmn1pLraV7e24ZxSpUTDsUYMOJ/EebpNtFugRU+0PDCXyfg/Cq6XW73C8T1y7jJW86s5JJ6flSpV6rplUI0qSXLPOa6yTtcW+EaFKlSpgBCr6kZP4ZpUq446YeArhvarVwUla4kESpF6dKFNrT0bCDgYpUqVSQf/Z" alt="纸巾整箱商品图">
+        <button class="goods-count" type="button" data-toast="共 1 件商品（原型演示）">
+          <span>共1件</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="goods-metrics" aria-label="商品重量和体积">
+        <div class="metric"><span class="metric-label">重</span><span class="metric-value">0.05kg</span></div>
+        <div class="metric"><span class="metric-label">体积</span><span class="metric-value">1,014cm³</span></div>
+      </div>
+      <div class="warehouse-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-8h10v8"/><path d="M9 21v-5h6v5"/></svg>
+        <span>发货仓：</span><strong>深圳仓</strong>
+      </div>
+    </section>
+
+    <section class="card route-card" data-anchor-id="submit-parcel-h5.route-section" aria-labelledby="routeTitle">
+      <div class="section-head">
+        <h2 class="section-title" id="routeTitle">物流线路</h2>
+        <button class="text-action" id="changeRouteBtn" type="button" aria-haspopup="dialog" aria-controls="routeModal">
+          <span>更换线路</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="route-box">
+        <div class="route-top">
+          <div>
+            <p class="route-name" id="selectedRouteName">Russian Federation陆运普货俄罗斯陆运</p>
+            <div class="route-warehouse">深圳仓</div>
+          </div>
+          <div class="route-price" id="selectedRoutePrice">¥88.00</div>
+        </div>
+        <div class="route-bottom">
+          <div class="route-time" id="selectedRouteMeta">陆运 · 预估时效 25-28个工作日</div>
+          <button class="route-detail-btn" id="routeDetailBtn" type="button" aria-haspopup="dialog" aria-controls="routeDetailModal" aria-expanded="false">查看线路详情</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card declaration-card" aria-labelledby="declarationTitle">
+      <div class="section-head">
+        <h2 class="section-title" id="declarationTitle">申报信息</h2>
+        <button class="text-action" type="button" data-toast="申报信息修改沿用现有页面（原型演示）">
+          <span>去修改</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <p class="declaration-desc">【今日特价】9.9秒杀24大包纸巾卫生纸家用抽纸实惠装擦手餐巾纸 · USD 35</p>
+    </section>
+
+    <section class="card remark-card" aria-labelledby="remarkTitle">
+      <div class="section-head"><h2 class="section-title" id="remarkTitle">备注</h2></div>
+      <div class="remark-wrap">
+        <textarea class="remark-input" id="remarkInput" maxlength="300" placeholder="请输入" aria-label="包裹备注"></textarea>
+        <span class="remark-count" id="remarkCount">0/300</span>
+      </div>
+    </section>
+
+    <section class="card fee-card" data-anchor-id="submit-parcel-h5.fee-details" aria-labelledby="feeTitle">
+      <div class="section-head">
+        <h2 class="section-title" id="feeTitle">收费明细</h2>
+      </div>
+      <div class="fee-row">
+        <span class="fee-label">承运运费</span>
+        <div class="fee-right">
+          <span class="fee-value" id="carrierFee">¥88.00</span>
+          <button class="help-btn" id="feeInfoBtn" type="button" aria-label="查看承运运费明细" aria-haspopup="dialog" aria-controls="feeModal" aria-expanded="false">
+            <span class="help-icon" aria-hidden="true">?</span>
+          </button>
+        </div>
+      </div>
+      <div class="fee-row">
+        <span class="fee-label">优惠券</span>
+        <button class="coupon-action" type="button" data-toast="优惠券选择沿用现有页面（原型演示）">
+          <span class="coupon-value" id="couponFee">测试 -¥1.00</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <button class="agreement" id="agreementBtn" type="button" role="checkbox" aria-checked="true" aria-label="我已阅读并同意集运免责声明">
+      <span class="checkbox" id="agreementCheck">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+      </span>
+      <span>我已阅读并同意 <span class="agreement-link" data-toast="《集运免责声明》沿用现有页面">《集运免责声明》</span></span>
+    </button>
+    <div class="bottom-row">
+      <div>
+        <div class="total-label">预估合计</div>
+        <div class="total-amount" id="totalFee">¥87.00</div>
+      </div>
+      <button class="submit-btn" id="submitBtn" type="button">提交包裹</button>
+    </div>
+  </footer>
+</div>
+
+<div class="modal" id="feeModal" aria-hidden="true">
+  <div class="modal-mask" data-close-modal="feeModal"></div>
+  <section class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="feeModalTitle" tabindex="-1">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="feeModalTitle">运费明细</h2>
+      <button class="sheet-close" type="button" data-close-modal="feeModal" aria-label="关闭运费明细">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <dl class="fee-breakdown">
+      <div class="fee-line"><dt>预估运费</dt><dd id="detailEstimatedFee">¥88.00</dd></div>
+      <div class="fee-line remote"><dt>偏远地区费</dt><dd id="detailRemoteFee">¥0.00</dd></div>
+      <div class="fee-line total"><dt>承运运费合计</dt><dd id="detailTotalFee">¥88.00</dd></div>
+    </dl>
+    <button class="sheet-primary" type="button" data-close-modal="feeModal">确认</button>
+  </section>
+</div>
+
+<div class="modal" id="routeDetailModal" aria-hidden="true">
+  <div class="modal-mask" data-close-modal="routeDetailModal"></div>
+  <section class="modal-sheet route-detail-sheet" role="dialog" aria-modal="true" aria-labelledby="routeDetailTitle" tabindex="-1">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head rd-sheet-head">
+      <h2 class="sheet-title" id="routeDetailTitle">线路详情</h2>
+      <button class="sheet-close" type="button" aria-label="关闭线路详情" data-close-modal="routeDetailModal">×</button>
+    </div>
+    <div class="rd-scroll">
+      <section class="rd-card" aria-label="线路概要">
+        <h3 class="rd-route-name" id="rdRouteName"></h3>
+        <div class="rd-route-tags">
+          <span class="rd-tag" id="rdMethod">陆运</span>
+        </div>
+        <div class="rd-route-meta">
+          <div class="rd-time">预估时效<strong id="rdDays"></strong></div>
+          <div class="rd-top-price"><span class="rd-price-label">运费</span><strong id="rdTopPrice"></strong></div>
+        </div>
+      </section>
+
+      <section class="rd-card rd-description" aria-label="线路说明">
+        <span class="rd-description-label">线路说明</span>
+        <p class="rd-description-text">体积与实重对比按最大值计算运费，体积换算：长 × 宽 × 高 ÷ 6000。</p>
+      </section>
+
+      <section class="rd-card" aria-label="计费重量">
+        <dl style="margin:0;">
+          <div class="rd-weight-row"><dt>原始计费重量</dt><dd>0.169 kg</dd></div>
+          <div class="rd-weight-row"><dt>计费方式</dt><dd class="is-emphasis">实重与体积重取较大值</dd></div>
+          <div class="rd-weight-row"><dt>体积重量</dt><dd>0.169 kg</dd></div>
+          <div class="rd-weight-row"><dt>运费收费重量</dt><dd>1 kg</dd></div>
+        </dl>
+      </section>
+
+      <section class="rd-card rd-billing-card" aria-label="首续重计费信息">
+        <table class="rd-billing-table">
+          <thead><tr><th scope="col">计费区间</th><th scope="col">价格</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="rd-range">首重</span><span class="rd-range-note">0–1 kg</span></td>
+              <td><span class="rd-first-price" id="rdFirstPrice">一口价 CNY 88</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="rd-rounding">进位说明：首重后的总续重每 1kg 向上进位一次。</p>
+      </section>
+
+      <section class="rd-card rd-total-card" aria-label="线路费用合计">
+        <dl style="margin:0;">
+          <div class="rd-fee-row"><dt>预估运费</dt><dd id="rdEstimatedFee"></dd></div>
+          <div class="rd-fee-row"><dt>偏远地区费</dt><dd id="rdRemoteFee"></dd></div>
+        </dl>
+        <div class="rd-total-main"><span>合计</span><strong id="rdTotalFee"></strong></div>
+      </section>
+
+      <p class="rd-disclaimer">以上明细仅说明当前包裹的运费报价，不含保价、税费及优惠券。</p>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="routeModal" aria-hidden="true">
+  <div class="modal-mask" data-close-modal="routeModal"></div>
+  <section class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="routeModalTitle" tabindex="-1">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="routeModalTitle">更换线路</h2>
+      <button class="sheet-close" type="button" data-close-modal="routeModal" aria-label="关闭更换线路">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="route-options" role="radiogroup" aria-label="可选物流线路" id="routeOptions"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var routes = {
+    general: {
+      name: 'Russian Federation陆运普货俄罗斯陆运',
+      days: '25-28个工作日',
+      method: '陆运',
+      estimatedFee: 88.00,
+      remoteFee: 0.00
+    },
+    special: {
+      name: 'Russian Federation陆运敏货俄罗斯陆运',
+      days: '28-32个工作日',
+      method: '陆运',
+      estimatedFee: 96.00,
+      remoteFee: 0.00
+    }
+  };
+  var selectedRouteId = 'general';
+  var couponAmount = 1.00;
+  // 仅用于原型验证非零偏远费；正式页面直接使用本次计价结果。
+  var prototypeRemoteFee = new URLSearchParams(window.location.search).get('remoteFee');
+  if(prototypeRemoteFee !== null && prototypeRemoteFee !== '' && Number.isFinite(Number(prototypeRemoteFee))){
+    routes.general.remoteFee = Math.max(0, Number(prototypeRemoteFee));
+  }
+  var agreed = true;
+  var activeModalId = null;
+  var lastFocusedElement = null;
+  var toastTimer = null;
+
+  function $(id){ return document.getElementById(id); }
+  function money(value){ return '¥' + Number(value).toFixed(2); }
+  function currentRoute(){ return routes[selectedRouteId]; }
+  function carrierAmount(route){ return route.estimatedFee + route.remoteFee; }
+  function routePriceNumber(value){ return Number.isInteger(value) ? String(value) : value.toFixed(2); }
+
+  function showToast(message){
+    var toast = $('toast');
+    if(!toast) return;
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){
+      toast.classList.remove('is-visible');
+    }, 2200);
+  }
+
+  function renderAmounts(){
+    var route = currentRoute();
+    var carrier = carrierAmount(route);
+    var total = Math.max(0, carrier - couponAmount);
+    $('selectedRoutePrice').textContent = money(route.estimatedFee);
+    $('carrierFee').textContent = money(carrier);
+    $('detailEstimatedFee').textContent = money(route.estimatedFee);
+    $('detailRemoteFee').textContent = money(route.remoteFee);
+    $('detailTotalFee').textContent = money(carrier);
+    $('totalFee').textContent = money(total);
+  }
+
+  function renderRoute(){
+    var route = currentRoute();
+    $('selectedRouteName').textContent = route.name;
+    $('selectedRouteMeta').textContent = route.method + ' · 预估时效 ' + route.days;
+    renderAmounts();
+    renderRouteDetail();
+    renderRouteOptions();
+  }
+
+  function renderRouteDetail(){
+    var route = currentRoute();
+    var carrier = carrierAmount(route);
+    $('rdRouteName').textContent = route.name;
+    $('rdMethod').textContent = route.method;
+    $('rdDays').textContent = route.days;
+    $('rdTopPrice').textContent = money(route.estimatedFee);
+    $('rdFirstPrice').textContent = '一口价 CNY ' + routePriceNumber(route.estimatedFee);
+    $('rdEstimatedFee').textContent = money(route.estimatedFee);
+    $('rdRemoteFee').textContent = money(route.remoteFee);
+    $('rdTotalFee').textContent = money(carrier);
+  }
+
+  function renderRouteOptions(){
+    var container = $('routeOptions');
+    container.innerHTML = '';
+    Object.keys(routes).forEach(function(id){
+      var route = routes[id];
+      var option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'route-option';
+      option.setAttribute('role', 'radio');
+      option.setAttribute('aria-checked', id === selectedRouteId ? 'true' : 'false');
+      option.setAttribute('data-route-id', id);
+      option.innerHTML = '<span class="route-radio" aria-hidden="true"></span>' +
+        '<span><span class="option-name"></span><span class="option-time"></span></span>' +
+        '<span class="option-price"></span>';
+      option.querySelector('.option-name').textContent = route.name;
+      option.querySelector('.option-time').textContent = route.method + ' · 预估时效 ' + route.days;
+      option.querySelector('.option-price').textContent = money(route.estimatedFee);
+      option.addEventListener('click', function(){
+        if(selectedRouteId !== id){
+          selectedRouteId = id;
+          renderRoute();
+          showToast('已切换线路，当前仅展示该线路');
+        }
+        closeModal('routeModal');
+      });
+      container.appendChild(option);
+    });
+  }
+
+  function getModal(id){ return $(id); }
+
+  function openModal(id, trigger){
+    if(activeModalId && activeModalId !== id) closeModal(activeModalId, false);
+    var modal = getModal(id);
+    if(!modal) return;
+    lastFocusedElement = trigger || document.activeElement;
+    activeModalId = id;
+    var visibleToast = $('toast');
+    if(visibleToast) visibleToast.classList.remove('is-visible');
+    clearTimeout(toastTimer);
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    if(id === 'feeModal') $('feeInfoBtn').setAttribute('aria-expanded', 'true');
+    if(id === 'routeDetailModal') $('routeDetailBtn').setAttribute('aria-expanded', 'true');
+    var sheet = modal.querySelector('.modal-sheet');
+    window.setTimeout(function(){
+      var closeBtn = modal.querySelector('.sheet-close');
+      if(closeBtn) closeBtn.focus();
+      else if(sheet) sheet.focus();
+    }, 30);
+  }
+
+  function closeModal(id, restoreFocus){
+    var modal = getModal(id);
+    if(!modal || !modal.classList.contains('is-open')) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    if(id === 'feeModal') $('feeInfoBtn').setAttribute('aria-expanded', 'false');
+    if(id === 'routeDetailModal') $('routeDetailBtn').setAttribute('aria-expanded', 'false');
+    if(activeModalId === id) activeModalId = null;
+    if(!document.querySelector('.modal.is-open')) document.body.style.overflow = '';
+    if(restoreFocus !== false && lastFocusedElement && typeof lastFocusedElement.focus === 'function'){
+      lastFocusedElement.focus();
+    }
+  }
+
+  function closeActiveModal(){
+    if(activeModalId) closeModal(activeModalId, true);
+  }
+
+  $('feeInfoBtn').addEventListener('click', function(event){
+    event.stopPropagation();
+    openModal('feeModal', this);
+  });
+  $('changeRouteBtn').addEventListener('click', function(){
+    openModal('routeModal', this);
+  });
+  $('routeDetailBtn').addEventListener('click', function(){
+    renderRouteDetail();
+    openModal('routeDetailModal', this);
+  });
+
+  document.querySelectorAll('[data-close-modal]').forEach(function(el){
+    el.addEventListener('click', function(){
+      closeModal(el.getAttribute('data-close-modal'), true);
+    });
+  });
+
+  document.addEventListener('keydown', function(event){
+    if(event.key === 'Escape'){
+      closeActiveModal();
+      return;
+    }
+    if(event.key === 'Tab' && activeModalId){
+      var modal = getModal(activeModalId);
+      var focusables = modal.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),textarea:not([disabled]),[tabindex="0"]');
+      if(!focusables.length) return;
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if(event.shiftKey && document.activeElement === first){
+        event.preventDefault();
+        last.focus();
+      }else if(!event.shiftKey && document.activeElement === last){
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  document.querySelectorAll('[data-toast]').forEach(function(el){
+    el.addEventListener('click', function(event){
+      event.stopPropagation();
+      showToast(el.getAttribute('data-toast'));
+    });
+  });
+
+  $('remarkInput').addEventListener('input', function(){
+    $('remarkCount').textContent = this.value.length + '/300';
+  });
+
+  $('agreementBtn').addEventListener('click', function(){
+    agreed = !agreed;
+    this.setAttribute('aria-checked', agreed ? 'true' : 'false');
+  });
+
+  $('submitBtn').addEventListener('click', function(){
+    if(!agreed){
+      showToast('请先阅读并同意《集运免责声明》');
+      return;
+    }
+    showToast('原型演示：提交包裹');
+  });
+
+  renderRoute();
+})();
+</script>
+</body>
+</html>
