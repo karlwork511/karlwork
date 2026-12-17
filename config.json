@@ -2,11 +2,11 @@
   {
     "id": "remote-area-fee",
     "name": "偏远地区收费 / 提包单优化",
-    "desc": "PRD v1.30；覆盖偏远地区费规则、订单费用快照、Web/H5 线路详情与运费明细，以及后台提包单重量与费用。",
+    "desc": "验收标准 v1.4；覆盖偏远地区费规则、订单费用结果、Web/H5 线路详情与运费明细，以及后台提包单重量与费用。",
     "docs": [
       {
-        "name": "需求文档 PRD v1.30（在线版）",
-        "file": "docs/prd-v1-30-202612150925.html",
+        "name": "飞书偏远地区费验收标准 v1.4",
+        "file": "https://zcn9mbpydspc.feishu.cn/docx/NuzadjVWkolCP6xHGOucTf11nxg",
         "icon": "📄"
       },
       {
