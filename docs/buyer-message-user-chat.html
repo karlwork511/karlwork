@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用户端商品会话 DEMO</title>
+<style>
+:root{--brand:#2563eb;--brand-soft:#eff4ff;--ink:#1f2937;--ink2:#4b5563;--ink3:#9ca3af;--line:#e5e7eb;--bg:#f5f7fa;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;}
+.demo-bar{position:sticky;top:0;z-index:50;background:#111827;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.demo-bar .db-title{font-weight:600;margin-right:8px;font-size:13px;}
+.demo-btn{border:1px solid #374151;background:#1f2937;color:#d1d5db;border-radius:14px;padding:5px 14px;font-size:12px;cursor:pointer;}
+.demo-btn.on{background:var(--brand);border-color:var(--brand);color:#fff;}
+.stage{padding:20px;}
+.btn{height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:13px;cursor:pointer;}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+.btn.attach{flex:0 0 auto;}
+.phone{width:320px;height:667px;margin:0 auto;border:8px solid #111827;border-radius:30px;background:#fff;overflow:hidden;display:flex;flex-direction:column;}
+.phone-status{flex:0 0 auto;padding:8px 14px;font-size:12px;color:var(--ink2);display:flex;justify-content:space-between;}
+.phone-body{flex:1;overflow-y:auto;padding:0 14px 12px;}
+.product-sum{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px;}
+.pic{width:44px;height:44px;border-radius:6px;background:#eef2f7;flex:0 0 44px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink3);}
+.b-row{display:flex;margin:10px 0;}
+.b{max-width:72%;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.55;}
+.b.buyer{margin-right:auto;background:#f3f4f6;}
+.b.user{margin-left:auto;background:var(--brand-soft);}
+.b .meta{font-size:11px;color:var(--ink3);margin-bottom:3px;}
+.b-img{width:120px;height:120px;border-radius:8px;background:#eef2f7;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink3);}
+.composer{flex:0 0 auto;border-top:1px solid var(--line);padding:10px 14px;}
+.chat-input{display:flex;gap:8px;align-items:center;}
+.chat-input .btn{flex:0 0 auto;white-space:nowrap;}
+.chat-input input{flex:1;min-width:0;border:1px solid var(--line);border-radius:16px;padding:8px 12px;font-size:13px;font-family:inherit;}
+.composer.disabled .chat-input input{background:#f3f4f6;color:var(--ink3);}
+.end-note{font-size:12px;color:var(--ink3);text-align:center;padding:8px 0;}
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <span class="db-title">用户端 · 商品会话 DEMO</span>
+  <button class="demo-btn on" data-state="reply">可回复态</button>
+  <button class="demo-btn" data-state="ended">归档只读态</button>
+</div>
+<div class="stage">
+  <div class="phone">
+    <div class="phone-status"><span>‹ 返回</span><span>订单详情</span></div>
+    <div class="phone-body">
+      <div class="product-sum">
+        <div class="pic">商品图</div>
+        <div><div style="font-size:13px;font-weight:600;">毛绒挂件 · 手办</div><div style="font-size:12px;color:var(--ink2);margin-top:2px;">1 件 × ¥180.37</div></div>
+      </div>
+      <div class="b-row"><div class="b buyer"><div class="meta">买手 · 15:17</div>原款已无货，为您找到相似款毛绒挂件 B 款（¥165.00），是否按此款采购？<br><span style="color:#3370ff;">查看替代款详情 →</span></div></div>
+      <div class="b-row"><div class="b user"><div class="meta">我 · 15:18</div>可以，按替代款下单。</div></div>
+      <div class="b-row"><div class="b user"><div class="meta">我 · 15:20</div><div class="b-img">规格图</div></div></div>
+    </div>
+
+    <div id="endedNote" class="hidden"><div class="end-note">沟通已结束</div></div>
+    <div class="composer" id="composer">
+      <div class="chat-input">
+        <button class="btn attach" id="attachBtn">图片</button>
+        <input type="text" id="replyInput" placeholder="回复买手…">
+        <button class="btn primary" id="sendBtn">发送</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var endedNote = document.getElementById('endedNote');
+var composer = document.getElementById('composer');
+var input = document.getElementById('replyInput');
+var sendBtn = document.getElementById('sendBtn');
+var attachBtn = document.getElementById('attachBtn');
+var phoneBody = document.querySelector('.phone-body');
+function render(state){
+  var ended = (state === 'ended');
+  endedNote.classList.toggle('hidden', !ended);
+  composer.classList.toggle('disabled', ended);
+  input.disabled = ended;
+  input.placeholder = ended ? '会话已结束，不可回复' : '回复买手…';
+  sendBtn.classList.toggle('hidden', ended);
+  attachBtn.classList.toggle('hidden', ended);
+}
+attachBtn.addEventListener('click', function(){
+  if(composer.classList.contains('disabled')){ return; }
+  var row = document.createElement('div');
+  row.className = 'b-row';
+  row.innerHTML = '<div class="b user"><div class="meta">我 · 现在</div><div class="b-img">图片</div></div>';
+  phoneBody.appendChild(row);
+  phoneBody.scrollTop = phoneBody.scrollHeight;
+});
+document.querySelectorAll('.demo-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.demo-btn').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    render(btn.dataset.state);
+  });
+});
+render('reply');
+</script>
+</body>
+</html>
