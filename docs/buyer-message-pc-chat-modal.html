@@ -272,8 +272,19 @@
   .biz-head .t{font-size:14px;font-weight:600;}
   .biz-head .sub{font-size:12px;color:var(--ink-3);}
   .biz-head .x{margin-left:auto;border:0;background:none;font-size:20px;line-height:1;color:var(--ink-3);cursor:pointer;padding:2px 6px;}
-  .biz-goods{display:flex;gap:10px;align-items:center;padding:10px 16px;background:#fafbfc;border-bottom:1px solid var(--line);}
-  .biz-goods .g{font-size:12px;color:var(--ink-2);}
+  .chat-goods{display:flex;gap:10px;align-items:center;padding:12px 44px 12px 16px;border-bottom:1px solid var(--line);background:#fff;}
+  .chat-goods .cg-main{flex:1;min-width:0;}
+  .chat-goods .gname{font-size:13px;color:var(--ink);line-height:1.45;}
+  .chat-goods .gspec{font-size:12px;color:var(--ink-3);margin-top:3px;}
+  .chat-goods .tag{align-self:flex-start;margin-top:2px;}
+  .closed-bar{display:none;align-items:center;gap:6px;padding:8px 10px;margin-bottom:8px;background:#f7f8fa;border:1px solid var(--line);border-radius:6px;font-size:12px;color:var(--ink-2);line-height:1.5;}
+  .biz-modal.closed .closed-bar{display:flex;}
+  .biz-modal.closed .chat-input textarea{background:#f3f4f6;color:var(--ink-3);cursor:not-allowed;}
+  .biz-modal.closed .chat-input .btn.primary{background:#e5e7eb;border-color:#e5e7eb;color:#9ca3af;cursor:not-allowed;}
+  .biz-modal.closed .chat-ops .img{color:#c7cbd1;}
+  .demo-switch{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:12px;color:var(--ink-2);}
+  .demo-switch button{height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:12px;cursor:pointer;font-family:inherit;}
+  .demo-switch button.on{background:var(--brand);border-color:var(--brand);color:#fff;}
   .chat{flex:1;overflow:auto;padding:16px 16px 6px;background:#fbfcfd;}
   .notice{text-align:center;font-size:11px;color:var(--ink-3);margin:2px 0 16px;}
   .msg{display:flex;gap:8px;margin-bottom:14px;}
@@ -335,7 +346,7 @@
 
         <div class="todo-bar">
           <span class="ic">!</span>
-          <span class="txt">您有 <b>3</b> 笔待处理订单（2 笔待回复留言、2 笔待补款，其中 1 笔同时存在）</span>
+          <span class="txt">您有 <b>3</b> 笔待处理订单</span>
           <span class="link">查看 ›</span>
         </div>
 
@@ -365,18 +376,27 @@
         </div>
 
         <div class="biz-mask open" id="chatMask">
+          <div class="demo-switch" style="position:fixed;left:16px;top:62px;z-index:120;margin:0;background:#fff;border:1px solid var(--line);border-radius:18px;padding:6px 10px;box-shadow:0 4px 14px rgba(15,23,42,.14);">
+            <span>沟通状态</span>
+            <button class="on" data-state="open">买手沟通中</button>
+            <button data-state="closed">买手已关闭</button>
+          </div>
           <div class="biz-modal" id="anno-2">
-            <div class="biz-head" id="anno-5">
+            <div class="biz-head" id="anno-6">
               <span class="t">买手留言</span>
-              <span class="sub">订单 FFGJCJ261278261 · 日式简约陶瓷马克杯</span>
+              <span class="sub">订单 FFGJCJ261278261</span>
               <button class="x" data-close-chat="1">×</button>
             </div>
-            <div class="biz-goods">
-              <div class="pic" style="width:36px;height:36px;flex:0 0 36px;">图</div>
-              <span class="g">商品补款 · 买手已垫付差价，需补 US$0.13 后才能继续采购</span>
+            <div class="chat-goods" id="anno-3">
+              <div class="pic">商品图</div>
+              <div class="cg-main">
+                <div class="gname">日式简约陶瓷马克杯 办公室水杯 350ml</div>
+                <div class="gspec">颜色：奶白 / 容量：350ml</div>
+                <div class="gspec">数量 ×1 · 单价 US$1.86</div>
+              </div>
+              <span class="tag">采购中</span>
             </div>
-            <div class="chat" id="anno-3">
-              <div class="notice">以下是该商品的全部留言，仅本人与买手可见</div>
+            <div class="chat" id="anno-4">
               <div class="msg">
                 <div class="ava">买</div>
                 <div class="wrap"><div class="meta">买手 · 12-20 14:20</div><div class="bub">您好，这款奶白色 350ml 卖家涨价了 0.13 美元，需要您补一下差价我才能下单，补款后我马上安排采购。</div></div>
@@ -394,9 +414,10 @@
                 <div class="wrap"><div class="meta">我 · 12-20 14:40</div><div class="bub">好的，麻烦帮我盯一下物流，谢谢。</div></div>
               </div>
             </div>
-            <div class="chat-input" id="anno-4">
+            <div class="chat-input" id="anno-5">
+              <div class="closed-bar">买手已关闭本次沟通，无法继续回复；如需帮助请联系客服</div>
               <textarea placeholder="回复买手，支持文字与图片…"></textarea>
-              <div class="chat-ops"><span>＋ 图片</span><span>快捷回复</span><span class="send"><button class="btn primary small">发送</button></span></div>
+              <div class="chat-ops"><span class="img">＋ 图片</span><span class="send"><button class="btn primary small">发送</button></span></div>
             </div>
           </div>
         </div>
@@ -457,8 +478,8 @@
       "showMarker": false,
       "type": "overview",
       "detail": {
-        "feature": "PC 网页版把 APP 的商品留言独立页改成弹窗：用户不离开订单列表或详情即可完成查看与回复，避免 PC 上多页面来回跳转丢上下文。",
-        "business": "可从订单列表的「买手有新留言」条、订单详情的「展开留言」入口打开；弹窗内容与 APP 商品留言页一一对应（商品上下文、全部留言、回复输入），仅承载形态不同。已读只隐藏红点，是否待回复仍由「用户是否已回复」决定。",
+        "feature": "PC 网页版把 APP 的商品留言独立页改成弹窗：用户不离开订单列表或详情即可完成查看与回复，避免 PC 上多页面来回跳转丢上下文。页面左上角的「沟通状态」演示开关用于切换「买手沟通中 / 买手已关闭」两种状态，交付给开发时只保留真实状态，不保留该开关。",
+        "business": "可从订单列表的「买手有新留言」条、订单详情的「查看」入口打开；弹窗内的商品卡、消息流、回复区与 APP 商品留言页一一对应，仅承载形态不同。已读只隐藏红点，是否待回复仍由「用户是否已回复」决定。",
         "state": "同一时刻只允许存在一个留言弹窗；关闭后列表或详情保持原来的滚动位置与筛选条件。"
       }
     },
@@ -471,7 +492,7 @@
       "type": "area",
       "detail": {
         "feature": "留言会话的承载容器，宽高按内容自适应并限制最大高度，超出时消息区内部滚动，弹窗本身不撑高页面。",
-        "display": "结构自上而下为标题区、商品上下文条、消息流、回复区；遮罩半透明，弹窗居中，四周留安全边距。",
+        "display": "结构自上而下为标题区（买手留言 + 订单号）、商品卡、消息流、回复区；遮罩半透明，弹窗居中，四周留安全边距。",
         "interaction": "点击遮罩空白处、右上角关闭按钮或按 Esc 关闭；关闭后焦点回到打开它的入口元素，避免键盘用户迷失。",
         "business": "弹窗打开时禁止背景页面滚动，防止误操作列表；同一商品多次打开复用同一弹窗实例，不叠加多层。",
         "exception": "窗口宽度不足以容纳弹窗时按可用宽度收缩，最小不低于可读宽度，消息气泡随之折行，不出现横向滚动。"
@@ -479,47 +500,62 @@
     },
     {
       "id": 3,
+      "title": "商品卡",
+      "summary": "留言顶部固定展示本次沟通对应的商品",
+      "target": "#anno-3",
+      "showMarker": true,
+      "type": "field",
+      "detail": {
+        "feature": "让用户明确知道正在和买手沟通哪一件商品，避免同一订单多商品时串台。",
+        "display": "固定展示商品图、商品名、规格（颜色、容量等）、数量与单价，右侧展示该商品当前的订单状态标签（采购中、已采购等）。信息只读，不提供跳转或下单入口。",
+        "business": "商品卡与当前会话强绑定，一个商品一个会话；同一订单多次留言共用同一张商品卡，不重复堆叠。",
+        "exception": "商品图缺失时展示占位图；商品已下架时商品名后标注「已下架」，仍可查看历史留言。"
+      }
+    },
+    {
+      "id": 4,
       "title": "消息流",
       "summary": "买手与本人左右分列，按时间正序，打开定位最新",
-      "target": "#anno-3",
+      "target": "#anno-4",
       "showMarker": true,
       "type": "state",
       "detail": {
         "feature": "展示该商品的完整留言记录，是用户理解买手诉求、判断是否回复的主要依据。",
-        "display": "按时间正序排列，买手消息靠左、本人消息靠右，每条带发送方与时间；顶部一句话提示会话可见范围；历史较长时分页加载更早消息。",
+        "display": "按时间正序排列，买手消息靠左、本人消息靠右，每条带发送方与时间；不再额外插入说明性提示条。历史较长时分页加载更早消息。",
         "interaction": "打开时自动滚动到最新一条；上滑到顶部触发加载更早消息；点击图片消息可放大查看原图。",
         "state": "买手新发消息在会话内为普通消息，不额外插入「未读分隔线」或高亮，未读只通过入口处的红点表达。",
         "exception": "无历史消息时展示空态文案；加载失败展示重试；消息中的商品或补款引用失效时只展示文字，不做跳转。"
       }
     },
     {
-      "id": 4,
-      "title": "回复区",
-      "summary": "文字 + 图片回复，空内容不可发送",
-      "target": "#anno-4",
+      "id": 5,
+      "title": "回复区与关闭沟通状态",
+      "summary": "买手关闭沟通后输入框禁用、发送按钮不可用",
+      "target": "#anno-5",
       "showMarker": true,
       "type": "interaction",
       "detail": {
-        "feature": "用户在该商品会话内回复买手，回复后该订单的待回复留言标记解除。",
-        "display": "多行输入框、图片入口、快捷回复入口与发送按钮；输入框默认空，展示引导文案。",
-        "interaction": "输入非空时发送按钮可用，点击后消息即时上屏、输入框清空、会话滚动到最新；回复成功后入口处的红点与待办提示同步更新。",
-        "business": "回复即视为已回应该条留言，订单从「待用户回复」中移出；回复内容与 APP 端一致，不做端内二次编辑。",
-        "copywriting": "发送失败提示「发送失败，请重试」，不暴露技术信息；内容为空或仅空格时不发送并给出轻提示。",
-        "exception": "网络异常时保留输入内容并允许重发；连续点击发送按一次处理，避免重复消息。"
+        "feature": "用户在该商品会话内回复买手，回复后该订单的待回复留言标记解除；买手主动关闭沟通后，回复入口转为只读提示。",
+        "display": "多行输入框、图片入口与发送按钮；未关闭时输入框可编辑，关闭后输入框置灰、图片入口不可点、发送按钮置灰，并在输入框上方展示「买手已关闭本次沟通，无法继续回复；如需帮助请联系客服」。",
+        "interaction": "输入非空时发送按钮可用，点击后消息即时上屏、输入框清空、会话滚动到最新；回复成功后入口处的红点与待办提示同步更新。关闭状态下点击输入框或发送均无响应，不弹错误提示，仅保留提示文案与客服入口。",
+        "business": "关闭由买手在后台发起，关闭后用户端不可再发言，历史消息与商品卡仍完整可见；关闭同时把该会话从「待用户回复」中移出，列表的待处理笔数相应减少，且不展示红点。用户如需继续沟通，走客服渠道重新开启，页面不提供自行解除关闭的按钮。",
+        "state": "打开弹窗时按最新状态渲染：沟通中为可输入，已关闭为只读；用户在另一端（APP）回复后，PC 重新打开弹窗即同步为已回复状态。",
+        "copywriting": "关闭提示统一为「买手已关闭本次沟通，无法继续回复；如需帮助请联系客服」；发送失败提示「发送失败，请重试」，不暴露技术信息；内容为空或仅空格时不发送并给出轻提示。",
+        "exception": "会话打开期间买手关闭沟通，用户再点发送时提示「买手已关闭本次沟通」并把回复区切换为只读；网络异常时保留输入内容并允许重发；连续点击发送按一次处理。"
       }
     },
     {
-      "id": 5,
-      "title": "标题与商品上下文",
-      "summary": "说明这是哪笔订单、哪个商品的留言",
-      "target": "#anno-5",
+      "id": 6,
+      "title": "标题与订单号",
+      "summary": "说明这是哪一笔订单的留言",
+      "target": "#anno-6",
       "showMarker": true,
       "type": "field",
       "detail": {
-        "feature": "让用户在弹窗内确认当前沟通对象，避免在多个待办订单之间串台。",
-        "display": "标题固定为「买手留言」，副标题为订单号与商品名；下方商品上下文条展示该会话的触发原因（商品补款 / 运费补款 / 普通留言）与关键金额。",
-        "business": "上下文条信息只读，不提供补款或确认操作，需回到订单行处理；一个商品一个会话，不同商品不合并。",
-        "exception": "商品已下架或订单已关闭时，上下文条标注当前状态，仍允许查看历史与补充说明。"
+        "feature": "让用户在弹窗内确认当前沟通所属订单，避免多笔待办订单之间串台。",
+        "display": "标题固定为「买手留言」，副标题只展示订单号；商品信息统一由下方商品卡承载，不在标题里重复商品名。",
+        "business": "订单号只读，不可跳转；一个订单可包含多个商品的会话，切换商品时订单号不变。",
+        "exception": "订单已关闭时副标题追加「订单已关闭」，仍允许查看历史留言。"
       }
     }
   ]
@@ -921,6 +957,25 @@
   boot();
 })();
 </script>
-<script>document.getElementById('chatMask').classList.add('open');</script>
+<script>
+(function(){
+  var mask = document.getElementById('chatMask');
+  var modal = mask.querySelector('.biz-modal');
+  var ta = modal.querySelector('textarea');
+  mask.classList.add('open');
+  document.querySelectorAll('[data-close-chat]').forEach(function(el){
+    el.addEventListener('click', function(){ mask.classList.remove('open'); });
+  });
+  document.querySelectorAll('[data-state]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var closed = btn.getAttribute('data-state') === 'closed';
+      modal.classList.toggle('closed', closed);
+      ta.disabled = closed;
+      ta.placeholder = closed ? '买手已关闭本次沟通，无法继续回复' : '回复买手，支持文字与图片…';
+      document.querySelectorAll('[data-state]').forEach(function(b){ b.classList.toggle('on', b === btn); });
+    });
+  });
+})();
+</script>
 </body>
 </html>
