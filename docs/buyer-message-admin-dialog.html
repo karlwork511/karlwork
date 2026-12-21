@@ -95,9 +95,10 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
         <span class="chip todo">用户已回复 <b>8</b></span>
         <span class="chip paid">已补款待采购 <b>3</b></span>
       </div>
+      <div style="font-size:11px;color:var(--ink3);margin:-4px 0 10px;">口径：红点 = 对方未读；已读只隐藏红点，不取消待办；「待用户回复」包含用户已读未回复；不展示未读数量。</div>
       <div class="filters">
         <div class="fg"><span>采购状态</span><select><option>请选择</option><option>采购中</option><option>待入库</option></select></div>
-        <div class="fg"><span>留言状态</span><select><option>全部</option><option>用户已回复待我处理</option><option>买手已留言待用户</option></select></div>
+        <div class="fg"><span>留言状态</span><select><option>全部</option><option>用户已回复待我处理</option><option>买手已留言待用户（含已读未回复）</option></select></div>
         <div class="fg"><span>补款状态</span><select><option>全部</option><option>待补款</option><option>已补款</option></select></div>
         <div class="fg"><span>订单号</span><input placeholder="输入订单号"></div>
         <button class="btn">重置</button>
@@ -120,7 +121,13 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
           </tr>
           <tr data-status="waiting">
             <td>用户：M829157153（EagleRep）<br>商品：logo 套装 裤子 S 数量 1</td>
-            <td><span class="tag orange">采购中</span> <span class="tag blue">待用户回复</span></td>
+            <td><span class="tag orange">采购中</span> <span class="tag blue">待用户回复</span> <span class="dot-red" title="用户未读"></span></td>
+            <td>—</td>
+            <td><span class="link-btn">查看详情</span><span class="link-btn" onclick="openModal()">沟通</span></td>
+          </tr>
+          <tr data-status="waiting">
+            <td>用户：M829401122（shop_tata）<br>商品：Meow 喵次元 亚克力立牌</td>
+            <td><span class="tag orange">采购中</span> <span class="tag blue">待用户回复</span><br><span style="font-size:11px;color:var(--ink3);">用户已读 · 未回复（红点已隐藏，仍在待用户回复）</span></td>
             <td>—</td>
             <td><span class="link-btn">查看详情</span><span class="link-btn" onclick="openModal()">沟通</span></td>
           </tr>
