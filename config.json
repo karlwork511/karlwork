@@ -1,5 +1,54 @@
 [
   {
+    "id": "buyer-message-interaction",
+    "name": "买手留言交互优化",
+    "desc": "PRD v1.3；覆盖商品级买手—用户留言会话、5 类留言类型与预制话术、一键翻译（所见即所发）、图片双向发送、站内信/邮件通知、后台采购单待办筛选与用户端待处理订单内联筛选。",
+    "docs": [
+      {
+        "name": "买手留言交互优化 PRD v1.3（飞书）",
+        "file": "https://my.feishu.cn/docx/WeBPdrN8Ho5ypTxdvb6cfqDb6Tf",
+        "icon": "📄"
+      },
+      {
+        "name": "买手留言交互优化 · 验收标注表（飞书）",
+        "file": "https://my.feishu.cn/sheets/W3l9sloW3hreQKtah2sc16uv6vh",
+        "icon": "✅"
+      }
+    ],
+    "groups": [
+      {
+        "title": "店长后台",
+        "pages": [
+          {
+            "name": "采购单与客户沟通弹窗",
+            "file": "docs/buyer-message-admin-dialog.html",
+            "icon": "🗂️"
+          }
+        ]
+      },
+      {
+        "title": "APP用户端",
+        "pages": [
+          {
+            "name": "订单列表（待处理内联筛选）",
+            "file": "docs/buyer-message-user-order-list.html",
+            "icon": "📱"
+          },
+          {
+            "name": "订单详情（留言入口状态）",
+            "file": "docs/buyer-message-user-order-detail.html",
+            "icon": "📋"
+          },
+          {
+            "name": "商品留言会话",
+            "file": "docs/buyer-message-user-chat.html",
+            "icon": "💬"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "remote-area-fee",
     "name": "偏远地区收费 / 提包单优化",
     "desc": "PRD v1.34＋验收标准 v1.4；覆盖偏远地区费规则、订单费用结果、Web/H5 线路详情与运费明细，以及后台提包单重量与费用。",
