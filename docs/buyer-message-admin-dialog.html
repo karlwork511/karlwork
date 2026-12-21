@@ -65,6 +65,7 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
 .b .meta{font-size:11px;color:var(--ink3);margin-bottom:3px;}
 .compose{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;}
 .compose-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;}
+.compose-ops{margin-left:auto;display:flex;gap:8px;align-items:center;}
 .compose textarea{width:100%;border:1px solid var(--line);border-radius:6px;min-height:56px;padding:8px;font-family:inherit;font-size:13px;resize:vertical;}
 .thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
 .thumb{width:56px;height:56px;border:1px solid var(--line);border-radius:6px;background:#eef2f7;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink3);}
@@ -83,7 +84,7 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
 <div class="stage">
   <div class="admin">
     <div class="side">
-      <div class="s-item on">客户沟通</div>
+      <div class="s-item on">客户留言</div>
       <div class="s-item">我的采购单</div>
       <div class="s-item">订单中心</div>
     </div>
@@ -111,25 +112,25 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
             <td>用户：M829103450（ayh_hu）<br>商品：海柔缤纷抽纸 3 层 100 抽 1 包</td>
             <td><span class="tag orange">采购中</span> <span class="tag red2">用户已回复</span><br>用户语种：简体中文</td>
             <td>用户：测试留言内容</td>
-            <td><span class="link-btn">查看详情</span><span class="link-btn" onclick="openModal()">沟通<span class="dot-red"></span></span></td>
+            <td><span class="link-btn">查看详情</span><span class="link-btn" onclick="openModal()">留言<span class="dot-red"></span></span></td>
           </tr>
           <tr data-status="replied paid">
             <td>用户：M82974378（shopbluebunnystore）<br>商品：Meow 喵次元 正版 BearPanda 毛绒挂件</td>
             <td><span class="tag green">待入库</span> <span class="tag red2">用户已回复</span> <span class="tag green">已补款</span></td>
             <td>I understand that she might have slight damages</td>
-            <td><span class="link-btn">去采购</span><span class="link-btn" onclick="openModal()">沟通</span></td>
+            <td><span class="link-btn">去采购</span><span class="link-btn" onclick="openModal()">留言</span></td>
           </tr>
           <tr data-status="waiting">
             <td>用户：M829157153（EagleRep）<br>商品：logo 套装 裤子 S 数量 1</td>
             <td><span class="tag orange">采购中</span> <span class="tag blue">待用户回复</span> <span class="dot-red" title="用户未读"></span></td>
             <td>—</td>
-            <td><span class="link-btn">查看详情</span><span class="link-btn" onclick="openModal()">沟通</span></td>
+            <td><span class="link-btn">查看详情</span><span class="link-btn" onclick="openModal()">留言</span></td>
           </tr>
           <tr data-status="waiting">
             <td>用户：M829401122（shop_tata）<br>商品：Meow 喵次元 亚克力立牌</td>
             <td><span class="tag orange">采购中</span> <span class="tag blue">待用户回复</span><br><span style="font-size:11px;color:var(--ink3);">用户已读 · 未回复（红点已隐藏，仍在待用户回复）</span></td>
             <td>—</td>
-            <td><span class="link-btn">查看详情</span><span class="link-btn" onclick="openModal()">沟通</span></td>
+            <td><span class="link-btn">查看详情</span><span class="link-btn" onclick="openModal()">留言</span></td>
           </tr>
         </tbody>
       </table>
@@ -139,9 +140,9 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
 
 <div class="modal-mask" id="modalMask">
   <div class="modal">
-    <div class="modal-head"><span>客户沟通</span><button class="x" onclick="closeModal()">×</button></div>
+    <div class="modal-head"><span>客户留言</span><button class="x" onclick="closeModal()">×</button></div>
     <div class="modal-body">
-      <div class="lang-row"><span>用户语言：<b>俄语</b></span><span>国家 / 地区：俄罗斯</span><span>会话类型：商品级</span></div>
+      <div class="lang-row"><span>用户语言：<b>俄语</b></span><span>国家 / 地区：俄罗斯</span><span>留言类型：商品级</span></div>
       <div class="product-sum">
         <div class="pic">商品图</div>
         <div><div style="font-size:13px;font-weight:600;">【Meow】正版 BearPanda 毛绒挂件 · 手办</div><div style="font-size:12px;color:var(--ink2);margin-top:2px;">规格：1 个　单价 ¥180.37</div></div>
@@ -161,6 +162,10 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
           <button class="btn">附图</button>
           <button class="btn">一键翻译</button>
           <span class="paste-hint">支持直接粘贴图片（Ctrl+V）；最多 3 张，单张 ≤5MB</span>
+          <span class="compose-ops">
+            <button class="btn">关闭留言</button>
+            <button class="btn primary">发送</button>
+          </span>
         </div>
         <div class="paste-hint">点击「一键翻译」后译文直接替换输入框内容，所见即所发，可再编辑后发送。</div>
       </div>
