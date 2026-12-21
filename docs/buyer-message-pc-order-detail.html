@@ -355,15 +355,6 @@
               <button class="btn primary">去补款</button>
             </div>
 
-            <div class="card" id="anno-2">
-              <div class="card-head">
-                <span>买手留言</span>
-                <span class="dot" style="margin-left:2px;"></span>
-                <span style="font-size:12px;font-weight:400;color:#b45309;">买手等待您的回复</span>
-                <span class="r" data-open-chat="1">查看</span>
-              </div>
-            </div>
-
             <div class="card">
               <div class="card-head"><span>商品信息</span></div>
               <div class="card-body">
@@ -377,6 +368,15 @@
                   <div class="col">×1</div>
                   <div class="col price">US$1.86</div>
                 </div>
+              </div>
+            </div>
+
+            <div class="card" id="anno-2">
+              <div class="card-head">
+                <span>买手留言</span>
+                <span class="dot" style="margin-left:2px;"></span>
+                <span style="font-size:12px;font-weight:400;color:#b45309;">买手等待您的回复</span>
+                <span class="r" data-open-chat="1">查看</span>
               </div>
             </div>
 
@@ -411,9 +411,14 @@
               <span class="sub">订单 FFGJCJ261278261</span>
               <button class="x" data-close-chat="1">×</button>
             </div>
-            <div class="biz-goods">
-              <div class="pic" style="width:36px;height:36px;flex:0 0 36px;">图</div>
-              <span class="g">商品补款 · 需补 US$0.13</span>
+            <div class="chat-goods">
+              <div class="pic">商品图</div>
+              <div class="cg-main">
+                <div class="gname">日式简约陶瓷马克杯 办公室水杯 350ml</div>
+                <div class="gspec">颜色：奶白 / 容量：350ml</div>
+                <div class="gspec">数量 ×1 · 单价 US$1.86</div>
+              </div>
+              <span class="tag">采购中</span>
             </div>
             <div class="chat">
               <div class="msg">
@@ -500,12 +505,12 @@
     {
       "id": 2,
       "title": "买手留言卡片",
-      "summary": "未读带红点、默认展示最近两条，展开走弹窗",
+      "summary": "位于商品信息下方，窄条形态，查看走弹窗",
       "target": "#anno-2",
       "showMarker": true,
       "type": "state",
       "detail": {
-        "feature": "在详情页给留言一个独立且可预期的位置，解决当前 PC 端「买手留言 / 展开留言」卡片既无红点、也看不出有没有待回复的问题。",
+        "feature": "留言卡固定在「商品信息」区块下方，先看商品再看留言，位置固定且可预期，解决当前 PC 端「买手留言 / 展开留言」卡片既无红点、也看不出有没有待回复的问题。",
         "display": "卡片为窄条：左侧标题「买手留言」、未读红点（有未读时出现）与「买手等待您的回复」提示文案，右侧只有「查看」入口；卡片内不展开任何消息内容，全部留言在弹窗中查看。",
         "interaction": "点击「查看」在当前页弹出留言弹窗，弹窗内可查看全部历史并回复；关闭弹窗回到详情页原位置。",
         "state": "未读时标题旁有红点；用户已读后红点消失但仍显示「买手等待您的回复」；用户回复后提示文案消失，卡片仅剩「买手留言 · 查看」。买手关闭沟通后提示改为「买手已关闭本次沟通」。",
