@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用户端订单详情 DEMO</title>
+<style>
+:root{--brand:#2563eb;--brand-soft:#eff4ff;--ink:#1f2937;--ink2:#4b5563;--ink3:#9ca3af;--line:#e5e7eb;--bg:#f5f7fa;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;}
+.demo-bar{position:sticky;top:0;z-index:50;background:#111827;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.demo-bar .db-title{font-weight:600;margin-right:8px;font-size:13px;}
+.demo-btn{border:1px solid #374151;background:#1f2937;color:#d1d5db;border-radius:14px;padding:5px 14px;font-size:12px;cursor:pointer;}
+.demo-btn.on{background:var(--brand);border-color:var(--brand);color:#fff;}
+.stage{padding:20px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid;}
+.tag.green{border-color:#d1fae5;background:#ecfdf5;color:#047857;}
+.tag.orange{border-color:#fde68a;background:#fffbeb;color:#b45309;}
+.tag.blue{border-color:#bfdbfe;background:#eff6ff;color:#2563eb;}
+.tag.gray{border-color:#e5e7eb;background:#f3f4f6;color:#4b5563;}
+.tag.red2{border-color:#fecaca;background:#fef2f2;color:#b91c1c;}
+.dot-red{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;}
+.link-btn{color:#3370ff;font-size:12px;margin-right:8px;cursor:pointer;}
+.btn{height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:13px;cursor:pointer;}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+.phone{width:320px;height:667px;margin:0 auto;border:8px solid #111827;border-radius:30px;background:#fff;overflow:hidden;display:flex;flex-direction:column;}
+.phone-status{flex:0 0 auto;padding:8px 14px;font-size:12px;color:var(--ink2);display:flex;justify-content:space-between;}
+.phone-body{flex:1;overflow-y:auto;padding:0 14px 16px;}
+.hidden{display:none !important;}
+
+.d-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;}
+.d-card .d-title{font-size:14px;font-weight:600;margin-bottom:10px;}
+.d-goods{display:flex;gap:10px;}
+.d-goods .pic{width:56px;height:56px;flex:0 0 56px;}
+.d-line{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin:6px 0;gap:10px;}
+.d-line .k{color:var(--ink3);flex:0 0 auto;}
+.msg-entry-btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;font-family:inherit;}
+.msg-entry-btn:hover{background:#f8fafc;}
+.msg-entry-btn.disabled{background:#f3f4f6;color:var(--ink3);border-color:var(--line);cursor:default;}
+.msg-entry-btn.disabled:hover{background:#f3f4f6;}
+.entry-right{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);font-weight:400;}
+.bottom-bar{flex:0 0 auto;padding:10px 14px;border-top:1px solid var(--line);background:#fff;}
+.logistics{height:40px;border-radius:20px;background:var(--brand);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <span class="db-title">用户端 · 订单详情 DEMO</span>
+  <button class="demo-btn on" data-state="unread">未读</button>
+  <button class="demo-btn" data-state="read">已读</button>
+  <button class="demo-btn" data-state="ended">已完结</button>
+</div>
+<div class="stage">
+  <div class="phone">
+    <div class="phone-status"><span>‹ 返回</span><span>订单详情</span></div>
+    <div class="phone-body">
+      <div class="d-card">
+        <div class="d-title">商品资讯</div>
+        <div class="d-goods">
+          <div class="pic">商品图</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;line-height:1.4;">圣诞主题香薰蜡烛造型圣诞老人圣诞树…</div>
+            <div style="font-size:12px;color:var(--ink2);margin-top:4px;">规格：香味：北国雪松</div>
+            <div style="font-size:12px;color:var(--brand);margin-top:4px;">¥6.77 <span style="color:var(--ink3);">×1</span></div>
+          </div>
+        </div>
+        <div class="d-line"><span class="k">商品备注</span><span>测试</span></div>
+        <div class="d-line"><span class="k">商品编码</span><span>OD261265889001 复制</span></div>
+      </div>
+
+      <div class="d-card">
+        <button class="msg-entry-btn" id="entryBtn">
+          <span id="entryLabel">买手留言</span>
+          <span class="entry-right" id="entryRight"></span>
+        </button>
+      </div>
+
+      <div class="d-card">
+        <div class="d-title">费用明细</div>
+        <div class="d-line"><span class="k">商品金额</span><span>共 1 件 ¥6.77</span></div>
+        <div class="d-line"><span class="k">国内运费</span><span>¥0.00</span></div>
+        <div class="d-line"><span class="k">服务费</span><span>¥0.00</span></div>
+        <div class="d-line" style="border-top:1px dashed var(--line);padding-top:8px;"><span>订单实付</span><span style="color:var(--brand);font-weight:600;">¥6.77</span></div>
+      </div>
+
+      <div class="d-card">
+        <div class="d-title">订单信息</div>
+        <div class="d-line"><span class="k">订单编号</span><span>FFGICJ261265889 复制</span></div>
+        <div class="d-line"><span class="k">订单状态</span><span>已入库</span></div>
+        <div class="d-line"><span class="k">平台 · 店铺</span><span>淘宝 · 起航香薰蜡烛</span></div>
+        <div class="d-line"><span class="k">所在仓库</span><span>深圳仓</span></div>
+      </div>
+    </div>
+    <div class="bottom-bar"><div class="logistics">查看物流</div></div>
+  </div>
+</div>
+
+<script>
+var btn = document.getElementById('entryBtn');
+var label = document.getElementById('entryLabel');
+var right = document.getElementById('entryRight');
+var states = {
+  unread: {label:'买手留言', right:'<span class="dot-red"></span>未读 1 <span style="color:var(--ink3);">›</span>', disabled:false},
+  read:   {label:'买手留言', right:'查看 <span style="color:var(--ink3);">›</span>', disabled:false},
+  ended:  {label:'买手留言', right:'已完结 <span style="color:var(--ink3);">›</span>', disabled:true}
+};
+function render(state){
+  var s = states[state];
+  label.textContent = s.label;
+  right.innerHTML = s.right;
+  btn.classList.toggle('disabled', s.disabled);
+}
+document.querySelectorAll('.demo-btn').forEach(function(btn2){
+  btn2.addEventListener('click', function(){
+    document.querySelectorAll('.demo-btn').forEach(function(b){b.classList.remove('on');});
+    btn2.classList.add('on');
+    render(btn2.dataset.state);
+  });
+});
+render('unread');
+</script>
+</body>
+</html>
