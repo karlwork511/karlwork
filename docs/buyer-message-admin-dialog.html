@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>买手后台 DEMO</title>
+<style>
+:root{--brand:#2563eb;--brand-soft:#eff4ff;--ink:#1f2937;--ink2:#4b5563;--ink3:#9ca3af;--line:#e5e7eb;--bg:#f5f7fa;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;}
+.demo-bar{position:sticky;top:0;z-index:50;background:#111827;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.demo-bar .db-title{font-weight:600;margin-right:8px;font-size:13px;}
+.demo-btn{border:1px solid #374151;background:#1f2937;color:#d1d5db;border-radius:14px;padding:5px 14px;font-size:12px;cursor:pointer;}
+.demo-btn.on{background:var(--brand);border-color:var(--brand);color:#fff;}
+.stage{padding:20px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid;}
+.tag.green{border-color:#d1fae5;background:#ecfdf5;color:#047857;}
+.tag.orange{border-color:#fde68a;background:#fffbeb;color:#b45309;}
+.tag.blue{border-color:#bfdbfe;background:#eff6ff;color:#2563eb;}
+.tag.gray{border-color:#e5e7eb;background:#f3f4f6;color:#4b5563;}
+.tag.red2{border-color:#fecaca;background:#fef2f2;color:#b91c1c;}
+.dot-red{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;}
+.link-btn{color:#3370ff;font-size:12px;margin-right:8px;cursor:pointer;}
+.btn{height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink2);font-size:13px;cursor:pointer;}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+.phone{width:320px;margin:0 auto;border:8px solid #111827;border-radius:30px;background:#fff;overflow:hidden;}
+.phone-status{padding:8px 14px;font-size:12px;color:var(--ink2);display:flex;justify-content:space-between;}
+.phone-body{padding:0 14px 16px;}
+.hidden{display:none !important;}
+
+.admin{display:flex;gap:16px;}
+.side{flex:0 0 170px;background:#111827;border-radius:10px;padding:14px;color:#d1d5db;font-size:13px;}
+.side .s-item{padding:8px 10px;border-radius:6px;margin-bottom:4px;}
+.side .s-item.on{background:var(--brand);color:#fff;}
+.main{flex:1;min-width:0;}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center;}
+.chip{font-size:12px;border-radius:14px;padding:4px 12px;border:1px solid transparent;}
+.chip.danger{background:#fdecec;color:#e5484d;}
+.chip.warn{background:#fff3e6;color:#f76a1b;}
+.chip.blue{background:#e8f0fe;color:#3370ff;}
+.chip.todo{background:#eef4ff;border:1.5px dashed #3370ff;color:#3370ff;}
+.chip.paid{background:#f2f9f3;border:1.5px dashed #34a853;color:#34a853;}
+.chip b{margin-left:4px;}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;}
+.fg{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink2);}
+.fg select,.fg input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px;min-width:110px;font-family:inherit;}
+table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
+.tbl th,.tbl td{border:1px solid var(--line);padding:10px;vertical-align:top;text-align:left;}
+.tbl th{background:#f8fafc;color:var(--ink2);font-weight:600;}
+.row-dim{opacity:.35;}
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.42);display:none;align-items:center;justify-content:center;z-index:100;padding:24px;}
+.modal-mask.open{display:flex;}
+.modal{width:min(680px,100%);max-height:86vh;display:flex;flex-direction:column;background:#fff;border-radius:12px;overflow:hidden;}
+.modal-head{flex:0 0 50px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;border-bottom:1px solid var(--line);font-weight:600;}
+.modal-head .x{border:0;background:none;font-size:20px;color:var(--ink3);cursor:pointer;}
+.modal-body{flex:1;overflow:auto;padding:16px;background:#fafbfc;}
+.lang-row{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:12px;color:var(--ink2);flex-wrap:wrap;}
+.product-sum{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px;}
+.pic{width:44px;height:44px;border-radius:6px;background:#eef2f7;flex:0 0 44px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink3);}
+.b-row{display:flex;margin:10px 0;}
+.b{max-width:72%;padding:8px 10px;border-radius:10px;font-size:13px;line-height:1.55;}
+.b.buyer{margin-right:auto;background:#f3f4f6;}
+.b.user{margin-left:auto;background:var(--brand-soft);}
+.b .meta{font-size:11px;color:var(--ink3);margin-bottom:3px;}
+.compose{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;}
+.compose-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;}
+.compose textarea{width:100%;border:1px solid var(--line);border-radius:6px;min-height:56px;padding:8px;font-family:inherit;font-size:13px;resize:vertical;}
+.thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.thumb{width:56px;height:56px;border:1px solid var(--line);border-radius:6px;background:#eef2f7;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink3);}
+.paste-hint{font-size:11px;color:var(--ink3);margin-left:auto;}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <span class="db-title">买手后台 · DEMO 状态切换</span>
+  <button class="demo-btn on" data-filter="all">全部</button>
+  <button class="demo-btn" data-filter="replied">用户已回复</button>
+  <button class="demo-btn" data-filter="waiting">待用户回复</button>
+  <button class="demo-btn" data-filter="paid">已补款待采购</button>
+</div>
+<div class="stage">
+  <div class="admin">
+    <div class="side">
+      <div class="s-item on">客户沟通</div>
+      <div class="s-item">我的采购单</div>
+      <div class="s-item">订单中心</div>
+    </div>
+    <div class="main">
+      <div class="chips">
+        <span class="chip danger">48小时未采购 <b>56</b></span>
+        <span class="chip warn">48小时未发货 <b>1</b></span>
+        <span class="chip blue">48小时未到库 <b>10</b></span>
+        <span class="chip todo">用户已回复 <b>8</b></span>
+        <span class="chip paid">已补款待采购 <b>3</b></span>
+      </div>
+      <div class="filters">
+        <div class="fg"><span>采购状态</span><select><option>请选择</option><option>采购中</option><option>待入库</option></select></div>
+        <div class="fg"><span>留言状态</span><select><option>全部</option><option>用户已回复待我处理</option><option>买手已留言待用户</option></select></div>
+        <div class="fg"><span>补款状态</span><select><option>全部</option><option>待补款</option><option>已补款</option></select></div>
+        <div class="fg"><span>订单号</span><input placeholder="输入订单号"></div>
+        <button class="btn">重置</button>
+        <button class="btn primary">筛选</button>
+      </div>
+      <table class="tbl">
+        <thead><tr><th style="width:30%;">订单 / 商品信息</th><th style="width:22%;">采购状态 / 留言状态</th><th>备注</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr data-status="replied">
+            <td>用户：M829103450（ayh_hu）<br>商品：海柔缤纷抽纸 3 层 100 抽 1 包</td>
+            <td><span class="tag orange">采购中</span> <span class="tag red2">用户已回复</span><br>用户语种：简体中文</td>
+            <td>用户：测试留言内容</td>
+            <td><span class="link-btn">查看详情</span><span class="link-btn" onclick="openModal()">沟通<span class="dot-red"></span></span></td>
+          </tr>
+          <tr data-status="replied paid">
+            <td>用户：M82974378（shopbluebunnystore）<br>商品：Meow 喵次元 正版 BearPanda 毛绒挂件</td>
+            <td><span class="tag green">待入库</span> <span class="tag red2">用户已回复</span> <span class="tag green">已补款</span></td>
+            <td>I understand that she might have slight damages</td>
+            <td><span class="link-btn">去采购</span><span class="link-btn" onclick="openModal()">沟通</span></td>
+          </tr>
+          <tr data-status="waiting">
+            <td>用户：M829157153（EagleRep）<br>商品：logo 套装 裤子 S 数量 1</td>
+            <td><span class="tag orange">采购中</span> <span class="tag blue">待用户回复</span></td>
+            <td>—</td>
+            <td><span class="link-btn">查看详情</span><span class="link-btn" onclick="openModal()">沟通</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <div class="modal-head"><span>客户沟通</span><button class="x" onclick="closeModal()">×</button></div>
+    <div class="modal-body">
+      <div class="lang-row"><span>用户语言：<b>俄语</b></span><span>国家 / 地区：俄罗斯</span><span>会话类型：商品级</span></div>
+      <div class="product-sum">
+        <div class="pic">商品图</div>
+        <div><div style="font-size:13px;font-weight:600;">【Meow】正版 BearPanda 毛绒挂件 · 手办</div><div style="font-size:12px;color:var(--ink2);margin-top:2px;">规格：1 个　单价 ¥180.37</div></div>
+      </div>
+      <div class="b-row"><div class="b buyer"><div class="meta">买手 · 2026-12-17 15:17</div>您好，【毛绒挂件】目前处于缺货/下架状态，暂时无法采购。您可以选择等待补货、更换其他规格，或申请退款。</div></div>
+      <div class="b-row"><div class="b user"><div class="meta">用户 · 2026-12-17 15:18</div>Подождите пополнения, пожалуйста.（译文：请帮忙等待补货。）</div></div>
+      <div class="compose">
+        <div class="compose-row">
+          <select style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:inherit;">
+            <option>自定义</option><option>缺货通知</option><option>缺货关闭</option><option>商品信息不足</option><option>替代款确认</option>
+          </select>
+          <span style="font-size:11px;color:var(--ink3);">选择类型后自动填充预制话术，可编辑</span>
+        </div>
+        <textarea>Здравствуйте, оригинальная модель закончилась. Мы нашли похожую модель «Плюшевый брелок B» (цена ¥165.00, отличие: размер немного меньше). Заказать эту модель?</textarea>
+        <div class="thumbs"><div class="thumb">图片 1</div><div class="thumb">图片 2</div></div>
+        <div class="compose-row">
+          <button class="btn">附图</button>
+          <button class="btn">一键翻译</button>
+          <span class="paste-hint">支持直接粘贴图片（Ctrl+V）；最多 3 张，单张 ≤5MB</span>
+        </div>
+        <div class="paste-hint">点击「一键翻译」后译文直接替换输入框内容，所见即所发，可再编辑后发送。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openModal(){document.getElementById('modalMask').classList.add('open');}
+function closeModal(){document.getElementById('modalMask').classList.remove('open');}
+document.querySelectorAll('.demo-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.demo-btn').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    var f = btn.dataset.filter;
+    document.querySelectorAll('tr[data-status]').forEach(function(tr){
+      var s = tr.dataset.status.split(' ');
+      var show = (f === 'all') || (s.indexOf(f) > -1);
+      tr.classList.toggle('row-dim', !show);
+    });
+  });
+});
+</script>
+</body>
+</html>
