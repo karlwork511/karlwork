@@ -2,11 +2,11 @@
   {
     "id": "buyer-message-interaction",
     "name": "买手留言交互优化",
-    "desc": "PRD v1.3；覆盖商品级买手—用户留言会话、5 类留言类型与预制话术、一键翻译（所见即所发）、图片双向发送、站内信/邮件通知、后台采购单待办筛选与用户端待处理订单内联筛选。",
+    "desc": "PRD v1.4；覆盖商品级买手—用户留言会话、5 类留言类型与预制话术、一键翻译（所见即所发）、图片双向发送、站内信/邮件通知、后台采购单待办筛选与用户端待处理订单内联筛选；已读与待办脱钩（后台「待用户回复」含 S1+S2，用户已读只隐藏红点、不展示未读数量）。",
     "docs": [
       {
-        "name": "买手留言交互优化 PRD v1.3（飞书）",
-        "file": "https://my.feishu.cn/docx/WeBPdrN8Ho5ypTxdvb6cfqDb6Tf",
+        "name": "买手留言交互优化 PRD v1.4（飞书）",
+        "file": "https://my.feishu.cn/docx/ZOy1d8d6QoYKrOxVVkncXXxp6lg",
         "icon": "📄"
       },
       {
