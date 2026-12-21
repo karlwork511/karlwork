@@ -2,7 +2,7 @@
   {
     "id": "buyer-message-interaction",
     "name": "买手留言交互优化",
-    "desc": "PRD v1.5；覆盖商品级买手—用户留言会话、5 类留言类型与预制话术、一键翻译（所见即所发）、图片双向发送、站内信/邮件通知、后台采购单待办筛选；用户端含移动端与 PC 网页版两套布局（PC 新增订单列表待处理提示条）。已读与待办脱钩：后台「待用户回复」含 S1+S2，用户已读只隐藏红点、不展示未读数量。",
+    "desc": "PRD v1.5；覆盖商品级买手—用户留言会话、5 类留言类型与预制话术、一键翻译（所见即所发）、图片双向发送、站内信/邮件通知、后台采购单待办筛选；用户端含移动端与 PC 网页版两套布局：展示逻辑一致，PC 新增订单列表待处理提示条、补款操作落位规则，商品留言由独立页面改为弹窗。已读与待办脱钩：后台「待用户回复」含 S1+S2，用户已读只隐藏红点、不展示未读数量。",
     "docs": [
       {
         "name": "买手留言交互优化 PRD v1.5（飞书）",
@@ -42,6 +42,26 @@
           {
             "name": "商品留言会话",
             "file": "docs/buyer-message-user-chat.html",
+            "icon": "💬"
+          }
+        ]
+      },
+      {
+        "title": "PC用户端",
+        "pages": [
+          {
+            "name": "订单列表（待处理提示与补款落位）",
+            "file": "docs/buyer-message-pc-order-list.html",
+            "icon": "🖥️"
+          },
+          {
+            "name": "订单详情（留言卡片与待补款条）",
+            "file": "docs/buyer-message-pc-order-detail.html",
+            "icon": "📋"
+          },
+          {
+            "name": "商品留言弹窗",
+            "file": "docs/buyer-message-pc-chat-modal.html",
             "icon": "💬"
           }
         ]
