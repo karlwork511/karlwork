@@ -272,8 +272,19 @@
   .biz-head .t{font-size:14px;font-weight:600;}
   .biz-head .sub{font-size:12px;color:var(--ink-3);}
   .biz-head .x{margin-left:auto;border:0;background:none;font-size:20px;line-height:1;color:var(--ink-3);cursor:pointer;padding:2px 6px;}
-  .biz-goods{display:flex;gap:10px;align-items:center;padding:10px 16px;background:#fafbfc;border-bottom:1px solid var(--line);}
-  .biz-goods .g{font-size:12px;color:var(--ink-2);}
+  .chat-goods{display:flex;gap:10px;align-items:center;padding:12px 44px 12px 16px;border-bottom:1px solid var(--line);background:#fff;}
+  .chat-goods .cg-main{flex:1;min-width:0;}
+  .chat-goods .gname{font-size:13px;color:var(--ink);line-height:1.45;}
+  .chat-goods .gspec{font-size:12px;color:var(--ink-3);margin-top:3px;}
+  .chat-goods .tag{align-self:flex-start;margin-top:2px;}
+  .closed-bar{display:none;align-items:center;gap:6px;padding:8px 10px;margin-bottom:8px;background:#f7f8fa;border:1px solid var(--line);border-radius:6px;font-size:12px;color:var(--ink-2);line-height:1.5;}
+  .biz-modal.closed .closed-bar{display:flex;}
+  .biz-modal.closed .chat-input textarea{background:#f3f4f6;color:var(--ink-3);cursor:not-allowed;}
+  .biz-modal.closed .chat-input .btn.primary{background:#e5e7eb;border-color:#e5e7eb;color:#9ca3af;cursor:not-allowed;}
+  .biz-modal.closed .chat-ops .img{color:#c7cbd1;}
+  .demo-switch{display:flex;align-items:center;gap:8px;margin:10px 0 2px;font-size:12px;color:var(--ink-2);}
+  .demo-switch button{height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--line);background:#fff;color:var(--ink-2);font-size:12px;cursor:pointer;font-family:inherit;}
+  .demo-switch button.on{background:var(--brand);border-color:var(--brand);color:#fff;}
   .chat{flex:1;overflow:auto;padding:16px 16px 6px;background:#fbfcfd;}
   .notice{text-align:center;font-size:11px;color:var(--ink-3);margin:2px 0 16px;}
   .msg{display:flex;gap:8px;margin-bottom:14px;}
@@ -348,25 +359,8 @@
               <div class="card-head">
                 <span>买手留言</span>
                 <span class="dot" style="margin-left:2px;"></span>
-                <span style="font-size:12px;font-weight:400;color:var(--ink-3);">3 条留言 · 买手等待您的回复</span>
-                <span class="r" data-open-chat="1">展开留言</span>
-              </div>
-              <div class="card-body">
-                <div class="mline">
-                  <div class="ava">买</div>
-                  <div>
-                    <div style="font-size:11px;color:var(--ink-3);margin-bottom:4px;">买手 · 12-20 14:20</div>
-                    <div class="bub">您好，这款奶白色 350ml 卖家涨价了 0.13 美元，需要您补一下差价我才能下单。</div>
-                  </div>
-                </div>
-                <div class="mline me">
-                  <div class="ava">W</div>
-                  <div>
-                    <div style="font-size:11px;color:var(--ink-3);margin-bottom:4px;text-align:right;">我 · 12-20 14:31</div>
-                    <div class="bub">好的，我稍后补款。</div>
-                  </div>
-                </div>
-                <div style="font-size:12px;color:var(--ink-3);">仅展示最近 2 条，点击右上角「展开留言」查看全部并在弹窗内回复</div>
+                <span style="font-size:12px;font-weight:400;color:#b45309;">买手等待您的回复</span>
+                <span class="r" data-open-chat="1">查看</span>
               </div>
             </div>
 
@@ -414,7 +408,7 @@
           <div class="biz-modal" id="anno-5">
             <div class="biz-head">
               <span class="t">买手留言</span>
-              <span class="sub">订单 FFGJCJ261278261 · 日式简约陶瓷马克杯</span>
+              <span class="sub">订单 FFGJCJ261278261</span>
               <button class="x" data-close-chat="1">×</button>
             </div>
             <div class="biz-goods">
@@ -422,7 +416,6 @@
               <span class="g">商品补款 · 需补 US$0.13</span>
             </div>
             <div class="chat">
-              <div class="notice">以下是该商品的全部留言，仅本人与买手可见</div>
               <div class="msg">
                 <div class="ava">买</div>
                 <div class="wrap"><div class="meta">买手 · 12-20 14:20</div><div class="bub">您好，这款奶白色 350ml 卖家涨价了 0.13 美元，需要您补一下差价我才能下单，补款后我马上安排采购。</div></div>
@@ -437,8 +430,9 @@
               </div>
             </div>
             <div class="chat-input">
+              <div class="closed-bar">买手已关闭本次沟通，无法继续回复；如需帮助请联系客服</div>
               <textarea placeholder="回复买手，支持文字与图片…"></textarea>
-              <div class="chat-ops"><span>＋ 图片</span><span>快捷回复</span><span class="send"><button class="btn primary small">发送</button></span></div>
+              <div class="chat-ops"><span class="img">＋ 图片</span><span class="send"><button class="btn primary small">发送</button></span></div>
             </div>
           </div>
         </div>
@@ -499,7 +493,7 @@
       "showMarker": false,
       "type": "overview",
       "detail": {
-        "feature": "面向 PC 网页版用户，展示单笔订单的状态、商品、费用与买手留言；与 APP 详情页信息层级一致，差异只在留言入口与展开形态。",
+        "feature": "面向 PC 网页版用户，展示单笔订单的状态、商品、费用与买手留言；与 APP 详情页信息层级一致，差异只在留言入口与弹窗形态。",
         "business": "从订单列表「查看详情」进入；本页只读展示与留言、补款两类操作，不提供下单修改。留言与补款的口径与列表页完全一致：已读只隐藏红点，待办只在回复或补款后解除。"
       }
     },
@@ -512,11 +506,11 @@
       "type": "state",
       "detail": {
         "feature": "在详情页给留言一个独立且可预期的位置，解决当前 PC 端「买手留言 / 展开留言」卡片既无红点、也看不出有没有待回复的问题。",
-        "display": "卡片头展示标题、未读红点（有未读时出现）、会话概要（留言条数与是否在等用户回复）；卡片体默认展示最近 2 条消息与发送方、时间；右上角为「展开留言 ›」入口。",
-        "interaction": "点击「展开留言」或卡片内任意消息，在当前页弹出留言弹窗，弹窗内可查看全部历史并回复；关闭弹窗回到详情页原位置。",
-        "state": "未读时标题旁有红点；用户已读后红点消失但卡片仍显示「买手等待您的回复」类待办描述；用户回复后概要变为已回复状态，待办消除。",
-        "business": "不展示未读条数，只保留红点这一种未读表达；已读不改变会话是否待回复的判定。",
-        "exception": "无任何留言时展示「暂无留言，可在此与买手沟通」并保留展开入口，避免出现空卡片。"
+        "display": "卡片为窄条：左侧标题「买手留言」、未读红点（有未读时出现）与「买手等待您的回复」提示文案，右侧只有「查看」入口；卡片内不展开任何消息内容，全部留言在弹窗中查看。",
+        "interaction": "点击「查看」在当前页弹出留言弹窗，弹窗内可查看全部历史并回复；关闭弹窗回到详情页原位置。",
+        "state": "未读时标题旁有红点；用户已读后红点消失但仍显示「买手等待您的回复」；用户回复后提示文案消失，卡片仅剩「买手留言 · 查看」。买手关闭沟通后提示改为「买手已关闭本次沟通」。",
+        "business": "不展示未读条数与留言条数，只保留红点这一种未读表达；已读不改变会话是否待回复的判定。",
+        "exception": "无任何留言时不展示该卡片，避免出现空卡片。"
       }
     },
     {
@@ -556,7 +550,7 @@
       "type": "area",
       "detail": {
         "feature": "承载该商品的完整留言会话与回复输入，是 PC 端唯一的留言沟通入口。",
-        "display": "标题与订单号、商品上下文条、消息流（买手与本人左右分列、带时间）、底部回复框与图片、快捷回复、发送。",
+        "display": "标题「买手留言」与订单号、商品卡（商品图、商品名、规格、数量单价、订单状态）、消息流（买手与本人左右分列、带时间）、底部回复框与图片入口、发送。",
         "interaction": "点击遮罩、右上角关闭或按 Esc 关闭，关闭后回到详情页原位置；打开时滚动到最新一条；发送成功后消息即时追加、输入框清空、发送按钮在输入为空时不可用。",
         "business": "一次只开一个弹窗；会话与订单、商品强绑定；弹窗内不做补款、确认采购等交易操作。",
         "exception": "发送失败保留内容并提示重试；历史加载失败给重试入口；长会话按分页加载历史，不一次性拉全量。"
