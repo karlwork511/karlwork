@@ -20,7 +20,7 @@
         "title": "店长后台",
         "pages": [
           {
-            "name": "采购单与客户沟通弹窗",
+            "name": "采购单与客户留言弹窗",
             "file": "docs/buyer-message-admin-dialog.html",
             "icon": "🗂️"
           }
