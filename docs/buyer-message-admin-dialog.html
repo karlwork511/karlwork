@@ -70,6 +70,20 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
 .thumbs{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
 .thumb{width:56px;height:56px;border:1px solid var(--line);border-radius:6px;background:#eef2f7;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--ink3);}
 .paste-hint{font-size:11px;color:var(--ink3);margin-left:auto;}
+.lang-switch{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;}
+.lang-switch button{border:0;background:none;padding:4px 10px;font-size:12px;color:var(--ink2);cursor:pointer;font-family:inherit;}
+.lang-switch button.on{background:var(--brand);color:#fff;}
+.b .b-orig{color:var(--ink);}
+.b .b-trans{margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;}
+.b .b-trans-head{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--ink3);margin-bottom:3px;}
+.b .b-trans-text{color:var(--ink2);}
+.b .b-time{font-size:11px;color:var(--ink3);margin-top:4px;}
+.modal.only-trans .b-orig{display:none;}
+.trans-block{border:1px solid var(--line);border-radius:6px;margin-top:8px;overflow:hidden;}
+.field-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink3);padding:6px 8px;background:#f8fafc;border-bottom:1px solid var(--line);}
+.trans-block .out{width:100%;border:0;border-bottom:1px solid var(--line);min-height:70px;padding:8px;font-family:inherit;font-size:13px;resize:vertical;}
+.readonly-box{padding:8px;font-size:13px;color:var(--ink2);background:#f8fafc;line-height:1.55;white-space:pre-wrap;}
+.badge{font-size:10px;padding:0 6px;border-radius:8px;border:1px solid var(--line);color:var(--ink3);}
 </style>
 </head>
 <body>
@@ -142,13 +156,28 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
   <div class="modal">
     <div class="modal-head"><span>客户留言</span><button class="x" onclick="closeModal()">×</button></div>
     <div class="modal-body">
-      <div class="lang-row"><span>用户语言：<b>俄语</b></span><span>国家 / 地区：俄罗斯</span><span>留言类型：商品级</span></div>
+      <div class="lang-row"><span>用户语言：<b>俄语</b></span><span>国家 / 地区：俄罗斯</span><span>留言类型：商品级</span>
+        <span class="lang-switch">
+          <button class="on" data-mode="both">原文 + 译文</button>
+          <button data-mode="trans">仅译文</button>
+        </span>
+      </div>
       <div class="product-sum">
         <div class="pic">商品图</div>
         <div><div style="font-size:13px;font-weight:600;">【Meow】正版 BearPanda 毛绒挂件 · 手办</div><div style="font-size:12px;color:var(--ink2);margin-top:2px;">规格：1 个　单价 ¥180.37</div></div>
       </div>
-      <div class="b-row"><div class="b buyer"><div class="meta">买手 · 2026-12-17 15:17</div>您好，【毛绒挂件】目前处于缺货/下架状态，暂时无法采购。您可以选择等待补货、更换其他规格，或申请退款。</div></div>
-      <div class="b-row"><div class="b user"><div class="meta">用户 · 2026-12-17 15:18</div>Подождите пополнения, пожалуйста.（译文：请帮忙等待补货。）</div></div>
+      <div class="b-row"><div class="b buyer">
+        <div class="meta">买手 · 2026-12-17 15:17</div>
+        <div class="b-orig">您好，【毛绒挂件】目前处于缺货/下架状态，暂时无法采购。您可以选择等待补货、更换其他规格，或申请退款。</div>
+        <div class="b-trans"><div class="b-trans-head"><span>俄语 · 译文</span><span>✓ 已发送</span></div><div class="b-trans-text">Здравствуйте, товар «Плюшевый брелок» временно отсутствует или снят с продажи. Вы можете дождаться поставки, выбрать другой размер или оформить возврат.</div></div>
+        <div class="b-time">15:17</div>
+      </div></div>
+      <div class="b-row"><div class="b user">
+        <div class="meta">用户 · 2026-12-17 15:18</div>
+        <div class="b-orig">Подождите пополнения, пожалуйста.</div>
+        <div class="b-trans"><div class="b-trans-head"><span>简体中文 · 译文</span><span>✓ 已翻译</span></div><div class="b-trans-text">请帮忙等待补货。</div></div>
+        <div class="b-time">15:18</div>
+      </div></div>
       <div class="compose">
         <div class="compose-row">
           <select style="padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:inherit;">
@@ -156,7 +185,12 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
           </select>
           <span style="font-size:11px;color:var(--ink3);">选择类型后自动填充预制话术，可编辑</span>
         </div>
-        <textarea>Здравствуйте, оригинальная модель закончилась. Мы нашли похожую модель «Плюшевый брелок B» (цена ¥165.00, отличие: размер немного меньше). Заказать эту модель?</textarea>
+        <div class="trans-block">
+          <div class="field-head"><span>译文 · 俄语（发送给用户，可直接编辑）</span><span class="badge">可编辑</span></div>
+          <textarea class="out">Здравствуйте, оригинальная модель закончилась. Мы нашли похожую модель «Плюшевый брелок B» (цена ¥165.00, отличие: размер немного меньше). Заказать эту модель?</textarea>
+          <div class="field-head"><span>翻译前原文 · 简体中文</span><span class="badge">只读</span></div>
+          <div class="readonly-box">您好，原型号已售罄。我们找到一款相似的「毛绒挂件 B」（价格 ¥165.00，区别：尺寸略小）。要订购这款吗？</div>
+        </div>
         <div class="thumbs"><div class="thumb">图片 1</div><div class="thumb">图片 2</div></div>
         <div class="compose-row">
           <button class="btn">附图</button>
@@ -167,7 +201,7 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
             <button class="btn primary">发送</button>
           </span>
         </div>
-        <div class="paste-hint">点击「一键翻译」后译文直接替换输入框内容，所见即所发，可再编辑后发送。</div>
+        <div class="paste-hint">输入中文原稿 → 点击「一键翻译」→ 译文写入上方译文区（可编辑），下方保留只读原文备查；发送以译文区内容为准。</div>
       </div>
     </div>
   </div>
@@ -175,6 +209,14 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
 
 <script>
 function openModal(){document.getElementById('modalMask').classList.add('open');}
+document.querySelectorAll('.lang-switch button').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.lang-switch button').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+    var modal = document.querySelector('.modal');
+    modal.classList.toggle('only-trans', b.dataset.mode === 'trans');
+  });
+});
 function closeModal(){document.getElementById('modalMask').classList.remove('open');}
 document.querySelectorAll('.demo-btn').forEach(function(btn){
   btn.addEventListener('click', function(){
