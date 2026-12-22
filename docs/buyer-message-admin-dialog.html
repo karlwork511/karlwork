@@ -185,7 +185,7 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
       <div class="b-row"><div class="b buyer">
         <div class="meta">买手 · 2026-12-17 15:17</div>
         <div class="b-orig">您好，【毛绒挂件】目前处于缺货/下架状态，暂时无法采购。您可以选择等待补货、更换其他规格，或申请退款。</div>
-        <div class="b-trans"><div class="b-trans-head"><span>俄语 · 译文</span><span>✓ 已发送</span></div><div class="b-trans-text">Здравствуйте, товар «Плюшевый брелок» временно отсутствует или снят с продажи. Вы можете дождаться поставки, выбрать другой размер или оформить возврат.</div></div>
+        <div class="b-trans"><div class="b-trans-head"><span>中文原文直接发送（不做翻译）</span><span>✓ 已发送</span></div></div>
         <div class="b-time">15:17</div>
       </div></div>
       <div class="b-row"><div class="b user">
@@ -202,8 +202,8 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
           <span style="font-size:11px;color:var(--ink3);">选择类型后自动填充预制话术，可编辑</span>
         </div>
         <div class="trans-block">
-          <div class="field-head"><span id="transHead">留言内容 · 简体中文（点「一键翻译」译为所选语种，译文可继续手改）</span><span class="badge">可编辑</span></div>
-          <textarea class="out" placeholder="输入要发送给用户的留言内容（中文），点「一键翻译」译为用户语言；译文会直接替换输入框内容，可继续修改">您好，原型号已售罄。我们找到一款相似的「毛绒挂件 B」（价格 ¥165.00，区别：尺寸略小）。要订购这款吗？</textarea>
+          <div class="field-head"><span id="transHead">留言内容 · 简体中文（可切简体 / 繁体译文，译文可继续手改）</span><span class="badge">可编辑</span></div>
+          <textarea class="out" placeholder="输入要发送给用户的留言内容（中文），点「一键翻译」转为简体 / 繁体中文；译文直接替换输入框内容，可继续修改">您好，原型号已售罄。我们找到一款相似的「毛绒挂件 B」（价格 ¥165.00，区别：尺寸略小）。要订购这款吗？</textarea>
         </div>
         <div class="thumbs"><div class="thumb">图片 1</div><div class="thumb">图片 2</div></div>
         <div class="compose-row">
@@ -213,8 +213,6 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
             <select id="transLang">
               <option value="zhHans" selected>简体中文</option>
               <option value="zhHant">繁体中文</option>
-              <option value="en">英文</option>
-              <option value="ru">俄语（用户语言）</option>
             </select>
           </span>
           <span class="paste-hint">支持直接粘贴图片（Ctrl+V）；最多 3 张，单张 ≤5MB</span>
@@ -223,7 +221,7 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
             <button class="btn primary">发送</button>
           </span>
         </div>
-        <div class="paste-hint">输入中文内容 → 选择目标语种（默认简体中文）→ 点击「一键翻译」→ 输入框内容直接替换为该语种译文（可继续修改）；发送以输入框内容为准。</div>
+        <div class="paste-hint">译文只出中文：输入中文 → 选择「简体中文 / 繁体中文」（默认简体中文）→ 点「一键翻译」→ 输入框内容替换为对应中文译文（可继续修改），发送以输入框内容为准；中文不做英 / 俄翻译。用户发来的非中文消息，气泡内自动译为简体中文供买手查看。</div>
       </div>
     </div>
   </div>
@@ -260,7 +258,7 @@ document.addEventListener('DOMContentLoaded', function(){
   sel.addEventListener('change', function(){
     var h = document.getElementById('transHead');
     if (!h) return;
-    h.textContent = '留言内容 · 简体中文（点「一键翻译」译为' + LANG_NAME[sel.value] + '，译文可继续手改）';
+    h.textContent = '留言内容 · ' + LANG_NAME[sel.value] + '（点「一键翻译」译为' + LANG_NAME[sel.value] + '，译文可继续手改）';
   });
 });
 function reopenChat(){
