@@ -84,6 +84,14 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
 .trans-block .out{width:100%;border:0;border-bottom:1px solid var(--line);min-height:70px;padding:8px;font-family:inherit;font-size:13px;resize:vertical;}
 .readonly-box{padding:8px;font-size:13px;color:var(--ink2);background:#f8fafc;line-height:1.55;white-space:pre-wrap;}
 .badge{font-size:10px;padding:0 6px;border-radius:8px;border:1px solid var(--line);color:var(--ink3);}
+.closed-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fffbeb;border:1px solid #fde68a;color:#b45309;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;margin-bottom:12px;}
+.closed-bar .btn{flex:0 0 auto;height:26px;font-size:12px;background:#fff;}
+.closed-bar .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+.modal.closed .trans-block textarea{background:#f3f4f6;color:var(--ink3);}
+.modal.closed .readonly-box{background:#f3f4f6;}
+.modal.closed .compose-row .btn,.modal.closed .compose-ops .btn{opacity:.45;pointer-events:none;cursor:not-allowed;}
+.modal.closed .compose-row select{background:#f3f4f6;color:var(--ink3);pointer-events:none;}
+.modal.closed .compose-ops .btn.primary{background:#c7d2fe;border-color:#c7d2fe;color:#fff;opacity:1;}
 </style>
 </head>
 <body>
@@ -94,6 +102,8 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
   <button class="demo-btn" data-filter="replied">用户已回复</button>
   <button class="demo-btn" data-filter="waiting">待用户回复</button>
   <button class="demo-btn" data-filter="paid">已补款待采购</button>
+  <span style="width:1px;height:16px;background:#374151;margin:0 4px;"></span>
+  <button class="demo-btn" id="demoClosed">留言已关闭状态</button>
 </div>
 <div class="stage">
   <div class="admin">
@@ -156,6 +166,10 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
   <div class="modal">
     <div class="modal-head"><span>客户留言</span><button class="x" onclick="closeModal()">×</button></div>
     <div class="modal-body">
+      <div class="closed-bar hidden" id="closedBar">
+        <span>本次留言已关闭（买手已确认采购要求）：历史记录可回看，输入区只读；如需继续沟通，请重新发起留言。</span>
+        <button class="btn primary" onclick="reopenChat()">重新发起留言</button>
+      </div>
       <div class="lang-row"><span>用户语言：<b>俄语</b></span><span>国家 / 地区：俄罗斯</span><span>留言类型：商品级</span>
         <span class="lang-switch">
           <button class="on" data-mode="both">原文 + 译文</button>
@@ -197,7 +211,7 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
           <button class="btn">一键翻译</button>
           <span class="paste-hint">支持直接粘贴图片（Ctrl+V）；最多 3 张，单张 ≤5MB</span>
           <span class="compose-ops">
-            <button class="btn">关闭留言</button>
+            <button class="btn" id="btnClose">关闭留言</button>
             <button class="btn primary">发送</button>
           </span>
         </div>
@@ -209,6 +223,23 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
 
 <script>
 function openModal(){document.getElementById('modalMask').classList.add('open');}
+function setClosed(on){
+  var modal = document.querySelector('.modal');
+  modal.classList.toggle('closed', on);
+  document.getElementById('closedBar').classList.toggle('hidden', !on);
+  document.querySelectorAll('.compose textarea').forEach(function(x){ x.disabled = on; });
+  var bc = document.getElementById('btnClose'); if (bc) { bc.style.display = on ? 'none' : ''; }
+}
+function reopenChat(){
+  setClosed(false);
+  var ta = document.querySelector('.trans-block textarea.out');
+  if (ta) { ta.value = ''; }
+}
+document.getElementById('demoClosed').addEventListener('click', function(){
+  document.querySelectorAll('.demo-btn').forEach(function(b){ if(b.dataset.filter) b.classList.remove('on'); });
+  setClosed(true);
+  openModal();
+});
 document.querySelectorAll('.lang-switch button').forEach(function(b){
   b.addEventListener('click', function(){
     document.querySelectorAll('.lang-switch button').forEach(function(x){x.classList.remove('on');});
