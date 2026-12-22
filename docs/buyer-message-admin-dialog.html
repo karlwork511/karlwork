@@ -64,6 +64,8 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
 .b.user{margin-left:auto;background:var(--brand-soft);}
 .b .meta{font-size:11px;color:var(--ink3);margin-bottom:3px;}
 .compose{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;}
+.trans-lang{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--ink3);}
+.trans-lang select{border:1px solid var(--line);border-radius:6px;padding:5px 6px;font-size:12px;font-family:inherit;background:#fff;color:var(--ink);}
 .compose-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap;}
 .compose-ops{margin-left:auto;display:flex;gap:8px;align-items:center;}
 .compose textarea{width:100%;border:1px solid var(--line);border-radius:6px;min-height:56px;padding:8px;font-family:inherit;font-size:13px;resize:vertical;}
@@ -200,13 +202,20 @@ table.tbl{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
           <span style="font-size:11px;color:var(--ink3);">选择类型后自动填充预制话术，可编辑</span>
         </div>
         <div class="trans-block">
-          <div class="field-head"><span>留言内容 · 简体中文（点「一键翻译」译为俄语，译文可继续手改）</span><span class="badge">可编辑</span></div>
+          <div class="field-head"><span id="transHead">留言内容 · 简体中文（点「一键翻译」译为俄语，译文可继续手改）</span><span class="badge">可编辑</span></div>
           <textarea class="out" placeholder="输入要发送给用户的留言内容（中文），点「一键翻译」译为用户语言；译文会直接替换输入框内容，可继续修改">您好，原型号已售罄。我们找到一款相似的「毛绒挂件 B」（价格 ¥165.00，区别：尺寸略小）。要订购这款吗？</textarea>
         </div>
         <div class="thumbs"><div class="thumb">图片 1</div><div class="thumb">图片 2</div></div>
         <div class="compose-row">
           <button class="btn">附图</button>
-          <button class="btn">一键翻译</button>
+          <button class="btn" id="btnTranslate">一键翻译</button>
+          <span class="trans-lang"><span>译为</span>
+            <select id="transLang">
+              <option value="ru" selected>俄语（用户语言）</option>
+              <option value="zhHant">繁体中文</option>
+              <option value="en">英文</option>
+            </select>
+          </span>
           <span class="paste-hint">支持直接粘贴图片（Ctrl+V）；最多 3 张，单张 ≤5MB</span>
           <span class="compose-ops">
             <button class="btn" id="btnClose">关闭留言</button>
@@ -228,6 +237,30 @@ function setClosed(on){
   document.querySelectorAll('.compose textarea').forEach(function(x){ x.disabled = on; });
   var bc = document.getElementById('btnClose'); if (bc) { bc.style.display = on ? 'none' : ''; }
 }
+var TRANS = {
+  ru: 'Здравствуйте, оригинальная модель распродана. Мы нашли похожий вариант — «Плюшевый брелок B» (цена ¥165.00, отличие: немного меньше по размеру). Хотите заказать этот вариант?',
+  zhHant: '您好，原型號已售罄。我們找到一款相似的「毛絨掛件 B」（價格 ¥165.00，區別：尺寸略小）。要訂購這款嗎？',
+  en: 'Hello, the original model is sold out. We found a similar item — "Plush Pendant B" (price ¥165.00; difference: slightly smaller). Would you like to order this one?'
+};
+var LANG_NAME = { ru: '俄语', zhHant: '繁体中文', en: '英文' };
+document.addEventListener('DOMContentLoaded', function(){
+  var btn = document.getElementById('btnTranslate');
+  var sel = document.getElementById('transLang');
+  if (!btn || !sel) return;
+  btn.addEventListener('click', function(){
+    var ta = document.querySelector('.trans-block textarea.out');
+    if (!ta || ta.disabled) return;
+    var lang = sel.value;
+    ta.value = TRANS[lang];
+    var h = document.getElementById('transHead');
+    if (h) h.textContent = '留言内容 · ' + LANG_NAME[lang] + '（可继续手改，发送以输入框内容为准）';
+  });
+  sel.addEventListener('change', function(){
+    var h = document.getElementById('transHead');
+    if (!h) return;
+    h.textContent = '留言内容 · 简体中文（点「一键翻译」译为' + LANG_NAME[sel.value] + '，译文可继续手改）';
+  });
+});
 function reopenChat(){
   setClosed(false);
   var ta = document.querySelector('.trans-block textarea.out');
