@@ -1,5 +1,84 @@
 [
   {
+    "id": "cargo-type-tagging",
+    "name": "货物类型 AI 打标与线路过滤",
+    "desc": "PRD v1.0；发货揽收时 AI 自动打标（12 类、阈值默认 0.9、同款复用）、打标三态、按类型过滤线路与包裹提交拦截；第一期不含漏判修正与二次归类",
+    "docs": [
+      {
+        "name": "飞书 PRD v1.0",
+        "file": "https://my.feishu.cn/docx/R31Udn6qeocDlzxQiuDcuE7O6Rf",
+        "icon": "📄"
+      },
+      {
+        "name": "PRD 文档页（静态）",
+        "file": "docs/cargo-type-tagging-prd-202612310955.html",
+        "icon": "📄"
+      }
+    ],
+    "groups": [
+      {
+        "title": "平台端",
+        "pages": [
+          {
+            "name": "货物类型描述（判定标准与阈值）",
+            "file": "docs/cargo-type-tagging-202612310955.html#desc",
+            "icon": "📋"
+          },
+          {
+            "name": "货物分类配置",
+            "file": "docs/cargo-type-tagging-202612310955.html#cat",
+            "icon": "📋"
+          },
+          {
+            "name": "仓库商品列表",
+            "file": "docs/cargo-type-tagging-202612310955.html#list",
+            "icon": "📋"
+          },
+          {
+            "name": "仓库商品详情（打标结果与改判）",
+            "file": "docs/cargo-type-tagging-202612310955.html#detail",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "PC用户端",
+        "pages": [
+          {
+            "name": "包裹详情",
+            "file": "docs/cargo-type-tagging-202612310955.html#pkg",
+            "icon": "📋"
+          },
+          {
+            "name": "运费估算",
+            "file": "docs/cargo-type-tagging-202612310955.html#calc",
+            "icon": "📋"
+          },
+          {
+            "name": "选择物流线路",
+            "file": "docs/cargo-type-tagging-202612310955.html#lines",
+            "icon": "📋"
+          }
+        ]
+      },
+      {
+        "title": "APP用户端",
+        "pages": [
+          {
+            "name": "运费估算（移动端）",
+            "file": "docs/cargo-type-tagging-202612310955.html#mcalc",
+            "icon": "📱"
+          },
+          {
+            "name": "选择物流线路（移动端）",
+            "file": "docs/cargo-type-tagging-202612310955.html#mlines",
+            "icon": "📱"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "buyer-message-interaction",
     "name": "买手留言交互优化",
     "desc": "PRD v1.5；覆盖商品级买手—用户留言会话、5 类留言类型与预制话术、一键翻译（所见即所发）、图片双向发送、站内信/邮件通知、后台采购单待办筛选；用户端含移动端与 PC 网页版两套布局：展示逻辑一致，PC 新增订单列表待处理提示条、补款操作落位规则，商品留言由独立页面改为弹窗。已读与待办脱钩：后台「待用户回复」含 S1+S2，用户已读只隐藏红点、不展示未读数量。",
