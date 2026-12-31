@@ -1,0 +1,3033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>货物类型描述与打标原型 · SYLINK</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 20l4-9 4 6 3-4 3 7z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --brand:#2563eb;
+    --brand-d:#1d4ed8;
+    --brand-soft:#eff4ff;
+    --navy:#131a26;
+    --navy-line:#24303f;
+    --ink:#1f2937;
+    --ink-2:#4b5563;
+    --ink-3:#8b95a5;
+    --line:#e5e7eb;
+    --line-2:#eef1f5;
+    --bg:#f5f7fa;
+    --ok:#0f9d58;
+    --warn:#d97706;
+    --danger:#dc2626;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    color:var(--ink);background:var(--bg);font-size:14px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;}
+  a{color:inherit;text-decoration:none;}
+
+  /* ================= 骨架 ================= */
+  .app{display:flex;min-height:100vh;}
+  .side{
+    flex:0 0 216px;width:216px;background:var(--navy);color:#c7d2e0;
+    display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:16px 16px 14px;border-bottom:1px solid var(--navy-line);}
+  .brand .logo{
+    width:32px;height:32px;border-radius:8px;background:var(--brand);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:0 0 auto;
+  }
+  .brand .nm{font-size:14px;font-weight:600;color:#fff;line-height:1.2;}
+  .brand .sub{font-size:11px;color:#7f8ea3;margin-top:2px;}
+  .end-switch{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--navy-line);background:rgba(255,255,255,.02);}
+  .end-switch button{
+    flex:1;height:28px;border-radius:6px;border:1px solid #2c3a4b;background:transparent;
+    color:#93a3b6;font-size:12px;cursor:pointer;transition:background .15s,color .15s,border-color .15s;
+  }
+  .end-switch button:hover{color:#e6edf6;border-color:#3b4d63;}
+  .end-switch button.on{background:#22334a;color:#fff;border-color:#33506f;font-weight:500;}
+  .jump-bar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:10px 12px;margin-bottom:14px;font-size:13px;color:var(--ink-2);
+  }
+  .jump-bar .jt{font-weight:600;color:var(--ink);}
+  .jump-bar .link{
+    display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:6px;
+    border:1px solid #d6e2fb;background:#f3f7ff;color:#1d4ed8;font-weight:500;white-space:nowrap;
+  }
+  .jump-bar .link:hover{background:#e8f0ff;border-color:#c2d4f8;}
+  .nav{padding:10px 8px 24px;}
+  .nav-group{margin-bottom:4px;}
+  .nav-cap{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:9px 10px;font-size:13px;color:#9aa8ba;cursor:pointer;border-radius:6px;
+  }
+  .nav-cap:hover{background:rgba(255,255,255,.04);color:#dbe3ee;}
+  .nav-cap .chev{font-size:10px;color:#6b7b90;transition:transform .18s;}
+  .nav-group.open .nav-cap .chev{transform:rotate(90deg);}
+  .nav-items{display:none;padding:2px 0 6px;}
+  .nav-group.open .nav-items{display:block;}
+  .nav-item{
+    display:flex;align-items:center;gap:8px;padding:8px 10px 8px 22px;margin:1px 4px;
+    font-size:13px;color:#a9b7c8;border-radius:6px;cursor:pointer;position:relative;
+  }
+  .nav-item:hover{background:rgba(255,255,255,.05);color:#e6edf6;}
+  .nav-item.on{background:#20344d;color:#fff;font-weight:500;}
+  .nav-item.on::before{
+    content:"";position:absolute;left:8px;top:50%;transform:translateY(-50%);
+    width:3px;height:14px;border-radius:2px;background:#4c8dff;
+  }
+  .nav-item .nw{margin-left:auto;font-size:10px;background:var(--brand);color:#fff;border-radius:9px;padding:0 5px;line-height:15px;}
+  .nav-item.mute{color:#6f7f93;cursor:default;}
+  .nav-item.mute:hover{background:transparent;color:#6f7f93;}
+
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{
+    background:#fff;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:0 18px;height:54px;position:sticky;top:0;z-index:20;
+  }
+  .crumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-3);min-width:0;}
+  .crumb b{color:var(--ink);font-weight:600;font-size:14px;}
+  .crumb .sep{color:#cbd5e1;}
+  .top-right{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+  .env{font-size:11px;color:#0f766e;background:#e6fffb;border:1px solid #b7f0e8;border-radius:4px;padding:1px 6px;}
+  .who{font-size:12px;color:var(--ink-2);}
+  .avatar{width:26px;height:26px;border-radius:50%;background:#e2e8f0;color:#475569;display:flex;align-items:center;justify-content:center;font-size:12px;}
+  .content{flex:1;padding:16px;min-width:0;}
+
+  /* ================= 通用组件 ================= */
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);}
+  .card-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line-2);}
+  .card-hd h3{margin:0;font-size:14px;font-weight:600;}
+  .card-hd .hint{font-size:12px;color:var(--ink-3);font-weight:400;margin-left:8px;}
+  .card-bd{padding:14px;}
+  .btn{
+    height:32px;padding:0 13px;border-radius:6px;border:1px solid var(--line);
+    background:#fff;color:var(--ink-2);font-size:13px;cursor:pointer;
+    transition:background .15s,color .15s,border-color .15s;display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:hover{background:#f6f8fb;color:var(--ink);border-color:#d7dce4;}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .btn.primary:hover{background:var(--brand-d);border-color:var(--brand-d);}
+  .btn.sm{height:26px;padding:0 9px;font-size:12px;}
+  .btn:disabled{opacity:.55;cursor:not-allowed;}
+  .link{color:var(--brand);cursor:pointer;font-size:13px;}
+  .link:hover{text-decoration:underline;}
+
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+  .field > label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px;}
+  .field > label .req{color:var(--danger);margin-right:2px;}
+  .field .desc{font-size:12px;color:var(--ink-3);margin-top:5px;line-height:1.5;}
+  input[type=text],input[type=number],select,textarea{
+    width:100%;border:1px solid #dfe4ea;border-radius:6px;background:#fff;
+    padding:7px 10px;font-size:13px;color:var(--ink);font-family:inherit;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  input:focus,select:focus,textarea:focus{border-color:#9ebcf7;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+  textarea{resize:vertical;min-height:74px;line-height:1.6;}
+  input.err,textarea.err{border-color:#f0a9a9;box-shadow:0 0 0 3px rgba(220,38,38,.08);}
+  .err-msg{color:var(--danger);font-size:12px;margin-top:5px;display:none;}
+  .err-msg.show{display:block;}
+  .row2{display:grid;grid-template-columns:1fr;gap:0 14px;}
+  .label-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:4px;
+    font-size:12px;border:1px solid #dbe4ff;background:var(--brand-soft);color:var(--brand-d);white-space:nowrap;
+  }
+  .chip.gray{border-color:#e2e8f0;background:#f4f6f9;color:#52606f;}
+  .chip.amber{border-color:#fde3b0;background:#fff8eb;color:#a25c06;}
+  .chip.red{border-color:#fecaca;background:#fef2f2;color:#b91c1c;}
+  .chip.green{border-color:#bbf0d2;background:#effdf5;color:#0b7a45;}
+  .dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;}
+
+  .tip{display:flex;gap:9px;align-items:flex-start;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.6;}
+  .tip.info{background:#f2f7ff;border:1px solid #dbe7ff;color:#1e40af;}
+  .tip.warn{background:#fffaf0;border:1px solid #fde8c0;color:#8a5209;}
+  .tip.danger{background:#fff5f5;border:1px solid #fbd5d5;color:#9b1c1c;}
+  .tip .ico{flex:0 0 auto;font-weight:700;}
+
+  /* ================= 页面一：货物类型描述 ================= */
+  .desc-layout{display:grid;grid-template-columns:1fr;gap:14px;}
+  .type-row{
+    display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line-2);
+    cursor:pointer;transition:background .15s;
+  }
+  .type-row:last-child{border-bottom:0;}
+  .type-row:hover{background:#f8fafc;}
+  .type-row.on{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand);}
+  .type-row .nm{font-size:13px;font-weight:500;color:var(--ink);}
+  .type-row .cd{font-size:11px;color:var(--ink-3);margin-top:1px;}
+  .type-row .st{margin-left:auto;flex:0 0 auto;}
+  .type-row .marks{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;}
+  .mini-badge{font-size:10px;border:1px solid var(--line);border-radius:3px;padding:0 4px;color:var(--ink-3);background:#fff;}
+  .form-grid{display:grid;grid-template-columns:1fr;gap:0 16px;}
+  .kw-box{
+    display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #dfe4ea;border-radius:6px;
+    padding:6px 8px;min-height:38px;background:#fff;
+  }
+  .kw-box:focus-within{border-color:#9ebcf7;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+  .kw{
+    display:inline-flex;align-items:center;gap:5px;background:#f1f5fb;border:1px solid #dde6f5;
+    border-radius:4px;padding:2px 4px 2px 8px;font-size:12px;color:#35507a;
+  }
+  .kw button{border:0;background:transparent;color:#8ba0bd;cursor:pointer;font-size:13px;line-height:1;padding:2px 3px;border-radius:3px;}
+  .kw button:hover{background:#e2ecfb;color:#35507a;}
+  .kw-box input{border:0;box-shadow:none;padding:4px 2px;flex:1 1 90px;min-width:90px;font-size:13px;}
+  .kw-box input:focus{box-shadow:none;}
+  .sticky-actions{
+    display:flex;gap:10px;justify-content:flex-end;align-items:center;
+    padding:12px 16px;border-top:1px solid var(--line-2);background:#fbfcfe;
+    position:static;
+  }
+  .sticky-actions .left-note{margin-right:auto;font-size:12px;color:var(--ink-3);}
+  .rule-list{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2);}
+  .rule-list li{margin-bottom:6px;}
+  .rule-list li:last-child{margin-bottom:0;}
+  .rule-list b{color:var(--ink);font-weight:600;}
+
+  /* ================= 页面二：商品列表 ================= */
+  .filters{display:grid;grid-template-columns:1fr;gap:10px;padding:14px;}
+  .filters label{display:block;font-size:12px;color:var(--ink-3);margin-bottom:5px;}
+  .filters .more{grid-column:1 / -1;}
+  .more-panel{
+    display:none;grid-column:1 / -1;grid-template-columns:1fr;gap:10px;
+    padding-top:10px;border-top:1px dashed var(--line);
+  }
+  .more-panel.open{display:grid;}
+  .tabs{
+    display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);
+    padding:0 8px;background:#fff;
+  }
+  .tab{
+    flex:0 0 auto;padding:11px 12px;font-size:13px;color:var(--ink-2);cursor:pointer;
+    border-bottom:2px solid transparent;white-space:nowrap;background:none;border-top:0;border-left:0;border-right:0;
+  }
+  .tab:hover{color:var(--brand);}
+  .tab.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600;}
+  .tab .c{font-size:11px;color:var(--ink-3);margin-left:4px;}
+  .list-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:9px 14px;border-bottom:1px solid var(--line-2);font-size:12px;color:var(--ink-3);flex-wrap:wrap;
+  }
+  .table-wrap{width:100%;overflow-x:auto;}
+  table.tb{width:100%;min-width:1466px;border-collapse:collapse;table-layout:fixed;font-size:12.5px;}
+  table.tb th,table.tb td{padding:10px 8px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:middle;}
+  table.tb th{
+    background:#fafbfd;color:var(--ink-2);font-weight:600;font-size:12px;white-space:nowrap;
+  }
+  table.tb tbody tr:hover{background:#f9fbff;}
+  table.tb td{color:var(--ink);}
+  table.tb th:last-child,table.tb td:last-child{
+    position:sticky;right:0;background:#fff;z-index:1;
+    box-shadow:-8px 0 10px -8px rgba(15,23,42,.18);
+  }
+  table.tb th:last-child{background:#fafbfd;z-index:3;}
+  table.tb tbody tr:hover td:last-child{background:#f9fbff;}
+  .sub{display:block;font-size:11px;color:var(--ink-3);margin-top:2px;}
+  .thumb{
+    width:34px;height:34px;border-radius:5px;background:#eff3f8;border:1px solid #e3e9f1;
+    display:flex;align-items:center;justify-content:center;font-size:12px;color:#7b8aa0;overflow:hidden;
+  }
+  .pname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .trunc{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pg-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;flex-wrap:wrap;}
+  .pg-info{font-size:12px;color:var(--ink-3);}
+  .pager{display:flex;gap:5px;align-items:center;}
+  .pg{min-width:28px;height:28px;padding:0 6px;border:1px solid var(--line);background:#fff;border-radius:5px;font-size:12px;color:var(--ink-2);cursor:pointer;}
+  .pg.on{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .pg:hover:not(.on){background:#f4f7fb;}
+  .empty{padding:40px 12px;text-align:center;color:var(--ink-3);font-size:13px;}
+
+  /* ================= 页面三：商品详情 ================= */
+  .detail-grid{display:grid;grid-template-columns:1fr;gap:14px;align-items:start;}
+  .kv{display:grid;grid-template-columns:1fr;gap:0;}
+  .kv-row{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:7px 0;border-bottom:1px dashed #f0f3f7;font-size:12.5px;}
+  .kv-row:last-child{border-bottom:0;}
+  .kv-row.full{grid-column:1 / -1;}
+  .kv-row .k{color:var(--ink-3);}
+  .kv-row .v{color:var(--ink);min-width:0;overflow-wrap:anywhere;}
+  .prod-head{display:flex;gap:12px;margin-bottom:12px;}
+  .prod-head .thumb{width:72px;height:72px;font-size:18px;}
+  .prod-title{font-size:14px;font-weight:600;line-height:1.45;}
+  .prod-sub{font-size:12.5px;color:var(--ink-2);margin-top:5px;}
+  .rawpic{font-size:12px;color:var(--ink-3);margin-top:6px;}
+  .cargo-cell{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .cargo-cell .nm{font-size:14px;font-weight:600;color:var(--ink);}
+  .cargo-meta{font-size:11.5px;color:var(--ink-3);margin-top:3px;line-height:1.6;}
+  .hist{margin:0;padding:0;list-style:none;}
+  .hist li{position:relative;padding:0 0 14px 16px;border-left:1px solid #e6ebf2;font-size:12.5px;color:var(--ink-2);}
+  .hist li:last-child{border-left-color:transparent;padding-bottom:0;}
+  .hist li::before{content:"";position:absolute;left:-4px;top:5px;width:7px;height:7px;border-radius:50%;background:#c3d3ea;border:2px solid #fff;}
+  .hist li.now::before{background:var(--brand);}
+  .hist .t{color:var(--ink-3);font-size:11.5px;margin-top:2px;}
+
+  /* ================= 弹窗 ================= */
+  .mask{position:fixed;inset:0;background:rgba(15,23,42,.42);display:none;z-index:80;padding:16px;overflow:auto;}
+  .mask.open{display:block;}
+  .modal{width:min(560px,100%);margin:40px auto;background:#fff;border-radius:12px;box-shadow:0 20px 48px rgba(15,23,42,.22);overflow:hidden;}
+  .modal-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line-2);}
+  .modal-hd h4{margin:0;font-size:15px;font-weight:600;}
+  .modal-bd{padding:16px;max-height:64vh;overflow:auto;}
+  .modal-ft{display:flex;justify-content:flex-end;gap:10px;padding:12px 16px;border-top:1px solid var(--line-2);background:#fbfcfe;}
+  .x-btn{border:0;background:transparent;font-size:18px;color:var(--ink-3);cursor:pointer;line-height:1;padding:2px 4px;border-radius:4px;}
+  .x-btn:hover{background:#f1f4f8;color:var(--ink);}
+  .radio-list{display:grid;grid-template-columns:1fr;gap:8px;}
+  .radio-item{
+    display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:8px;
+    padding:10px 11px;cursor:pointer;transition:border-color .15s,background .15s;min-height:44px;
+  }
+  .radio-item:hover{border-color:#bfd3ff;background:#fafcff;}
+  .radio-item.on{border-color:var(--brand);background:var(--brand-soft);}
+  .radio-item input{margin-top:2px;accent-color:var(--brand);}
+  .radio-item .rt{font-size:13px;font-weight:500;color:var(--ink);}
+  .radio-item .rs{display:block;font-size:11.5px;color:var(--ink-3);margin-top:1px;}
+  .radio-item .mut{margin-left:auto;font-size:11px;color:#98a2b3;background:#f4f6f9;border:1px solid #eaedf2;border-radius:4px;padding:1px 6px;white-space:nowrap;}
+  .radio-item.dis{opacity:.45;cursor:not-allowed;background:#fafbfd;}
+  .radio-item.dis:hover{border-color:var(--line);background:#fafbfd;}
+  .toast{
+    position:fixed;left:50%;bottom:32px;transform:translate(-50%,12px);z-index:120;
+    background:#1f2937;color:#fff;font-size:13px;border-radius:8px;padding:10px 16px;
+    box-shadow:0 10px 28px rgba(15,23,42,.28);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+    max-width:calc(100vw - 32px);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast.ok{background:#0f7a45;}
+  .toast.warn{background:#9a5b06;}
+  .hide{display:none !important;}
+
+  /* ================= 断点 ================= */
+  @media (min-width:768px){
+    .row2{grid-template-columns:1fr 1fr;}
+    .form-grid{grid-template-columns:1fr 1fr;}
+    .form-grid .span2{grid-column:1 / -1;}
+    .filters{grid-template-columns:repeat(3,1fr);}
+    .more-panel{grid-template-columns:repeat(3,1fr);}
+    .desc-layout{grid-template-columns:300px 1fr;}
+    .desc-layout .type-list{position:sticky;top:70px;}
+    .radio-list{grid-template-columns:1fr 1fr;}
+    .kv{grid-template-columns:1fr 1fr;gap:0 22px;}
+  }
+  @media (min-width:1180px){
+    .detail-grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);}
+    .filters{grid-template-columns:repeat(7,1fr);}
+    .more-panel{grid-template-columns:repeat(4,1fr);}
+  }
+  @media (max-width:900px){
+    .side{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .22s ease;box-shadow:12px 0 32px rgba(15,23,42,.24);}
+    body.nav-open .side{transform:translateX(0);}
+    body.nav-open .nav-mask{display:block;}
+    .nav-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:55;}
+    .menu-btn{display:inline-flex !important;}
+    .content{padding:12px;}
+    .topbar{padding:0 12px;}
+    .kv-row{grid-template-columns:96px 1fr;}
+  }
+  .menu-btn{
+    display:none;align-items:center;justify-content:center;width:34px;height:34px;
+    border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;color:var(--ink-2);flex:0 0 auto;
+  }
+  /* ============ 页面四：包裹详情（网页版用户端） ============ */
+  .pkg-shell{
+    max-width:980px;margin:0 auto;background:#fff;border-radius:14px;
+    box-shadow:0 10px 40px rgba(15,23,42,.10);border:1px solid #eceff3;overflow:hidden;
+  }
+  .pkg-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 14px;border-bottom:1px solid #f0f2f5;}
+  .pkg-hd h3{font-size:17px;font-weight:600;color:#1b2430;}
+  .pkg-body{padding:16px 18px 22px;background:#fff;}
+  .pkg-card{background:#fff;border-radius:12px;border:1px solid #eef1f5;margin-bottom:14px;overflow:hidden;}
+  .pkg-card-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px 10px;}
+  .pkg-card-hd .t{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:#1b2430;}
+  .pkg-card-hd .ic{display:none;}
+  .pkg-card-bd{padding:0 16px 16px;}
+  .pkg-code{background:#f7f8fa;border-radius:10px;padding:12px 14px;margin-bottom:14px;}
+  .pkg-code .lb{font-size:12.5px;color:#8b96a5;}
+  .pkg-code .vl{font-size:15px;font-weight:600;color:#1b2430;margin-top:3px;display:flex;align-items:center;gap:10px;}
+  .pkg-code .cp{font-size:12.5px;color:#2563eb;font-weight:400;cursor:pointer;}
+  .pkg-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;}
+  .pkg-grid .lb{font-size:12.5px;color:#8b96a5;margin-bottom:3px;}
+  .pkg-grid .vl{font-size:13.5px;color:#1b2430;}
+  .pkg-shelf{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f0f2f5;margin-top:14px;padding-top:12px;font-size:13px;color:#5b6675;}
+  .pkg-shelf b{color:#1b2430;font-weight:600;}
+  .pkg-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .pkg-metrics div{background:#f7f8fa;border-radius:10px;padding:11px 13px;}
+  .pkg-metrics .lb{font-size:12.5px;color:#8b96a5;margin-bottom:4px;}
+  .pkg-metrics .vl{font-size:14px;font-weight:600;color:#1b2430;}
+  .pkg-item{display:grid;grid-template-columns:64px 1fr 176px;gap:14px;padding:16px 0;border-top:1px solid #f2f4f7;}
+  .pkg-item:first-of-type{border-top:0;}
+  .pkg-item .thumb2{width:64px;height:64px;border-radius:8px;background:linear-gradient(135deg,#e8eefc,#dbe6fb);display:flex;align-items:center;justify-content:center;font-size:22px;color:#7d93b8;font-weight:600;}
+  .pkg-item .nm{font-size:14px;font-weight:600;color:#1b2430;line-height:1.45;}
+  .pkg-item .ds{font-size:12.5px;color:#7c8797;line-height:1.55;margin-top:4px;}
+  .pkg-item .qty{font-size:12.5px;color:#5b6675;margin-top:6px;}
+  .pkg-item .money{display:flex;gap:60px;margin-top:8px;}
+  .pkg-item .money .lb{font-size:12.5px;color:#8b96a5;margin-bottom:2px;}
+  .pkg-item .money .vl{font-size:13.5px;color:#1b2430;}
+  .pkg-item .money .vl.blue{color:#2563eb;font-weight:600;}
+  .pkg-side{text-align:right;display:flex;flex-direction:column;gap:8px;align-items:flex-end;}
+  .pkg-side .lb{font-size:12.5px;color:#8b96a5;}
+  .pkg-side .vl{font-size:13.5px;color:#1b2430;}
+  .cargo-tag{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:6px;font-size:12.5px;font-weight:500;}
+  .cargo-tag.gen{background:#f1f3f6;color:#4a5563;}
+  .cargo-tag.sp{background:#eef4ff;color:#1d4ed8;border:1px solid #dbe6ff;}
+  .cargo-tag.warn{background:#fff5e6;color:#b45309;border:1px solid #fde3bd;}
+  .pkg-side .note{font-size:11.5px;color:#b45309;}
+  .pkg-total{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#f7f8fa;border-radius:10px;margin-top:6px;font-size:13px;color:#5b6675;}
+  .pkg-total b{color:#1b2430;}
+  .pkg-alert{display:flex;gap:10px;align-items:flex-start;background:#fff8ec;border:1px solid #fbe0b8;border-radius:12px;padding:13px 15px;margin-bottom:14px;}
+  .pkg-alert .ai{width:18px;height:18px;border-radius:50%;background:#f59e0b;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px;}
+  .pkg-alert .tx{font-size:13.5px;color:#8a5a12;line-height:1.6;}
+  .pkg-alert .tx b{color:#7c4a06;}
+  .pkg-alert .lnk{color:#b45309;text-decoration:underline;cursor:pointer;margin-left:4px;}
+  /* 包裹详情：独立用户端演示（隐藏后台壳） */
+  body[data-page="pkg"],body[data-page="pkg"] .app{background:#f2f3f5;}
+  body[data-page="pkg"] .side,
+  body[data-page="pkg"] .topbar{display:none;}
+  body[data-page="pkg"] .content{padding:30px 20px 44px;background:#f2f3f5;}
+  .pkg-back{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#5b6675;background:#fff;border:1px solid #e5e8ee;border-radius:999px;padding:6px 12px;margin-bottom:12px;cursor:pointer;}
+  .pkg-back:hover{color:#2563eb;border-color:#c7d7f7;}
+  /* ============ 页面五：用户端 运费估算（线路预估） ============ */
+  .calc-wrap{max-width:1080px;margin:0 auto;}
+  .calc-head{margin:2px 0 14px;}
+  .calc-head h2{font-size:24px;font-weight:700;color:#111827;}
+  .calc-head p{font-size:13px;color:#6b7280;margin-top:6px;line-height:1.7;}
+  .calc-head p span{float:right;text-align:right;color:#9ca3af;font-size:12.5px;line-height:1.6;}
+  .calc-card{background:#fff;border-radius:14px;padding:20px 22px 22px;border:1px solid #eef0f4;box-shadow:0 2px 10px rgba(15,23,42,.04);margin-bottom:16px;}
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 18px;}
+  .calc-fld{min-width:0;}
+  .calc-fld.full{grid-column:1 / -1;}
+  .calc-fld.span2{grid-column:span 2;}
+  .calc-fld label{display:block;font-size:13px;color:#374151;margin-bottom:7px;}
+  .line.disabled{background:#fcfcfd;}
+  .line.disabled .nm{color:#6b7280;}
+  .calc-fld label i{color:#ef4444;font-style:normal;margin-right:3px;}
+  .calc-fld label em{font-style:normal;color:#9ca3af;font-size:12px;margin-left:6px;}
+  .calc-fld input,.calc-fld select{
+    width:100%;height:42px;border:1px solid #e5e7eb;border-radius:10px;padding:0 12px;
+    font-size:13.5px;color:#111827;background:#fff;outline:none;
+  }
+  .calc-fld input:focus,.calc-fld select:focus{border-color:#c7d2fe;box-shadow:0 0 0 3px rgba(99,102,241,.10);}
+  .dims{display:flex;align-items:center;gap:6px;}
+  .dims .dim{position:relative;flex:1;display:block;min-width:0;margin:0;}
+  .dims .dim input{width:100%;height:42px;padding:0 30px 0 11px;text-align:left;}
+  .dims .dim span{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11.5px;color:#9ca3af;}
+  .dims .mul{color:#c7ccd6;font-size:12px;flex:0 0 auto;}
+  .calc-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;}
+  @media (max-width:900px){
+    .calc-grid{grid-template-columns:1fr;}
+    .calc-fld.span2{grid-column:span 1;}
+  }
+  .calc-btns .go{height:42px;padding:0 30px;border:0;border-radius:10px;background:#5b3df5;color:#fff;font-size:14px;font-weight:600;cursor:pointer;}
+  .calc-btns .go:hover{background:#4c30e0;}
+  .calc-btns .rs{height:42px;padding:0 26px;border:1px solid #e5e7eb;background:#fff;border-radius:10px;font-size:14px;color:#374151;cursor:pointer;}
+  /* 商品类型选择器（分类 → 类型 两级） */
+  .picker{position:relative;}
+  .picker-box{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    min-height:42px;border:1px solid #e5e7eb;border-radius:10px;padding:6px 12px;background:#fff;cursor:pointer;
+  }
+  .picker-box.open,.picker-box:focus-within{border-color:#c7d2fe;box-shadow:0 0 0 3px rgba(99,102,241,.10);}
+  .picker-box .ph{font-size:13.5px;color:#9ca3af;}
+  .picker-box #pickerText{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;}
+  .picker-box .catnm{font-size:12.5px;color:#9ca3af;}
+  .picker-box .catnm:after{content:"›";margin-left:8px;color:#d1d5db;}
+  .picker-box .val{display:inline-flex;align-items:center;gap:6px;background:#f3f4f6;border-radius:6px;padding:3px 6px 3px 10px;font-size:13px;color:#111827;}
+  .picker-box .val b{font-weight:500;}
+  .picker-box .val .x{color:#9ca3af;cursor:pointer;font-size:14px;line-height:1;}
+  .picker-box .caret{color:#9ca3af;font-size:12px;}
+  .picker-panel{
+    display:none;position:absolute;z-index:40;left:0;right:0;top:calc(100% + 6px);
+    background:#fff;border:1px solid #eceef2;border-radius:12px;box-shadow:0 12px 34px rgba(15,23,42,.14);
+    overflow:hidden;grid-template-columns:220px 1fr;max-height:320px;
+  }
+  .picker-panel.open{display:grid;}
+  .picker-cats{border-right:1px solid #f1f2f5;overflow:auto;padding:6px;background:#fcfcfd;}
+  .picker-cats div{padding:9px 12px;font-size:13px;color:#4b5563;border-radius:8px;cursor:pointer;}
+  .picker-cats div:hover{background:#f5f6f8;}
+  .picker-cats div.on{background:#fff;color:#e11d48;font-weight:500;box-shadow:0 1px 3px rgba(15,23,42,.08);}
+  .picker-types{overflow:auto;padding:8px 10px;}
+  .picker-types div{
+    padding:9px 10px;font-size:13px;color:#4b5563;border-radius:6px;cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .picker-types div:hover{background:#f5f6f8;}
+  .picker-types div.on{color:#4f46e5;font-weight:500;background:#f4f3ff;}
+  .picker-types div i{font-style:normal;font-size:11.5px;color:#9ca3af;}
+  /* 线路结果 */
+  .line{background:#fff;border:1px solid #eef0f4;border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.04);}
+  .line-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px 14px;}
+  .line-hd .nm{font-size:15px;font-weight:600;color:#111827;line-height:1.5;}
+  .line-hd .nm .off{display:inline-block;margin-top:6px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:4px;padding:1px 6px;font-size:11.5px;font-weight:400;}
+  .line-meta{display:flex;gap:56px;margin-top:10px;}
+  .line-meta .lb{font-size:12.5px;color:#9ca3af;margin-bottom:4px;}
+  .line-meta .vl{font-size:14px;color:#111827;font-weight:500;}
+  .line-meta .vl.big{font-size:17px;font-weight:700;color:#5b3df5;}
+  .line-meta .vl.mut{color:#9ca3af;font-weight:400;}
+  .line-act{align-self:flex-start;}
+  .line-act button{height:34px;padding:0 14px;border:1px solid #e5e7eb;background:#fff;border-radius:8px;font-size:13px;color:#374151;cursor:pointer;}
+  .line-act button:disabled{color:#c4c9d2;cursor:not-allowed;background:#fafbfc;}
+  .line-bar{display:flex;align-items:center;gap:8px;background:#fffbeb;border-top:1px solid #fdf3d7;padding:11px 20px;font-size:13px;color:#b45309;}
+  .line-bar .ai{width:16px;height:16px;border-radius:50%;background:#f59e0b;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .line-bar b{color:#92400e;}
+  .calc-empty{background:#fff;border:1px dashed #e5e7eb;border-radius:14px;padding:34px;text-align:center;color:#9ca3af;font-size:13.5px;}
+  .off-block{background:#fff;border:1px solid #eef0f4;border-radius:14px;margin:2px 0 12px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.04);}
+  .off-hd{padding:14px 18px;font-size:13px;color:#8b93a1;background:#fcfcfd;border-bottom:1px solid #f3f4f7;}
+  .off-row{display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid #f6f7f9;flex-wrap:wrap;}
+  .off-row:first-of-type{border-top:0;}
+  .off-row .tg{flex:0 0 auto;background:#f4f5f7;color:#8b93a1;border-radius:4px;padding:2px 7px;font-size:11.5px;}
+  .off-row .nm{flex:0 1 auto;font-size:13px;color:#6b7280;min-width:0;}
+  .off-row .why{margin-left:auto;font-size:12.5px;color:#b45309;}
+  .off-row .why b{color:#92400e;}
+  body[data-page="calc"],body[data-page="calc"] .app{background:#f5f6f8;}
+  body[data-page="calc"] .side,body[data-page="calc"] .topbar{display:none;}
+  body[data-page="calc"] .content{padding:26px 20px 44px;background:#f5f6f8;}
+  /* ============ 页面六：选择物流线路（提交包裹弹窗） ============ */
+  body[data-page="lines"],body[data-page="lines"] .app{background:#eef0f4;}
+  body[data-page="lines"] .side,body[data-page="lines"] .topbar{display:none;}
+  body[data-page="lines"] .content{padding:26px 20px 44px;background:#eef0f4;}
+  .ln-back{max-width:820px;margin:0 auto 12px;}
+  .ln-modal{max-width:820px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 14px 46px rgba(15,23,42,.16);overflow:hidden;}
+  .ln-hd{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;}
+  .ln-hd h3{font-size:16px;font-weight:600;color:#111827;}
+  .ln-bar{display:flex;align-items:center;gap:8px;background:#f5f6f9;border-radius:8px;margin:0 20px 12px;padding:10px 14px;font-size:13px;color:#4b5563;}
+  .ln-bar b{color:#111827;}
+  .ln-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px 6px;max-height:520px;overflow:auto;}
+  .ln-card{border:1px solid #eceef2;border-radius:10px;padding:14px 14px 0;display:flex;flex-direction:column;min-height:150px;background:#fff;}
+  .ln-card:hover{border-color:#dcd7fe;box-shadow:0 4px 14px rgba(91,61,245,.10);}
+  .ln-card.off{background:#fcfcfd;}
+  .ln-card.off:hover{border-color:#eceef2;box-shadow:none;}
+  .ln-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .ln-nm{font-size:13.5px;font-weight:600;color:#111827;line-height:1.5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .ln-tg{font-size:10.5px;font-weight:400;border-radius:4px;padding:1px 5px;background:#eef2ff;color:#4f46e5;}
+  .ln-tg.off{background:#fdecec;color:#dc2626;}
+  .ln-price{font-size:15px;font-weight:700;color:#5b3df5;white-space:nowrap;}
+  .ln-card.off .ln-price{color:#9ca3af;font-weight:500;}
+  .ln-desc{font-size:12.5px;color:#9aa1ac;line-height:1.6;margin-top:8px;flex:1;}
+  .ln-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #f5f6f8;margin-top:8px;}
+  .ln-ft .eta{font-size:12.5px;color:#6b7280;}
+  .ln-ft .more{font-size:12.5px;color:#5b3df5;cursor:pointer;}
+  .ln-why{background:#fff7f7;border-top:1px solid #fdeaea;margin:0 -14px;padding:9px 14px;font-size:12.5px;color:#dc2626;border-radius:0 0 10px 10px;}
+  .ln-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px 18px;}
+  .ln-foot button{height:36px;padding:0 18px;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#374151;}
+  .ln-foot button.primary{background:#5b3df5;border-color:#5b3df5;color:#fff;font-weight:600;}
+  @media (max-width:760px){.ln-grid{grid-template-columns:1fr;}}
+  /* ============ 页面七 / 八：移动端 运费估算 + 选择物流线路 ============ */
+  body[data-page="mcalc"],body[data-page="mcalc"] .app,
+  body[data-page="mlines"],body[data-page="mlines"] .app{background:#eceef2;}
+  body[data-page="mcalc"] .side,body[data-page="mcalc"] .topbar,
+  body[data-page="mlines"] .side,body[data-page="mlines"] .topbar{display:none;}
+  body[data-page="mcalc"] .content,
+  body[data-page="mlines"] .content{padding:24px 16px 40px;background:#eceef2;}
+  .m-wrap{max-width:392px;margin:0 auto;}
+  .m-back{margin-bottom:12px;}
+  .m-phone{background:#f4f5f7;border-radius:20px;box-shadow:0 14px 40px rgba(15,23,42,.14);overflow:hidden;border:1px solid #e6e8ec;}
+  .m-nav{display:flex;align-items:center;justify-content:center;position:relative;height:50px;background:#fff;border-bottom:1px solid #f0f1f4;}
+  .m-nav .ttl{font-size:16px;font-weight:600;color:#111827;}
+  .m-nav .bk{position:absolute;left:14px;font-size:18px;color:#111827;}
+  .m-body{padding:12px 12px 18px;}
+  .m-card{background:#fff;border-radius:14px;padding:14px 14px 16px;margin-bottom:12px;}
+  .m-loc{display:flex;align-items:center;gap:8px;margin-bottom:16px;}
+  .m-loc .bx{flex:1;background:#f4f5f8;border-radius:10px;padding:10px 12px;min-width:0;}
+  .m-loc .lb{font-size:12px;color:#8b93a1;margin-bottom:4px;}
+  .m-loc .vl{font-size:15px;font-weight:600;color:#111827;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .m-loc .vl em{font-style:normal;font-size:12px;color:#8b93a1;font-weight:400;}
+  .m-loc .arw{color:#b9c0cb;font-size:16px;flex:0 0 auto;}
+  .m-lb{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;color:#111827;margin:0 0 9px;}
+  .m-lb em{font-style:normal;font-size:12px;color:#9aa1ac;font-weight:400;}
+  .m-input{position:relative;}
+  .m-input input{width:100%;height:54px;border:1px solid #e8eaee;border-radius:10px;padding:0 34px 0 14px;font-size:22px;font-weight:600;color:#111827;outline:none;}
+  .m-input input:focus{border-color:#c9c2fb;}
+  .m-input span{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:13px;color:#9aa1ac;}
+  .m-quick{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .m-quick button{height:32px;padding:0 14px;border-radius:8px;border:0;background:#f4f5f8;color:#4b5563;font-size:13px;cursor:pointer;}
+  .m-quick button.on{background:#ece9ff;color:#5b3df5;font-weight:500;}
+  .m-dims{display:flex;align-items:center;gap:6px;}
+  .m-dims input{flex:1;min-width:0;height:46px;border:1px solid #e8eaee;border-radius:10px;text-align:center;font-size:15px;color:#111827;outline:none;}
+  .m-dims i{font-style:normal;color:#c3c8d1;font-size:12px;}
+  .m-btns{display:flex;gap:10px;margin-top:16px;}
+  .m-btns button{flex:1;height:46px;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;}
+  .m-btns .go{background:#5b3df5;color:#fff;border:0;}
+  .m-btns .rs{background:#fff;color:#111827;border:1px solid #e5e7eb;}
+  .m-sec{display:flex;align-items:center;gap:8px;padding:6px 4px 8px;}
+  .m-sec .t{font-size:16px;font-weight:700;color:#111827;}
+  .m-sec .c{font-size:12.5px;color:#8b93a1;}
+  .m-sub{font-size:12px;color:#9aa1ac;padding:0 4px 10px;}
+  .m-line{background:#fff;border-radius:14px;padding:13px 14px;margin-bottom:10px;}
+  .m-line .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .m-line .nm{font-size:14.5px;font-weight:600;color:#111827;line-height:1.45;}
+  .m-line .pr{font-size:18px;font-weight:700;color:#5b3df5;white-space:nowrap;}
+  .m-line.off{background:#f6f3ff;}
+  .m-line.off .nm{color:#8b8f9a;font-weight:500;}
+  .m-line.off .pr{color:#8b7bf0;font-size:16px;font-weight:600;}
+  .m-line .eta{font-size:12.5px;color:#8b93a1;margin-top:6px;}
+  .m-line .wgt{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed #eceef2;margin-top:10px;padding-top:9px;font-size:12.5px;color:#6b7280;}
+  .m-line .wgt .mre{color:#5b3df5;}
+  .m-line .why{margin-top:9px;padding-top:9px;border-top:1px dashed #e7e2f7;font-size:12.5px;color:#b91c1c;line-height:1.65;}
+  .m-line .why b{color:#b91c1c;}
+  .m-tip{font-size:11.5px;color:#9aa1ac;line-height:1.8;padding:6px 4px 0;}
+  .m-tip .t{display:block;font-size:13px;font-weight:600;color:#4b5563;margin-bottom:4px;}
+
+  /* ---- 移动端：选择物流线路 ---- */
+  .ml-body{padding:12px 12px 0;max-height:none;}
+  .ml-list{padding-bottom:14px;}
+  .ml-card{background:#fff;border-radius:14px;padding:14px 14px 12px;margin-bottom:12px;border:1px solid transparent;cursor:pointer;transition:border-color .15s,box-shadow .15s;}
+  .ml-card:hover{border-color:#ddd8fb;}
+  .ml-card.pick{border-color:#5b3df5;box-shadow:0 0 0 2px rgba(91,61,245,.10);}
+  .ml-row{display:flex;align-items:flex-start;gap:10px;}
+  .ml-radio{flex:0 0 auto;width:17px;height:17px;border-radius:50%;border:1.5px solid #d3d7de;margin-top:2px;position:relative;}
+  .ml-card.pick .ml-radio{border-color:#5b3df5;}
+  .ml-card.pick .ml-radio:after{content:"";position:absolute;inset:3px;border-radius:50%;background:#5b3df5;}
+  .ml-nm{flex:1;min-width:0;font-size:15px;font-weight:600;color:#111827;line-height:1.45;}
+  .ml-pr{flex:0 0 auto;font-size:17px;font-weight:700;color:#111827;white-space:nowrap;}
+  .ml-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-left:27px;}
+  .ml-meta .d{font-size:12.5px;color:#8b93a1;}
+  .ml-detail{height:28px;padding:0 10px;border-radius:7px;border:1px solid #ded9fb;background:#fff;color:#5b3df5;font-size:12.5px;cursor:pointer;white-space:nowrap;}
+  .ml-detail:hover{background:#f7f5ff;}
+  .ml-why{margin-top:11px;padding:9px 11px;border-radius:8px;background:#fff5f5;border:1px solid #fde3e3;font-size:12.5px;color:#c81e1e;line-height:1.65;}
+  .ml-why b{font-weight:600;}
+  .ml-why .n{display:inline-block;font-weight:600;margin-right:2px;}
+  .ml-why i{font-style:normal;color:#e0574f;}
+  .ml-card.off{background:#f7f7f9;border-color:#f0f0f3;cursor:not-allowed;box-shadow:none;}
+  .ml-card.off:hover{border-color:#f0f0f3;}
+  .ml-card.off .ml-nm{color:#8f949d;font-weight:500;}
+  .ml-card.off .ml-pr{color:#a8adb6;font-size:15px;font-weight:600;}
+  .ml-card.off .ml-radio{border-color:#e2e5ea;}
+  .ml-card.off .ml-detail{border-color:#e6e8ec;color:#9aa1ac;background:#fff;}
+  .ml-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px 15px;border-top:1px solid #eceef2;background:#fff;}
+  .ml-bar .k{font-size:12px;color:#8b93a1;line-height:1.5;}
+  .ml-bar .v{font-size:19px;font-weight:700;color:#5b3df5;line-height:1.25;}
+  .ml-bar .cta{height:44px;min-width:104px;border-radius:12px;border:0;background:#c9c4f5;color:#fff;font-size:15px;font-weight:600;cursor:not-allowed;}
+  .ml-bar .cta.on{background:#5b3df5;cursor:pointer;}
+  .ml-note{font-size:11.5px;color:#9aa1ac;line-height:1.75;padding:0 4px 10px;}
+
+  /* ================= 页面九：货物分类配置（后台） ================= */
+  .cat-tags{display:flex;flex-wrap:wrap;gap:5px;}
+  .cat-tags span{font-size:11.5px;border:1px solid #dfe6f1;background:#f5f8fd;color:#3d5578;border-radius:4px;padding:1px 6px;white-space:nowrap;}
+  .cat-tags span.none{border-color:#eceff3;background:#f7f8fa;color:#9aa1ac;}
+  .cat-tags span.reuse{border-color:#dcd3fb;background:#f4f0ff;color:#5b3df5;}
+  .pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .pick{
+    display:flex;gap:8px;align-items:flex-start;border:1px solid #e2e7ee;border-radius:7px;
+    padding:8px 10px;cursor:pointer;font-size:12.5px;background:#fff;transition:border-color .15s,background .15s;
+  }
+  .pick:hover{border-color:#c6d2e4;}
+  .pick .bx{width:14px;height:14px;border-radius:3px;border:1px solid #cbd3de;flex:0 0 auto;margin-top:1px;position:relative;background:#fff;}
+  .pick.on .bx{background:var(--brand);border-color:var(--brand);}
+  .pick.on .bx:after{content:"✓";position:absolute;left:2px;top:-2px;color:#fff;font-size:10px;line-height:1;}
+  .pick.on{border-color:var(--brand);background:var(--brand-soft);}
+  .pick .t{font-size:12.5px;color:var(--ink);line-height:1.4;}
+  .pick .d{font-size:11px;color:var(--ink-3);margin-top:2px;}
+  .pick.dim{opacity:.75;}
+  .cat-flow{display:grid;grid-template-columns:1fr;gap:10px;}
+  .cat-flow .step{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line-2);border-radius:8px;background:#fbfcfe;}
+  .cat-flow .step b{font-size:12.5px;color:var(--ink);display:block;margin-bottom:2px;}
+  .cat-flow .step span{font-size:12px;color:var(--ink-3);line-height:1.6;}
+  table.tb tbody tr[draggable="true"]{cursor:grab;}
+  .drag-h{color:#b6c0cf;font-size:14px;line-height:1;user-select:none;letter-spacing:-1px;}
+  table.tb tbody tr.dragging{opacity:.45;}
+  table.tb tbody tr.drag-over td{background:#eef4ff;}
+  .sel-order{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:8px;border:1px dashed #dde4ee;border-radius:7px;background:#fbfcfe;min-height:38px;}
+  .sel-order .si{display:inline-flex;align-items:center;gap:5px;background:#eef2fb;border:1px solid #dbe4f5;border-radius:5px;padding:3px 8px;font-size:12px;color:#35507a;cursor:grab;user-select:none;}
+  .sel-order .si .n{font-size:10px;color:#8ba0bd;}
+  .sel-order .si.drag-over{border-color:var(--brand);color:var(--brand);background:#ede9ff;}
+  .sel-order .ph{font-size:12px;color:#9aa1ac;padding:2px;}
+</style>
+</head>
+<body data-page="desc">
+<div class="nav-mask" id="navMask"></div>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="logo" id="brandLogo">S</div>
+      <div>
+        <div class="nm" id="brandName">SztBuy</div>
+        <div class="sub" id="brandSub">平台管理中心</div>
+      </div>
+    </div>
+    <div class="end-switch" id="endSwitch">
+      <button type="button" data-end="desc">平台端</button>
+      <button type="button" data-end="list">店长后台</button>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <button class="menu-btn" id="menuBtn" aria-label="展开菜单">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="crumb" id="crumb"></div>
+      </div>
+      <div class="top-right">
+        <span class="env">原型演示</span>
+        <span class="who">admin</span>
+        <div class="avatar">A</div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ================= 视图一：平台端 · 货物类型描述 ================= -->
+      <section class="view" id="view-desc">
+        <div class="jump-bar">
+          <span class="jt">原型页面：</span>
+          <span>① 货物类型描述（当前页，平台端）</span>
+          <span style="color:#cbd5e1;">|</span>
+          <span class="link" id="jumpList">② 仓库商品列表 ›</span>
+          <span class="link" id="jumpDetail">③ 仓库商品详情 ›</span>
+          <span class="link" id="jumpPkg">④ 包裹详情（网页版） ›</span>
+          <span class="link" id="jumpCalc">⑤ 运费估算（网页版） ›</span>
+          <span class="link" id="jumpLines">⑥ 选择物流线路（网页版） ›</span>
+          <span class="link" id="jumpMcalc">⑦ 运费估算（移动端） ›</span>
+          <span class="link" id="jumpMlines">⑧ 选择物流线路（移动端） ›</span>
+          <span class="link" id="jumpCat">⑨ 货物分类配置（平台端） ›</span>
+          <span style="margin-left:auto;color:var(--ink-3);font-size:12px;">也可用左侧「平台端 / 店长后台」切换</span>
+        </div>
+        <div class="tip info" style="margin-bottom:14px;">
+          <span class="ico">i</span>
+          <span>本页只维护<b>2 项</b>：判定标准（「必须满足」+「必须排除」两段）、置信度阈值。判定关键词已<b>下线</b>（与判定标准重复）。类型的名称、编码与顺序在「业务字典 · 货物类型」维护，本页不做增删改。</span>
+        </div>
+
+        <div class="desc-layout">
+          <div class="card type-list">
+            <div class="card-hd">
+              <h3>货物类型<span class="hint" id="typeCount"></span></h3>
+              <button class="btn sm" id="addTypeBtn">新增类型</button>
+            </div>
+            <div id="typeList"></div>
+            <div style="padding:10px 12px;border-top:1px solid var(--line-2);font-size:11.5px;color:var(--ink-3);line-height:1.6;">
+              支持多标签并列：一个商品可同时打入多个货物类型，各自达阈值即落标；<b style="color:#52606f;">唯一例外是普货</b>——命中任一非普货类型即不落普货。
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <h3 id="formTitle">描述词配置</h3>
+              <div class="label-line" id="formBadges"></div>
+              <button class="btn sm" id="testBtn" style="margin-left:auto;">测试识别</button>
+            </div>
+            <div class="card-bd">
+              <div class="form-grid">
+                <div class="field span2">
+                  <label><span class="req">*</span>判定标准 <em style="font-style:normal;color:var(--ink-3);font-weight:400;">一个字段，两段：先写必须满足，再写必须排除</em></label>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div>
+                      <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:4px;">① 必须满足（命中才可能是本类型）</div>
+                      <textarea id="fDef" rows="3" placeholder="含锂电池 / 蓄电池，或需充电才可使用。"></textarea>
+                    </div>
+                    <div>
+                      <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:4px;">② 必须排除（命中即一票否决，选填）</div>
+                      <textarea id="fExclude" rows="3" placeholder="不可充电的插电款不算；仅配数据线不算。"></textarea>
+                    </div>
+                  </div>
+                  <div class="err-msg" id="errDef">请填写「必须满足」的条件</div>
+                </div>
+
+                <div class="field">
+                  <label><span class="req">*</span>置信度阈值</label>
+                  <input type="number" id="fThreshold" min="0" max="1" step="0.01" value="0.9">
+                  <div class="err-msg" id="errThreshold">阈值需在 0 ~ 1 之间</div>
+                </div>
+              </div>
+            </div>
+            <div class="sticky-actions">
+              <span class="left-note" id="saveNote">尚未修改</span>
+              <button class="btn" id="resetBtn">重置</button>
+              <button class="btn primary" id="saveBtn">保存判定标准</button>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="card-hd"><h3>打标与过滤规则说明</h3><span class="hint">与需求结论一致，供研发/测试对照</span></div>
+          <div class="card-bd">
+            <ul class="rule-list">
+              <li><b>单节点打标：</b>在商品发货（物流揽收）时打标，下单环节不打标、不提示；打标输入包含<b>商品主图、规格图片（SKU 图）、标题与规格参数、淘宝商品属性（品牌/型号/电压/功率/充电方式/材质/容量等）、商品分类</b>，全部一起送判；<b>命中即落标</b>，判型只做一次，不再做照片二次归类、也不进人工复核队列（判错由运营在仓库商品详情手工改判）。</li>
+              <li><b>只判类型：</b>尺寸、重量不进判定输入，也不影响类型；它们只在用户下单选线路时用于围长与限重校验。</li>
+              <li><b>判定依据只有一个：</b>判定标准（含「必须满足 + 必须排除」两段）+ 阈值。「必须排除」命中即一票否决。<b>判定关键词已下线</b>——它和「必须满足」是同一件事的两种写法，且多标签判型是一次调用判全部类型，关键词既不省成本也不省延迟，留着只会让运营维护两遍、两处说法打架。「命中依据」（命中了哪段标题、哪条属性）由系统在判定后自动回填，只读，不参与判定。</li>
+              <li><b>不需要再维护排除项字段：</b>排除逻辑写在判定标准的「必须排除」段里，不再单设字段，避免两处口径打架；也不再做关键词冲突检测（硬冲突/软冲突随关键词一并下线）。</li>
+              <li><b>并列落标：</b>一个商品可同时打入多个货物类型，<b>每个类型各自判置信度，达到各自阈值即落标，允许并列</b>（如「内电 / 带磁 + 敏感品」+「品牌」）；唯一例外是<b>普货</b>——命中任一非普货类型即不落普货。</li>
+              <li><b>命中即定，不做二次打标：</b>只要有一个类型达标就完成打标；<b>其余类型未命中、或置信度不够阈值，都不影响已落标的类型，也不触发人工复核</b>。同一商品不做第二次判定，运营只在发现判错时手工改判。全部类型都没命中、或命中了但置信度不够阈值时，该商品的打标状态为<b>「未打标」</b>，不可提交包裹，由运营介入人工打标（在仓库商品详情配置类型）。</li>
+              <li><b>样本（第一期不做）：</b>不做命中样本、排除样本，也<b>不影响类型判定</b>——判定只看判定标准 + 阈值。样本原本只用于「给模型参考、回归测试、人工复核依据」，属提准确率的辅助手段；同款复用靠第三方 SKU 编码，不依赖样本。第二期若要提准确率，再把人工改判的商品沉淀成样本并接入回归测试。</li>
+              <li><b>同款复用：</b>以第三方 SKU 编码判同款，命中「人工确认」或「AI 高置信」标签即复用，不再调用 AI。</li>
+              <li><b>线路过滤：</b>包裹内每个商品的<b>全部货物类型标签</b>都被线路支持，该线路才可选；否则置灰并提示「包裹内含××商品」。</li>
+              <li><b>人工确认即终态：</b>运营在仓库商品详情修改过货物类型的商品，标记为人工确认，<b>不再进入 AI 判定队列、不被同款复用或后续 AI 结果覆盖</b>，但仍可作为同款商品的复用依据。</li>
+              <li><b>列表与筛选：</b>仓库商品列表「货物类型」列只展示最终归属类型，未落标的统一显示「未打标」；筛选项为各货物类型 + 「未打标（为空）」，详情页打标状态只有「未打标 / 打标中 / 已打标」三种。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图九：平台端 · 货物分类配置 ================= -->
+      <section class="view hide" id="view-cat">
+        <div class="jump-bar">
+          <span class="jt">原型页面：</span>
+          <span class="link" id="catBackDesc">◀ 返回货物类型描述</span>
+          <span style="color:#cbd5e1;">|</span>
+          <span>⑨ 货物分类配置（当前页，平台端）</span>
+          <span class="link" id="catJumpCalc">⑤ 运费估算（网页版） ›</span>
+        </div>
+
+        <div class="tip info" style="margin-bottom:14px;">
+          <span class="ico">i</span>
+          <span>分类是<b>用户视角的展示属性</b>，只决定用户在运费估算里「先看到哪些分组、分组下有哪些类型」；<b>同一个货物类型可以归属多个分类</b>（如「敏感品」同时出现在「美妆 / 个护」和「日用 / 家居」）。能否承运仍只由货物类型 + 线路配置决定，分类不参与校验。</span>
+        </div>
+
+        <div class="cat-flow" style="margin-bottom:14px;">
+          <div class="step"><span style="font-size:16px;line-height:1;">1</span><div><b>后台配置分类与映射</b><span>本页维护「分类」及其关联的货物类型、展示顺序、启用状态。</span></div></div>
+          <div class="step"><span style="font-size:16px;line-height:1;">2</span><div><b>用户端两级选择</b><span>用户先选分类，再选该分类下的货物类型；<b>类型必须选</b>，不允许只选分类。</span></div></div>
+          <div class="step"><span style="font-size:16px;line-height:1;">3</span><div><b>按类型过滤线路</b><span>拿到类型编码后走与后台一致的线路校验，与分类无关。</span></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h3>货物分类<span class="hint" id="catCount"></span></h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn sm" id="catAddBtn">新增分类</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="tb" style="min-width:1180px;">
+              <colgroup>
+                <col style="width:34px;"><col style="width:150px;"><col style="width:130px;"><col><col style="width:80px;"><col style="width:56px;"><col style="width:130px;"><col style="width:120px;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th></th><th>分类名称</th><th>英文名</th><th>关联货物类型（用户端顺序）</th><th>类型数</th><th>顺序</th><th>状态 / 更新时间</th><th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="catBody"></tbody>
+            </table>
+          </div>
+          <div style="padding:10px 14px;border-top:1px solid var(--line-2);font-size:11.5px;color:var(--ink-3);line-height:1.7;">
+            按住最左侧 <b style="color:#52606f;">⠿</b> 可拖拽调整分类顺序，用户端按下拉顺序展示。紫色标签表示该类型<b style="color:#5b3df5;">同时被其他分类引用</b>。分类或类型停用后，用户端不再展示，历史询价与历史包裹仍显示原名。
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <div class="card-hd"><h3>配置规则</h3><span class="hint">研发 / 测试对照</span></div>
+          <div class="card-bd">
+            <ul class="rule-list">
+              <li><b>映射关系：</b>分类 ↔ 货物类型为多对多；一个分类下可挂多个类型，一个类型可被多个分类引用，映射表单独维护排序。</li>
+              <li><b>类型必选：</b>用户端必须选到具体货物类型才能计算线路；只选分类不选类型时计算按钮置灰并提示。</li>
+              <li><b>空分类不展示：</b>分类下没有启用的类型、或分类本身停用时，用户端整组隐藏。</li>
+              <li><b>停用不删除：</b>已被历史询价 / 包裹引用过的分类只允许停用，保证历史记录可还原。</li>
+              <li><b>与打标解耦：</b>AI 打标与人工修改只产出货物类型，不产生分类；用户端分类名仅用于展示分组。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+</section>
+
+      <!-- ================= 视图二：仓库商品列表 ================= -->
+      <section class="view hide" id="view-list">
+        <div class="card" style="overflow:hidden;">
+          <div class="filters" style="border-bottom:1px solid var(--line-2);">
+            <div><label>商品编码</label><input type="text" id="fltCode" placeholder="精确查询"></div>
+            <div><label>商品名称</label><input type="text" id="fltName" placeholder="模糊查询"></div>
+            <div><label>来源单号</label><input type="text" id="fltOrder" placeholder="精确查询"></div>
+            <div><label>快递单号</label><input type="text" id="fltTracking" placeholder="精确查询"></div>
+            <div><label>用户</label><input type="text" id="fltUser" placeholder="用户名 / 用户ID"></div>
+            <div>
+              <label>货物类型<span style="color:#2563eb;font-size:11px;margin-left:4px;">新增</span></label>
+              <select id="fltCargo"><option value="">全部</option></select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-end;">
+              <button class="btn" id="moreBtn" style="flex:1;">更多筛选</button>
+              <button class="btn primary" id="searchBtn" style="flex:1;">查询</button>
+            </div>
+            <div class="more-panel" id="morePanel">
+              <div>
+                <label>仓库</label>
+                <select id="fltWh">
+                  <option value="">全部仓库</option>
+                  <option value="深圳仓">深圳仓</option>
+                  <option value="义乌仓">义乌仓</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;align-items:flex-end;">
+                <button class="btn" id="resetFilterBtn" style="flex:1;">重置</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tabs" id="tabs">
+            <button class="tab on" data-tab="all">全部<span class="c" id="c-all"></span></button>
+            <button class="tab" data-tab="wait">待入库<span class="c" id="c-wait"></span></button>
+            <button class="tab" data-tab="qc">已入库待质检<span class="c" id="c-qc"></span></button>
+            <button class="tab" data-tab="qcd">质检完成<span class="c" id="c-qcd"></span></button>
+            <button class="tab" data-tab="processing">加工中<span class="c" id="c-processing"></span></button>
+            <button class="tab" data-tab="outbound">出库中<span class="c" id="c-outbound"></span></button>
+            <button class="tab" data-tab="out">已出库<span class="c" id="c-out"></span></button>
+            <button class="tab" data-tab="overdue">已超期<span class="c" id="c-overdue"></span></button>
+          </div>
+
+          <div class="list-bar">
+            <span id="selInfo">已选 0 条</span>
+            <span id="totalInfo">共 0 条记录</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="tb">
+              <colgroup>
+                <col style="width:36px">
+                <col style="width:126px">
+                <col style="width:58px">
+                <col style="width:58px">
+                <col style="width:40px">
+                <col style="width:158px">
+                <col style="width:104px">
+                <col style="width:126px">
+                <col style="width:100px">
+                <col style="width:44px">
+                <col style="width:98px">
+                <col style="width:100px">
+                <col style="width:96px">
+                <col style="width:74px">
+                <col style="width:96px">
+                <col style="width:74px">
+                <col style="width:74px">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="checkAll" aria-label="全选"></th>
+                  <th>商品编码</th>
+                  <th>业务类型</th>
+                  <th>仓库</th>
+                  <th>图片</th>
+                  <th>商品名称</th>
+                  <th>商品规格</th>
+                  <th>货物类型</th>
+                  <th>来源单号</th>
+                  <th>数量</th>
+                  <th>关联包裹</th>
+                  <th>快递单号</th>
+                  <th>用户</th>
+                  <th>仓库状态</th>
+                  <th>入库时间</th>
+                  <th>仓储期限</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="tbBody"></tbody>
+            </table>
+            <div class="empty hide" id="emptyBox">没有符合条件的商品，试试调整筛选条件。</div>
+          </div>
+
+          <div class="pg-bar">
+            <div class="pg-info" id="pgInfo">共 0 条</div>
+            <div class="pager">
+              <button class="pg" id="pgPrev">‹</button>
+              <button class="pg on">1</button>
+              <button class="pg" data-pg="2">2</button>
+              <button class="pg" data-pg="3">3</button>
+              <button class="pg" id="pgNext">›</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图三：仓库商品详情 ================= -->
+      <section class="view hide" id="view-detail">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
+          <button class="btn" id="backBtn">‹ 返回列表</button>
+          <div style="font-size:15px;font-weight:600;">仓库商品详情</div>
+        </div>
+
+
+        <div class="detail-grid">
+          <!-- 商品信息 -->
+          <div class="card">
+            <div class="card-hd">
+              <h3>商品信息</h3>
+              <span class="chip green" id="dtQcChip">质检完成</span>
+            </div>
+            <div class="card-bd">
+              <div class="prod-head">
+                <div class="thumb" id="dtThumb">商</div>
+                <div style="min-width:0;">
+                  <div class="prod-title" id="dtName">—</div>
+                  <div class="prod-sub" id="dtSpec">—</div>
+                  <div class="rawpic">商品原始图片</div>
+                </div>
+              </div>
+              <div class="kv" id="dtKv"></div>
+            </div>
+          </div>
+
+          <!-- 仓储信息 -->
+          <div class="card">
+            <div class="card-hd">
+              <h3>仓储信息</h3>
+              <span class="chip gray" id="dtWhStatus">待入库</span>
+            </div>
+            <div class="card-bd">
+              <div class="kv" id="dtWhKv"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 质检信息：邮寄属性 → 货物类型 -->
+        <div class="card" style="margin-top:14px;">
+          <div class="card-hd">
+            <h3>质检信息<span class="hint">数量按商品位置展示，重量和尺寸取当前所属包裹的测量数据</span></h3>
+            <span class="chip gray">查看整单质检</span>
+          </div>
+          <div class="card-bd">
+            <div class="kv" id="dtQcKv"></div>
+
+            <div style="margin-top:14px;border-top:1px solid var(--line-2);padding-top:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:13px;color:var(--ink-3);">货物类型</span>
+                  <span class="chip gray" style="font-size:10px;height:18px;">替换原「邮寄属性」</span>
+                </div>
+                <button class="btn sm" id="editCargoBtn">修改货物类型</button>
+              </div>
+
+              <div class="cargo-cell">
+                <span class="nm" id="dtCargoName">—</span>
+                <span class="chip gray" id="dtTagStatus">—</span>
+              </div>
+              <div class="cargo-meta" id="dtCargoMeta">—</div>
+
+              <div style="margin-top:12px;">
+                <div style="font-size:12.5px;color:var(--ink-3);margin-bottom:8px;">变更记录</div>
+                <ul class="hist" id="dtHist"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图四：包裹详情（网页版用户端） ================= -->
+      <section class="view hide" id="view-pkg">
+        <div style="max-width:980px;margin:0 auto;">
+          <div class="pkg-back" id="pkgBack">← 返回原型导航（后台视图）</div>
+        </div>
+        <div class="pkg-shell">
+          <div class="pkg-hd">
+            <h3>包裹详情</h3>
+            <button class="x-btn" aria-label="关闭" style="font-size:20px;">×</button>
+          </div>
+          <div class="pkg-body">
+
+            <div class="pkg-alert">
+              <span class="ai">!</span>
+              <div class="tx">
+                <b>本包裹有 1 件商品还在打标中，打标完成前暂不能提交包裹。</b><br>
+                系统自动完成打标（一般 30 秒内，超时自动重试 1 次），无需操作。
+              </div>
+            </div>
+
+            <div class="pkg-card">
+              <div class="pkg-card-hd">
+                <div class="t"><span class="ic"></span>包裹信息</div>
+                <div style="display:flex;gap:6px;">
+                  <span class="chip green">已入库</span>
+                  <span class="chip">代购</span>
+                </div>
+              </div>
+              <div class="pkg-card-bd">
+                <div class="pkg-code">
+                  <div class="lb">快递单号</div>
+                  <div class="vl">QQ26122901 <span class="cp">复制</span></div>
+                </div>
+                <div class="pkg-grid">
+                  <div><div class="lb">物流</div><div class="vl">圆通速递</div></div>
+                  <div><div class="lb">所属仓库</div><div class="vl">天马中转仓</div></div>
+                  <div><div class="lb">签收时间</div><div class="vl">2026-12-29 15:59</div></div>
+                  <div><div class="lb">入库时间</div><div class="vl">2026-12-29 16:08</div></div>
+                </div>
+                <div class="pkg-shelf"><span>仓储期限</span><b>剩余 179 天</b></div>
+              </div>
+            </div>
+
+            <div class="pkg-card">
+              <div class="pkg-card-hd">
+                <div class="t"><span class="ic"></span>重量与尺寸</div>
+              </div>
+              <div class="pkg-card-bd">
+                <div class="pkg-metrics">
+                  <div><div class="lb">重量</div><div class="vl">1.96 KG</div></div>
+                  <div><div class="lb">体积</div><div class="vl">0 cm³</div></div>
+                  <div><div class="lb">尺寸（长×宽×高）</div><div class="vl">0 × 0 × 0 cm</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pkg-card">
+              <div class="pkg-card-hd">
+                <div class="t"><span class="ic"></span>商品明细<span style="font-weight:400;color:#8b96a5;">（3）</span></div>
+                <div style="font-size:12.5px;color:#8b96a5;">货物类型按商品展示，决定可选线路</div>
+              </div>
+              <div class="pkg-card-bd">
+
+                <div class="pkg-item">
+                  <div class="thumb2">高</div>
+                  <div>
+                    <div class="nm">高达模型MG白雪姬合金强袭自由MGEX独角兽红异端机甲手办拼装玩具</div>
+                    <div class="ds">人气款MG完美白雪姬（珠光白漆面+矮星炮*12+水贴+地台+礼盒装 单模型（送工具+灯组</div>
+                    <div class="qty">数量 ×1</div>
+                    <div class="money">
+                      <div><div class="lb">单价</div><div class="vl">US$53.08</div></div>
+                      <div><div class="lb">总价</div><div class="vl blue">US$53.08</div></div>
+                    </div>
+                  </div>
+                  <div class="pkg-side">
+                    <div><div class="lb">关联订单号</div><div class="vl">TEST261213061</div></div>
+                    <div><div class="lb">货物类型</div><span class="cargo-tag gen">普货</span></div>
+                  </div>
+                </div>
+
+                <div class="pkg-item">
+                  <div class="thumb2">高</div>
+                  <div>
+                    <div class="nm">高达模型MG白雪姬合金强袭自由MGEX独角兽红异端机甲手办拼装玩具</div>
+                    <div class="ds">MG自由2.0（盾牌+武器+水贴+支架+礼盒装 单模型（送工具+灯组</div>
+                    <div class="qty">数量 ×1</div>
+                    <div class="money">
+                      <div><div class="lb">单价</div><div class="vl">US$30.2</div></div>
+                      <div><div class="lb">总价</div><div class="vl blue">US$30.2</div></div>
+                    </div>
+                  </div>
+                  <div class="pkg-side">
+                    <div><div class="lb">关联订单号</div><div class="vl">TEST261213061</div></div>
+                    <div><div class="lb">货物类型</div><span class="cargo-tag sp">内电 / 带磁</span><span class="cargo-tag warn" style="margin-left:4px;">敏感品</span></div>
+                  </div>
+                </div>
+
+                <div class="pkg-item">
+                  <div class="thumb2">高</div>
+                  <div>
+                    <div class="nm">高达模型MG白雪姬合金强袭自由MGEX独角兽红异端机甲手办拼装玩具</div>
+                    <div class="ds">MGEX强袭自由暮光版(驾驶舱小人+可爆甲+大翅膀+水贴+武器+支架+礼盒装 单模型（送工具+灯组</div>
+                    <div class="qty">数量 ×1</div>
+                    <div class="money">
+                      <div><div class="lb">单价</div><div class="vl">US$48.6</div></div>
+                      <div><div class="lb">总价</div><div class="vl blue">US$48.6</div></div>
+                    </div>
+                  </div>
+                  <div class="pkg-side" id="pkgItemPending">
+                    <div><div class="lb">关联订单号</div><div class="vl">TEST261213061</div></div>
+                    <div><div class="lb">货物类型</div><span class="cargo-tag warn">打标中</span></div>
+                    <div class="note">确认完成前暂不可提交</div>
+                  </div>
+                </div>
+
+                <div class="pkg-total">
+                  <span>共 3 件商品　·　本包裹货物类型：<b>普货、内电 / 带磁、1 件打标中</b></span>
+                  <span>合计 <b>US$131.88</b></span>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图五：用户端 运费估算（线路预估） ================= -->
+      <section class="view hide" id="view-calc">
+        <div class="calc-wrap">
+          <div class="pkg-back" id="calcBack">← 返回原型导航（后台视图）</div>
+          <div class="calc-head">
+            <h2>运费估算</h2>
+            <p>选好发货仓、目的地和重量，一次看到可用线路的运输费用与运输时间。<span>报价为承运价<br>不含保价、税费与优惠券</span></p>
+          </div>
+
+          <div class="calc-card">
+            <div class="calc-grid">
+              <div class="calc-fld">
+                <label><i>*</i>发货仓库</label>
+                <select><option>深圳仓</option><option>义乌仓</option></select>
+              </div>
+              <div class="calc-fld">
+                <label><i>*</i>目的地</label>
+                <select><option>US 美国</option><option>GB 英国</option><option>AU 澳大利亚</option></select>
+              </div>
+              <div class="calc-fld">
+                <label><i>*</i>包裹实重 <em>单位 g</em></label>
+                <input type="number" value="20000">
+              </div>
+              <div class="calc-fld">
+                <label>包裹尺寸 <em>选填 · 单位 cm</em></label>
+                <div class="dims">
+                  <label class="dim"><input type="number" value="40" placeholder="长"><span>cm</span></label>
+                  <span class="mul">×</span>
+                  <label class="dim"><input type="number" value="30" placeholder="宽"><span>cm</span></label>
+                  <span class="mul">×</span>
+                  <label class="dim"><input type="number" value="25" placeholder="高"><span>cm</span></label>
+                </div>
+              </div>
+              <div class="calc-fld span2">
+                <label><span style="color:#dc2626;">*</span>货物类型 <em>必填 · 先选货物分类，再选该分类下的货物类型</em></label>
+                <div class="picker" id="picker">
+                  <div class="picker-box" id="pickerBox" tabindex="0">
+                    <span class="ph" id="pickerText">请选择货物分类 / 货物类型</span>
+                    <span class="caret">⌄</span>
+                  </div>
+                  <div class="picker-panel" id="pickerPanel">
+                    <div class="picker-cats" id="pickerCats"></div>
+                    <div class="picker-types" id="pickerTypes"></div>
+                  </div>
+                </div>
+                <div class="hint" style="font-size:12px;color:var(--ink-3);margin-top:6px;">分类来自后台「货物分类」配置；同一货物类型可能出现在多个分类下，选定类型后才可计算可寄线路。</div>
+              </div>
+            </div>
+
+            <div class="calc-btns">
+              <button class="rs" id="calcReset">重置</button>
+              <button class="go" id="calcGo">开始计算</button>
+            </div>
+          </div>
+
+          <div id="calcResults"></div>
+        </div>
+      </section>
+
+      <!-- ================= 视图六：提交包裹 · 选择物流线路 ================= -->
+      <section class="view hide" id="view-lines">
+        <div class="ln-back"><div class="pkg-back" id="linesBack">← 返回原型导航（后台视图）</div></div>
+        <div class="ln-modal">
+          <div class="ln-hd">
+            <h3>选择物流线路</h3>
+            <button class="x-btn" aria-label="关闭" style="font-size:20px;">×</button>
+          </div>
+          <div class="ln-bar"><b>可用线路 4</b><span style="color:#9aa1ac;">共 6 条，含 2 条暂不可用</span></div>
+          <div class="ln-grid">
+
+            <div class="ln-card">
+              <div class="ln-top">
+                <div class="ln-nm">美国海运内电专线 · 深圳仓<span class="ln-tg">海运</span></div>
+                <div class="ln-price">US$138.00</div>
+              </div>
+              <div class="ln-desc">承接内置电池、带磁部件类商品，不含纯电池、易燃易爆与违禁品。</div>
+              <div class="ln-ft"><span class="eta">预计时效：28-35 个工作日</span><span class="more">线路详情 ›</span></div>
+            </div>
+
+            <div class="ln-card">
+              <div class="ln-top">
+                <div class="ln-nm">QA1229-批量引用 B<span class="ln-tg">空运</span></div>
+                <div class="ln-price">US$5.00</div>
+              </div>
+              <div class="ln-desc">暂无线路介绍</div>
+              <div class="ln-ft"><span class="eta">预计时效：7-12 个工作日</span><span class="more">线路详情 ›</span></div>
+            </div>
+
+            <div class="ln-card">
+              <div class="ln-top">
+                <div class="ln-nm">QA1229-PG11<span class="ln-tg">空运</span></div>
+                <div class="ln-price">US$5.84</div>
+              </div>
+              <div class="ln-desc">暂无线路介绍</div>
+              <div class="ln-ft"><span class="eta">预计时效：7-12 个工作日</span><span class="more">线路详情 ›</span></div>
+            </div>
+
+            <div class="ln-card">
+              <div class="ln-top">
+                <div class="ln-nm">美国空运普货特惠 · 深圳仓<span class="ln-tg">空运</span></div>
+                <div class="ln-price">US$205.00</div>
+              </div>
+              <div class="ln-desc">普货专线，不接受内电 / 带磁、品牌、液体膏体、粉末、食品药品等特殊品类。</div>
+              <div class="ln-ft"><span class="eta">预计时效：7-10 个工作日</span><span class="more">线路详情 ›</span></div>
+            </div>
+
+            <div class="ln-card off">
+              <div class="ln-top">
+                <div class="ln-nm">台湾地区-省州特定专业线路<span class="ln-tg">海运</span><span class="ln-tg off">不可用</span></div>
+                <div class="ln-price">US$0</div>
+              </div>
+              <div class="ln-desc">暂无线路介绍</div>
+              <div class="ln-ft"><span class="eta">预计时效：—</span><span class="more" style="color:#c4c9d2;">线路详情 ›</span></div>
+              <div class="ln-why">这个包裹里有本线路禁止的物品：内电 / 带磁</div>
+            </div>
+
+            <div class="ln-card off">
+              <div class="ln-top">
+                <div class="ln-nm">台湾测试空运专线<span class="ln-tg">空运</span><span class="ln-tg off">不可用</span></div>
+                <div class="ln-price">US$0</div>
+              </div>
+              <div class="ln-desc">用于 Sassmail 提交包裹流程联调</div>
+              <div class="ln-ft"><span class="eta">预计时效：—</span><span class="more" style="color:#c4c9d2;">线路详情 ›</span></div>
+              <div class="ln-why">包裹缺少尺寸快照，暂时无法校验线路尺寸限制</div>
+            </div>
+
+          </div>
+          <div class="ln-foot">
+            <button>取消</button>
+            <button class="primary">确定选择</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图七：移动端 运费估算 ================= -->
+      <section class="view hide" id="view-mcalc">
+        <div class="m-wrap">
+          <div class="m-back"><div class="pkg-back" id="mcalcBack">← 返回原型导航（后台视图）</div></div>
+          <div class="m-phone">
+            <div class="m-nav"><span class="bk">‹</span><span class="ttl">运费估算</span></div>
+            <div class="m-body">
+
+              <div class="m-card">
+                <div class="m-loc">
+                  <div class="bx"><div class="lb">发货地</div><div class="vl">深圳仓</div></div>
+                  <span class="arw">→</span>
+                  <div class="bx"><div class="lb">目的地</div><div class="vl">US <em>美国</em></div></div>
+                </div>
+
+                <div class="m-lb">包裹实重<em>单位 g</em></div>
+                <div class="m-input"><input value="20000" inputmode="numeric"><span>g</span></div>
+                <div class="m-quick">
+                  <button>500g</button><button>1000g</button><button class="on">2000g</button><button>5000g</button>
+                </div>
+
+                <div class="m-lb" style="margin-top:16px;">包裹尺寸<em>选填 · 单位 cm</em></div>
+                <div class="m-dims">
+                  <input value="40"><i>×</i><input value="30"><i>×</i><input value="25">
+                </div>
+
+                <div class="m-btns">
+                  <button class="go">开始计算</button>
+                  <button class="rs">重置</button>
+                </div>
+              </div>
+
+              <div class="m-sec"><span class="t">预估运费</span><span class="c">共 7 条线路</span></div>
+              <div class="m-sub">深圳仓 → 美国 · 20000 g · 2026/12/31</div>
+              <div style="display:flex;justify-content:flex-end;padding:0 4px 10px;">
+                <button class="ml-detail" id="mcalcBtn" type="button">下一步：选择物流线路 ›</button>
+              </div>
+
+              <div class="m-line">
+                <div class="hd"><div class="nm">United States of America 海运普货<br>美国海运小包 · 深圳仓</div><div class="pr">¥35085.00</div></div>
+                <div class="eta">预计时效：18-24 个工作日</div>
+                <div class="wgt"><span>计费重量：20000 g</span><span class="mre">计费明细 ›</span></div>
+              </div>
+
+              <div class="m-line">
+                <div class="hd"><div class="nm">United States of America 海运普货<br>美国海运专线 · 深圳仓</div><div class="pr">¥36000.00</div></div>
+                <div class="eta">预计时效：25-30 个工作日</div>
+                <div class="wgt"><span>计费重量：20000 g</span><span class="mre">计费明细 ›</span></div>
+              </div>
+
+              <div class="m-line">
+                <div class="hd"><div class="nm">United States of America 海运特货<br>美国海运专线 · 深圳仓</div><div class="pr">¥36000.00</div></div>
+                <div class="eta">预计时效：25-30 个工作日</div>
+                <div class="wgt"><span>计费重量：20000 g</span><span class="mre">计费明细 ›</span></div>
+              </div>
+
+              <div class="m-line off">
+                <div class="hd"><div class="nm">United States of America 空运内电<br>美国小包专线 · 深圳仓</div><div class="pr">暂不可用</div></div>
+                <div class="eta">预计时效：7-12 个工作日</div>
+                <div class="why">这个包裹有 2 项不符合本线路要求：① 尺寸超限（两短边之和×2 + 长边 314cm，上限 274cm）；② 含禁寄物品：内电 / 带磁。</div>
+              </div>
+
+              <div class="m-line off">
+                <div class="hd"><div class="nm">United States of America 空运普货<br>美国小包专线 · 深圳仓</div><div class="pr">暂不可用</div></div>
+                <div class="eta">预计时效：7-12 个工作日</div>
+                <div class="why">这个包裹尺寸超出线路限制：两短边之和×2 + 长边 314cm，上限 274cm。</div>
+              </div>
+
+              <div class="m-line off">
+                <div class="hd"><div class="nm">United States of America 空运特货<br>美国小包专线 · 深圳仓</div><div class="pr">暂不可用</div></div>
+                <div class="eta">预计时效：7-12 个工作日</div>
+                <div class="why">包裹计费重量 20000 g 超过本线路单件限重 15000 g，当前线路不可承运。</div>
+              </div>
+
+              <div class="m-tip">
+                <span class="t">温馨提示</span>
+                该价格不含税费与优惠券；体积限制、品类限制以实际下单为准。入库实测重量与尺寸可能与申报不同，最终金额以出库报价为准。
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图八：移动端 · 选择物流线路 ================= -->
+      <section class="view hide" id="view-mlines">
+        <div class="m-wrap">
+          <div class="m-back"><div class="pkg-back" id="mlinesBack">← 返回运费估算（移动端）</div></div>
+          <div class="m-phone">
+            <div class="m-nav"><span class="bk">‹</span><span class="ttl">选择物流线路</span></div>
+
+            <div class="ml-body">
+              <div class="ml-list" id="mlList">
+                <div class="ml-card" data-pr="US$0.31">
+                  <div class="ml-row">
+                    <span class="ml-radio"></span>
+                    <div class="ml-nm">台湾普货路线</div>
+                    <div class="ml-pr">US$0.31</div>
+                  </div>
+                  <div class="ml-meta"><span class="d">海运 · 预估时效 7-12 个工作日</span><button class="ml-detail" type="button">查看线路详情</button></div>
+                </div>
+
+                <div class="ml-card" data-pr="US$1.50">
+                  <div class="ml-row">
+                    <span class="ml-radio"></span>
+                    <div class="ml-nm">台湾空运专线（不限尺寸）</div>
+                    <div class="ml-pr">US$1.50</div>
+                  </div>
+                  <div class="ml-meta"><span class="d">空运 · 预估时效 3-7 个工作日</span><button class="ml-detail" type="button">查看线路详情</button></div>
+                </div>
+
+                <div class="ml-card" data-pr="US$2.50">
+                  <div class="ml-row">
+                    <span class="ml-radio"></span>
+                    <div class="ml-nm">QA1229-批量引用A</div>
+                    <div class="ml-pr">US$2.50</div>
+                  </div>
+                  <div class="ml-meta"><span class="d">空运 · 预估时效 7-12 个工作日</span><button class="ml-detail" type="button">查看线路详情</button></div>
+                </div>
+
+                <div class="ml-card" data-pr="US$2.91">
+                  <div class="ml-row">
+                    <span class="ml-radio"></span>
+                    <div class="ml-nm">QA1229-PG01</div>
+                    <div class="ml-pr">US$2.91</div>
+                  </div>
+                  <div class="ml-meta"><span class="d">空运 · 预估时效 7-12 个工作日</span><button class="ml-detail" type="button">查看线路详情</button></div>
+                </div>
+
+                <div class="ml-card" data-pr="US$5.00">
+                  <div class="ml-row">
+                    <span class="ml-radio"></span>
+                    <div class="ml-nm">QA1229-批量引用B</div>
+                    <div class="ml-pr">US$5.00</div>
+                  </div>
+                  <div class="ml-meta"><span class="d">空运 · 预估时效 7-12 个工作日</span><button class="ml-detail" type="button">查看线路详情</button></div>
+                </div>
+
+                <div class="ml-card" data-pr="US$5.84">
+                  <div class="ml-row">
+                    <span class="ml-radio"></span>
+                    <div class="ml-nm">QA1229-PG11</div>
+                    <div class="ml-pr">US$5.84</div>
+                  </div>
+                  <div class="ml-meta"><span class="d">空运 · 预估时效 7-12 个工作日</span><button class="ml-detail" type="button">查看线路详情</button></div>
+                </div>
+
+                <div class="ml-card off">
+                  <div class="ml-row">
+                    <span class="ml-radio"></span>
+                    <div class="ml-nm">台湾地区-省州特定专业线路</div>
+                    <div class="ml-pr">--</div>
+                  </div>
+                  <div class="ml-meta"><span class="d">海运 · 预估时效 7-12 个工作日</span><button class="ml-detail" type="button">查看线路详情</button></div>
+                  <div class="ml-why"><b>不可寄</b> · 包裹缺少尺寸快照，暂时无法校验线路尺寸限制</div>
+                </div>
+
+                <div class="ml-card off">
+                  <div class="ml-row">
+                    <span class="ml-radio"></span>
+                    <div class="ml-nm">台湾测试空运专线</div>
+                    <div class="ml-pr">--</div>
+                  </div>
+                  <div class="ml-meta"><span class="d">空运 · 预估时效 3-7 个工作日</span><button class="ml-detail" type="button">查看线路详情</button></div>
+                  <div class="ml-why"><b>不可寄</b> · 这个包裹有 2 项不符合本线路要求：① 含禁寄物品：内电 / 带磁；② 计费重量 5000 g 超过本线路单件限重 2000 g。</div>
+                </div>
+              </div>
+
+              <div class="ml-note">不可寄线路仍可点「查看线路详情」，查看该线路的尺寸、重量、禁寄品类限制。</div>
+            </div>
+
+            <div class="ml-bar">
+              <div>
+                <div class="k">承运运费</div>
+                <div class="v" id="mlPrice">待选择线路</div>
+              </div>
+              <button class="cta" id="mlConfirm" type="button">确认</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================= 弹窗：修改货物类型 ================= -->
+<div class="mask" id="cargoMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cargoModalTitle">
+    <div class="modal-hd">
+      <h4 id="cargoModalTitle">修改货物类型</h4>
+      <button class="x-btn" id="cargoClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-bd">
+      <div class="tip info" style="margin-bottom:12px;">
+        <span class="ico">i</span>
+        <span><b>支持多标签</b>：一个商品可同时打入多个货物类型（如「内电 / 带磁 + 敏感品」）；<b>普货与其余类型互斥</b>，勾选任一非普货类型时普货不可选。保存后立即影响该商品所在包裹的可选线路。</span>
+      </div>
+      <div class="field">
+        <label><span class="req">*</span>货物类型 <em style="font-style:normal;color:var(--ink-3);font-weight:400;">可多选</em></label>
+        <div class="radio-list" id="cargoRadios"></div>
+        <div class="err-msg" id="errCargo">请至少选择一个货物类型</div>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>修改说明（选填）</label>
+        <textarea id="cargoRemark" placeholder="如：实拍图中可见锂电池标识，应属内电 / 带磁。"></textarea>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" id="cargoCancel">取消</button>
+      <button class="btn primary" id="cargoSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：新增 / 编辑货物分类 ================= -->
+<div class="mask" id="catMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle" style="max-width:680px;">
+    <div class="modal-hd">
+      <h4 id="catModalTitle">新增货物分类</h4>
+      <button class="x-btn" id="catClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-bd" style="max-height:76vh;">
+      <div class="tip info" style="margin-bottom:12px;">
+        <span class="ico">i</span>
+        <span>分类仅用于<b>用户端分组展示</b>。一个货物类型可同时挂在多个分类下（如「内电 / 带磁」可同时出现在「数码 / 电子」「玩具 / 模型」「服饰 / 鞋包」），重复引用不影响打标与线路校验。</span>
+      </div>
+
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="field">
+          <label><span class="req">*</span>分类名称（用户端展示）</label>
+          <input type="text" id="cName" placeholder="如：数码 / 电子">
+          <div class="err-msg" id="errCName">请填写分类名称</div>
+        </div>
+        <div class="field">
+          <label>英文名</label>
+          <input type="text" id="cEn" placeholder="如：Electronics">
+        </div>
+        <div class="field">
+          <label>状态</label>
+          <select id="cStatus">
+            <option value="1">启用</option>
+            <option value="0">停用</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:4px;">
+        <label><span class="req">*</span>关联货物类型</label>
+        <div class="pick-grid" id="catPicks"></div>
+        <div class="desc">勾选后可在下方<b>拖动调整用户端的展示顺序</b>；已被其他分类引用的类型会标注引用数，可重复勾选。</div>
+        <div class="err-msg" id="errCPick">请至少关联一个货物类型</div>
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label>用户端展示顺序</label>
+        <div class="sel-order" id="catOrder"></div>
+        <div class="desc">按住标签左右拖动即可调整；上面的分类顺序在列表页拖拽行调整。</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" id="catCancel">取消</button>
+      <button class="btn primary" id="catSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：测试识别 ================= -->
+<div class="mask" id="testMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="testModalTitle" style="max-width:760px;">
+    <div class="modal-hd">
+      <h4 id="testModalTitle">测试识别</h4>
+      <button class="x-btn" id="testClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-bd" style="max-height:76vh;">
+      <div class="tip info" style="margin-bottom:12px;">
+        <span class="ico">i</span>
+        <span>粘贴商品链接即可用<b>当前描述词</b>跑一次识别，不影响线上数据、不写库。判定输入 = 主图 + 规格图 + 标题/规格参数 + <b>淘宝商品属性</b> + 商品分类；<b>尺寸、重量不参与判定</b>。</span>
+      </div>
+
+      <div class="field">
+        <label><span class="req">*</span>商品链接</label>
+        <input type="text" id="testUrl" placeholder="粘贴淘宝 / 天猫 / 1688 商品链接，如 https://item.taobao.com/item.htm?id=800510105161">
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin:10px 0 4px;">
+        <button class="btn primary sm" id="testRun">开始识别</button>
+        <span style="font-size:12px;color:var(--ink-3);">原型为静态演示：识别结果为预置样例（洗衣机那条真实商品）。</span>
+      </div>
+
+      <div id="testResult" style="display:none;margin-top:12px;">
+        <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;">① 抓取到的商品信息</div>
+        <div style="border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:4px;">壁挂式迷你三舱洗衣机 全自动内衣内裤专用</div>
+          <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:8px;">item 800510105161 · 柏丽德国严选</div>
+          <div class="kv">
+            <div class="kv-row"><span class="k">标题命中词</span><span class="v">洗衣机 / 洗烘 / 壁挂</span></div>
+            <div class="kv-row"><span class="k">淘宝属性</span><span class="v">品牌 艾德勒 · 型号 S4 · 电压 220V · 功率 800W · 充电方式 不可充电 · 材质 304 不锈钢 · 容量 7L · 电机 无刷</span></div>
+            <div class="kv-row"><span class="k">商品分类</span><span class="v">家用电器 › 洗衣机</span></div>
+          </div>
+        </div>
+
+        <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;">② 识别结果（多类型可并列）</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <span class="chip green" style="font-weight:600;">内电 / 带磁 · 0.93</span>
+          <span class="chip green" style="font-weight:600;">品牌 · 0.91</span>
+        </div>
+        <div class="kv" style="border:1px solid var(--line-2);border-radius:8px;padding:4px 12px;">
+          <div class="kv-row"><span class="k">内电 / 带磁</span><span class="v">属性「电机：无刷」满足判定标准「含无刷电机 → 带磁分支成立」；「不可充电」命中「必须排除：不可充电的插电款不算」→ 排除电池分支。0.93 ≥ 阈值 0.9，落标。</span></div>
+          <div class="kv-row"><span class="k">品牌</span><span class="v">属性「品牌：艾德勒」+ 型号 S4 满足判定标准「有明确品牌标识或官方型号」；0.91 ≥ 阈值 0.9，落标。</span></div>
+          <div class="kv-row"><span class="k">普货</span><span class="v" style="color:var(--ink-3);">0.12 · 被互斥规则排除（已命中非普货类型）</span></div>
+          <div class="kv-row"><span class="k">其余类型</span><span class="v" style="color:var(--ink-3);">膏体 / 粉末 / 敏感品 / 三档液体 / 草药 / 肉类食品 / 违禁品 均低于阈值 0.9，不落标；<b>未命中不影响已落标的内电 / 带磁、品牌</b></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" id="testCancel">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ 货物类型枚举（对齐业务字典 CARGO_TYPE） ============ */
+  var TYPES = [
+    {code:"GENERAL", name:"普货", order:1, exclusive:true,
+     def:"不含电池、不带磁、非品牌仿牌、非液体膏体粉末、非食品药品的普通商品，可按普通渠道运输。",
+     kw:["无电池","无磁性","普通材质","服饰","家居","文具"],
+     exclude:"含内置电池、随附磁性部件，或属品牌仿牌、液体、膏体、粉末、食品药品的商品不属普货。",
+     good:"纯棉T恤、帆布背包、纸质笔记本、塑料收纳盒、树脂摆件。",
+     bad:"蓝牙耳机（含电池）、品牌香水、洗衣粉、风干牛肉干。",
+     threshold:0.9, configured:true},
+    {code:"BRAND", name:"品牌", order:2, exclusive:false,
+     def:"带有品牌/商标标识的正品或仿牌商品，含箱包、服饰、鞋、手表、配饰等，需走支持品牌的线路。",
+     kw:["品牌","logo","专柜","正品","高仿","仿牌","吊牌"],
+     exclude:"无任何品牌标识的白牌商品；品牌包装但内件为通用配件的情形，按内件实际形态判断。",
+     good:"Coach 手袋、Nike 球鞋、Rolex 表带、品牌卫衣。",
+     bad:"白牌帆布包、无 logo 手机壳。",
+     threshold:0.9, configured:true},
+    {code:"BATTERY", name:"内电 / 带磁", order:3, exclusive:false,
+     def:"含内置电池、蓄电池、干电池，或含磁体/扬声器/电机等带磁部件的商品，含随附电池的套装。",
+     kw:["锂电池","充电","电池","USB 供电","移动电源","磁性","扬声器","电机"],
+     exclude:"仅配数据线但本机无电池的商品；纯机械或纯塑料、无磁性结构的配件。",
+     good:"蓝牙耳机、充电宝、电动剃须刀、蓝牙音箱、带磁吸支架。",
+     bad:"USB 数据线（无电池）、纯硅胶保护套。",
+     threshold:0.9, configured:true},
+    {code:"PASTE", name:"膏体", order:4, exclusive:false,
+     def:"膏状、霜状、凝胶状商品，如面霜、药膏、发蜡、牙膏等，按膏体渠道运输。",
+     kw:["膏","霜","凝胶","啫喱","发蜡","牙膏"],
+     exclude:"固体皂、粉饼等非膏状形态；空管、空瓶。",
+     good:"面霜、护手霜、药膏、发蜡、牙膏。",
+     bad:"固体香皂、化妆刷、空分装瓶。",
+     threshold:0.9, configured:true},
+    {code:"POWDER", name:"粉末", order:5, exclusive:false,
+     def:"粉末状、干粉冲调类商品，如蛋白粉、面粉、干粉调料、洗衣粉等，按粉末渠道运输。",
+     kw:["粉","粉末","干粉","冲调","散粉","面粉"],
+     exclude:"膏体、液体调味品；固体块状的同类商品。",
+     good:"蛋白粉、散粉、面粉、洗衣粉、干粉调料。",
+     bad:"酱料包、固体皂、面霜。",
+     threshold:0.9, configured:true},
+    {code:"RESTRICTED_GOODS", name:"敏感品", order:6, exclusive:false,
+     def:"受运输管制的化妆品、香水、气雾剂、含酒精制品、指甲油等，需按敏感渠道运输。",
+     kw:["香水","气雾","酒精","指甲油","防晒喷雾","化妆"],
+     exclude:"不含酒精与压力罐的普通护肤；化妆工具（刷具、粉扑）。",
+     good:"香水、防晒喷雾、指甲油、含酒精洗手液。",
+     bad:"化妆刷、粉扑、空分装瓶。",
+     threshold:0.9, configured:true},
+    {code:"LIQUID_0_10", name:"10ML 以下液体", order:7, exclusive:false,
+     def:"单件净含量 10ML 以下的液体商品，如香水小样、精华小样、眼药水、精油小瓶。",
+     kw:["小样","10ml","试用装","精油","眼药水"],
+     exclude:"净含量 ≥10ML 的液体；膏体、粉末。",
+     good:"2ML 香水小样、5ML 精华、10ML 以内精油。",
+     bad:"30ML 精华、100ML 化妆水。",
+     threshold:0.9, configured:false},
+    {code:"LIQUID_10_50", name:"10ML（含）-50ML（含）液体", order:8, exclusive:false,
+     def:"单件净含量 10ML（含）至 50ML（含）之间的液体商品，如精华、眼霜、小瓶香水。",
+     kw:["10ml","30ml","50ml","精华","眼霜","小瓶"],
+     exclude:"净含量 <10ML 或 >50ML 的液体；膏体、粉末。",
+     good:"30ML 精华、50ML 香水、15ML 眼霜。",
+     bad:"5ML 小样、100ML 化妆水。",
+     threshold:0.9, configured:false},
+    {code:"LIQUID_50_500", name:"50ML 以上-500ML（含）液体", order:9, exclusive:false,
+     def:"单件净含量 50ML 以上至 500ML（含）的液体商品，如化妆水、洗发水、沐浴露、饮料。",
+     kw:["100ml","200ml","300ml","500ml","化妆水","洗发水","饮料"],
+     exclude:"净含量 ≤50ML 的液体；超过 500ML 的大容量液体需单独确认。",
+     good:"200ML 化妆水、400ML 洗发水、500ML 饮料。",
+     bad:"30ML 精华、1L 大桶清洁剂。",
+     threshold:0.9, configured:false},
+    {code:"HERBAL", name:"草药", order:10, exclusive:false,
+     def:"中草药、中药材、饮片、药膳包等植物性药用品类，需走支持草药的线路并做申报。",
+     kw:["中药","草药","饮片","药材","药膳","参"],
+     exclude:"中成药胶囊、保健食品；调味用香辛料。",
+     good:"黄芪饮片、枸杞、当归、药膳包。",
+     bad:"维生素片、花椒八角等调味料。",
+     threshold:0.9, configured:false},
+    {code:"MEAT", name:"肉类食品", order:11, exclusive:false,
+     def:"含肉类成分的食品，如肉干、腊肠、罐头肉、自热火锅肉包，多数目的国限制入境。",
+     kw:["肉","牛肉干","腊肠","火腿","罐头肉","肉松"],
+     exclude:"素食仿肉、调味料；常温素食零食。",
+     good:"牛肉干、腊肠、肉松、罐头午餐肉。",
+     bad:"素肉豆干、饼干净食。",
+     threshold:0.9, configured:false},
+    {code:"PROHIBITED", name:"违禁品", order:12, exclusive:false,
+     def:"各国法律法规禁止运输的商品，如易燃易爆、管制刀具、毒品、活体动植物、伪造证件等。",
+     kw:["易燃","爆炸","管制刀具","毒品","活体","伪造"],
+     exclude:"常规日用刀具（如厨房刀具需按目的国规则确认）。",
+     good:"打火机油、烟花、管制刀具、仿真枪。",
+     bad:"厨房菜刀（需按目的国规则单独判断）。",
+     threshold:0.9, configured:false}
+  ];
+
+  /* ============ 商品数据（示例，基于真实页面字段） ============ */
+  var PRODUCTS = [
+    {code:"WG20261227170502E2CAD4AD58", localCode:"FI213711250446173186", sku:"6134067121240",
+     jItem:"SF5175417806153-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"刘宇宁3D全彩打印手办演唱会周边摆件创意生日应援男女女孩生日礼物", spec:"10cm-五款 All in",
+     order:"FFGJCJ261235328", buyOrder:"OD261235328001", qty:1, buyQty:1, price:"1335.19 CNY",
+     buyer:"—", user:"w.talia", userNo:"M829707919", phone:"—", cat:"手办/手办藏品",
+     serve:"代客服务", extra:"无增值服务", cargo:"GENERAL", tag:"done", source:"manual", conf:"0.71",
+     item:"IT2026122701705", pkg:"SF5175417806153", tracking:"SF5175417806153",
+     status:"质检完成", tab:"qcd", time:"2026-12-28 10:44:13", shelf:"剩余 179 天",
+     deadline:"2027-06-26 10:44:13", logistics:"inbound", shelfTime:"—", outTime:"—",
+     qcNo:"QI202612271705019627080BCE", qcItemNo:"VA4026122700019", qcRule:"需要质检",
+     qcProgress:"质检完成", qcQty:"1", collectState:"已采集", collectTime:"2026-12-28 10:44:13",
+     qcDoc:"完整", weight:"0.81 kg", dims:"29 × 20 × 25 cm", vol:"14500 cm³", multiNote:"—",
+     reason:"运营 admin 于 2026-12-30 11:20 人工将货物类型改为普货（AI 原判未达阈值，普货 0.71），人工确认为终态。"},
+
+    {code:"WG20261229171810D6…", localCode:"FI213712290001", sku:"6134067999001",
+     jItem:"SF5175417807001-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"【3c认证】发热加热手套3000毫安7.4V 户外骑行保暖", spec:"【4个】7.4V 5000mA…",
+     order:"FFGJCJ261279471", buyOrder:"OD261279471001", qty:1, buyQty:1, price:"268.00 CNY",
+     buyer:"—", user:"seaneslin", userNo:"M829852063", phone:"—", cat:"3C数码/智能穿戴",
+     serve:"代客服务", extra:"无增值服务", cargo:"BATTERY", cargos:["BATTERY","RESTRICTED_GOODS"], tag:"done", source:"ai", conf:"0.96",
+     item:"IT2026122901718", pkg:"9824050806744", tracking:"9824050806744",
+     status:"待入库", tab:"wait", time:"—", shelf:"—",
+     deadline:"—", logistics:"—", shelfTime:"—", outTime:"—",
+     qcNo:"—", qcItemNo:"—", qcRule:"需要质检", qcProgress:"待质检",
+     qcQty:"1", collectState:"未采集", collectTime:"—",
+     qcDoc:"—", weight:"—", dims:"—", vol:"—", multiNote:"—",
+     reason:"规格含 7.4V 5000mAh 电池参数，且为电加热类电子装置：命中「内电 / 带磁」「敏感品」两个货物类型，按多标签落标，置信度 0.96；普货互斥，不落普货。"},
+
+    {code:"WG20261229171810D6…", localCode:"FI213712290002", sku:"6134067999002",
+     jItem:"SF5175417807001-5002", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"【3c认证】发热加热手套3000毫安 8.4V 2A双头充", spec:"8.4V 2A双头充…",
+     order:"FFGJCJ261279471", buyOrder:"OD261279471002", qty:1, buyQty:1, price:"59.00 CNY",
+     buyer:"—", user:"seaneslin", userNo:"M829852063", phone:"—", cat:"3C数码/充电器",
+     serve:"代客服务", extra:"无增值服务", cargo:"GENERAL", tag:"done", source:"reuse", conf:"0.94",
+     item:"IT2026122901719", pkg:"9824050806744", tracking:"9824050806744",
+     status:"待入库", tab:"wait", time:"—", shelf:"—",
+     deadline:"—", logistics:"—", shelfTime:"—", outTime:"—",
+     qcNo:"—", qcItemNo:"—", qcRule:"需要质检", qcProgress:"待质检",
+     qcQty:"1", collectState:"未采集", collectTime:"—",
+     qcDoc:"—", weight:"—", dims:"—", vol:"—", multiNote:"—",
+     reason:"同款第三方 SKU 编码已有 AI 高置信标签「普货」（充电线材本体无电池），按同款复用规则直接沿用。"},
+
+    {code:"WG2026122916535066F…", localCode:"FI213712916001", sku:"6134068001001",
+     jItem:"YT7664290001231-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"酉部安全猫眼ee假发药屋少女的呢喃 周边cosplay道具", spec:"西部宴会本体+发网+梳…",
+     order:"FFGJCJ261254172", buyOrder:"OD261254172001", qty:1, buyQty:1, price:"356.00 CNY",
+     buyer:"—", user:"wandajewel", userNo:"MB29912649", phone:"—", cat:"服饰/假发",
+     serve:"代客服务", extra:"无增值服务", cargo:"GENERAL", tag:"done", source:"manual", conf:"0.68",
+     item:"IT2026122916535", pkg:"79058742362166", tracking:"79058742362166",
+     status:"待入库", tab:"wait", time:"—", shelf:"—",
+     deadline:"—", logistics:"—", shelfTime:"—", outTime:"—",
+     qcNo:"—", qcItemNo:"—", qcRule:"需要质检", qcProgress:"待质检",
+     qcQty:"1", collectState:"未采集", collectTime:"—",
+     qcDoc:"—", weight:"—", dims:"—", vol:"—", multiNote:"—",
+     reason:"运营 ops_lin 于 2026-12-31 09:14 人工将货物类型改为普货（AI 原判未达阈值，普货 0.68），人工确认为终态。"},
+
+    {code:"WG2026122915013907C…", localCode:"FI213712915001", sku:"6134068002001",
+     jItem:"435507063172516-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"Y2K千禧辣妹deecha亚比文化手…", spec:"彩虹色",
+     order:"FFGJCJ261271046", buyOrder:"OD261271046001", qty:1, buyQty:1, price:"129.00 CNY",
+     buyer:"—", user:"onlysmilz.contact", userNo:"MB28090767", phone:"—", cat:"服饰/配饰",
+     serve:"代客服务", extra:"无增值服务", cargo:"", tag:"running", source:"", conf:"—",
+     item:"IT2026122915013", pkg:"435507063172516", tracking:"435507063172516",
+     status:"待入库", tab:"wait", time:"—", shelf:"—",
+     deadline:"—", logistics:"—", shelfTime:"—", outTime:"—",
+     qcNo:"—", qcItemNo:"—", qcRule:"需要质检", qcProgress:"待质检",
+     qcQty:"1", collectState:"未采集", collectTime:"—",
+     qcDoc:"—", weight:"—", dims:"—", vol:"—", multiNote:"—",
+     reason:"AI 正在打标（已用时 12 秒）；超过 30 秒自动重试 1 次。"},
+
+    {code:"WG20261229143952151…", localCode:"FI213712914001", sku:"6134068003001",
+     jItem:"YT2558511543651-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"眼和光 Nikouku home 原创印花家居套装", spec:"彩色",
+     order:"FFGJCJ261245993", buyOrder:"OD261245993001", qty:1, buyQty:1, price:"420.00 CNY",
+     buyer:"—", user:"onlysmilz.contact", userNo:"MB28090767", phone:"—", cat:"家居/布艺",
+     serve:"代客服务", extra:"无增值服务", cargo:"", tag:"fail", source:"ai", conf:"0.62",
+     item:"IT2026122914395", pkg:"YT2558511543651", tracking:"YT2558511543651",
+     status:"待入库", tab:"wait", time:"—", shelf:"—",
+     deadline:"—", logistics:"—", shelfTime:"—", outTime:"—",
+     qcNo:"—", qcItemNo:"—", qcRule:"需要质检", qcProgress:"待质检",
+     qcQty:"1", collectState:"未采集", collectTime:"—",
+     qcDoc:"—", weight:"—", dims:"—", vol:"—", multiNote:"—",
+     reason:"AI 判定 12 个类型，最高置信度 0.62（普货），均未达阈值 0.9，打标状态为「未打标」，不可提交包裹，需运营人工打标。"},
+
+    {code:"WG202612291326349D…", localCode:"FI213712913001", sku:"6134068004001",
+     jItem:"79058745070626-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"药屋少女的呢喃新款王氏送猫猫的…", spec:"H050",
+     order:"FFGJCJ261228968", buyOrder:"OD261228968001", qty:1, buyQty:1, price:"189.00 CNY",
+     buyer:"—", user:"wandajewel", userNo:"MB29912649", phone:"—", cat:"手办/周边",
+     serve:"代客服务", extra:"无增值服务", cargo:"GENERAL", tag:"done", source:"ai", conf:"0.93",
+     item:"IT2026122913263", pkg:"79058745070626", tracking:"79058745070626",
+     status:"待入库", tab:"wait", time:"—", shelf:"—",
+     deadline:"—", logistics:"—", shelfTime:"—", outTime:"—",
+     qcNo:"—", qcItemNo:"—", qcRule:"需要质检", qcProgress:"待质检",
+     qcQty:"1", collectState:"未采集", collectTime:"—",
+     qcDoc:"—", weight:"—", dims:"—", vol:"—", multiNote:"—",
+     reason:"标题写「呢喃 / 猫猫」、类目是手办周边、材质 PVC，符合普货标准，0.93 ≥ 阈值 0.9，落标。"},
+
+    {code:"WG20261229120753F39…", localCode:"FI213712912001", sku:"6134068005001",
+     jItem:"79058711821561-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"现货正版魔法乃少女之祈愿特六分…", spec:"魔法乃少女-可罗铃铃【…",
+     order:"FFGJCJ261277767", buyOrder:"OD261277767001", qty:1, buyQty:1, price:"520.00 CNY",
+     buyer:"—", user:"onlysmilz.contact", userNo:"MB28090767", phone:"—", cat:"手办/BJD",
+     serve:"代客服务", extra:"无增值服务", cargo:"GENERAL", tag:"done", source:"manual", conf:"0.74",
+     item:"IT2026122912075", pkg:"79058711821561", tracking:"79058711821561",
+     status:"待入库", tab:"wait", time:"—", shelf:"—",
+     deadline:"—", logistics:"—", shelfTime:"—", outTime:"—",
+     qcNo:"—", qcItemNo:"—", qcRule:"需要质检", qcProgress:"待质检",
+     qcQty:"1", collectState:"未采集", collectTime:"—",
+     qcDoc:"—", weight:"—", dims:"—", vol:"—", multiNote:"—",
+     reason:"运营 ops_zhang 于 2026-12-31 10:31 人工将货物类型改为普货（AI 原判未达阈值，普货 0.74），人工确认为终态。"},
+
+    {code:"WG20261229110638ED…", localCode:"FI213712911001", sku:"6134068006001",
+     jItem:"79058711821574-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"现货正版魔法乃少女之祈愿特六分…套装", spec:"魔法乃少女-糖果罐【拆…",
+     order:"FFGJCJ261221416", buyOrder:"OD261221416001", qty:1, buyQty:1, price:"48.00 CNY",
+     buyer:"—", user:"onlysmilz.contact", userNo:"MB28090767", phone:"—", cat:"手办/配件",
+     serve:"代客服务", extra:"无增值服务", cargo:"GENERAL", tag:"done", source:"manual", conf:"0.70",
+     item:"IT2026122911063", pkg:"79058711821574", tracking:"79058711821574",
+     status:"待入库", tab:"wait", time:"—", shelf:"—",
+     deadline:"—", logistics:"—", shelfTime:"—", outTime:"—",
+     qcNo:"—", qcItemNo:"—", qcRule:"需要质检", qcProgress:"待质检",
+     qcQty:"1", collectState:"未采集", collectTime:"—",
+     qcDoc:"—", weight:"—", dims:"—", vol:"—", multiNote:"—",
+     reason:"运营 ops_zhang 于 2026-12-31 11:08 人工将货物类型改为普货（AI 原判未达阈值，普货 0.70），人工确认为终态。"},
+
+    {code:"WG20261229094618D8…", localCode:"FI213712909001", sku:"6134068007001",
+     jItem:"773459905029427-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"搞笑发卡甜美特大号头饰拍照道具…", spec:"新年感大星头饰3个【…",
+     order:"FFGJCJ261289673", buyOrder:"OD261289673001", qty:1, buyQty:1, price:"39.90 CNY",
+     buyer:"—", user:"onlysmilz.contact", userNo:"MB28090767", phone:"—", cat:"服饰/发饰",
+     serve:"代客服务", extra:"无增值服务", cargo:"GENERAL", tag:"done", source:"manual", conf:"0.66",
+     item:"IT2026122909461", pkg:"773459905029427", tracking:"773459905029427",
+     status:"待入库", tab:"wait", time:"—", shelf:"—",
+     deadline:"—", logistics:"—", shelfTime:"—", outTime:"—",
+     qcNo:"—", qcItemNo:"—", qcRule:"需要质检", qcProgress:"待质检",
+     qcQty:"1", collectState:"未采集", collectTime:"—",
+     qcDoc:"—", weight:"—", dims:"—", vol:"—", multiNote:"—",
+     reason:"运营 admin 于 2026-12-31 13:26 人工将货物类型改为普货（AI 原判未达阈值，普货 0.66），人工确认为终态。"},
+
+    {code:"WG20261229093757BF5…", localCode:"FI213712909002", sku:"6134068008001",
+     jItem:"YT7665062407437-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"酒倉不补药屋少女的呢喃猫猫ee…", spec:"S.药屋西部宴会全新版",
+     order:"FFGJCJ26129827", buyOrder:"OD261298270001", qty:1, buyQty:1, price:"760.00 CNY",
+     buyer:"—", user:"wandajewel", userNo:"MB29912649", phone:"—", cat:"手办/摆件",
+     serve:"代客服务", extra:"无增值服务", cargo:"", tag:"running", source:"", conf:"—",
+     item:"IT2026122909375", pkg:"YT7665062407437", tracking:"YT7665062407437",
+     status:"已入库", tab:"qc", time:"2026-12-29 10:02",
+     deadline:"—", logistics:"received", shelfTime:"—", outTime:"—", shelf:"—",
+     qcNo:"QI2026122909375701", qcItemNo:"—", qcRule:"需要质检", qcProgress:"质检中",
+     qcQty:"1", collectState:"已采集", collectTime:"2026-12-29 10:02",
+     qcDoc:"完整", weight:"1.12 kg", dims:"32 × 24 × 28 cm", vol:"21504 cm³", multiNote:"—",
+     reason:"AI 正在按判定标准打标（已用时 8 秒）。"},
+
+    {code:"WG20261228173311B4E…", localCode:"FI213712817001", sku:"6134068009001",
+     jItem:"YT7665004955675-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"nihenkida原创 马嘉祺同款多巴胺…", spec:"天空蓝 现货（非7天…",
+     order:"FFGJCJ261248148", buyOrder:"OD261248148001", qty:1, buyQty:1, price:"219.00 CNY",
+     buyer:"—", user:"onlysmilz.contact", userNo:"MB28090767", phone:"—", cat:"服饰/毛绒",
+     serve:"代客服务", extra:"无增值服务", cargo:"GENERAL", tag:"done", source:"manual", conf:"0.91",
+     item:"IT2026122817331", pkg:"YT7665004955675", tracking:"YT7665004955675",
+     status:"已出库", tab:"out", time:"2026-12-28 17:40:00", shelf:"剩余 180 天",
+     deadline:"2027-06-26 17:40:00", logistics:"outbound", shelfTime:"2026-12-29 09:12", outTime:"2026-12-29 09:20",
+     qcNo:"QI2026122817331101", qcItemNo:"VA4026122800111", qcRule:"需要质检", qcProgress:"质检完成",
+     qcQty:"1", collectState:"已采集", collectTime:"2026-12-28 17:40:00",
+     qcDoc:"完整", weight:"0.35 kg", dims:"28 × 20 × 12 cm", vol:"6720 cm³", multiNote:"—",
+     reason:"运营 ops_lin 于 2026-12-31 14:02 人工将货物类型改为普货（AI 原判未达阈值，普货 0.72），人工确认为终态。"},
+
+    {code:"WG20261228172546541…", localCode:"FI213712817002", sku:"6134068010001",
+     jItem:"79058587769585-5001", biz:"代购", wh:"深圳仓", whCode:"TMYT-SZ",
+     name:"Fuggler正版牙齿怪毛绒电脑包…", spec:"32*23*13CM 巨头系列…",
+     order:"FFGJCJ261251916", buyOrder:"OD261251916001", qty:1, buyQty:1, price:"268.00 CNY",
+     buyer:"—", user:"onlysmilz.contact", userNo:"MB28090767", phone:"—", cat:"箱包/电脑包",
+     serve:"代客服务", extra:"无增值服务", cargo:"BRAND", cargos:["BRAND"], tag:"done", source:"manual", conf:"0.79",
+     item:"IT2026122817254", pkg:"79058587769585", tracking:"79058587769585",
+     status:"已出库", tab:"out", time:"2026-12-28 17:30:00", shelf:"剩余 180 天",
+     deadline:"2027-06-26 17:30:00", logistics:"outbound", shelfTime:"2026-12-29 08:40", outTime:"2026-12-29 08:55",
+     qcNo:"QI2026122817254601", qcItemNo:"VA4026122800122", qcRule:"需要质检", qcProgress:"质检完成",
+     qcQty:"1", collectState:"已采集", collectTime:"2026-12-28 17:30:00",
+     qcDoc:"完整", weight:"0.62 kg", dims:"32 × 23 × 13 cm", vol:"9568 cm³", multiNote:"—",
+     reason:"运营 admin 于 2026-12-31 10:05 人工将货物类型改为品牌（AI 原判未达阈值，品牌 0.79），人工确认为终态。"}
+  ];
+
+  var SOURCE_TEXT = {
+    ai:{t:"AI 打标", cls:""},
+    reuse:{t:"同款复用", cls:""},
+    manual:{t:"人工确认", cls:"gray"}
+  };
+  var TAG_TEXT = {
+    done:{t:"已打标", cls:"green"},
+    running:{t:"打标中", cls:""},
+    fail:{t:"未打标", cls:"amber"}
+  };
+  var TAB_TEXT = {all:"全部", wait:"待入库", qc:"已入库待质检", qcd:"质检完成", processing:"加工中", outbound:"出库中", out:"已出库", overdue:"已超期"};
+
+  /* ============ 工具 ============ */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function typeByCode(code){
+    for(var i=0;i<TYPES.length;i++){ if(TYPES[i].code===code) return TYPES[i]; }
+    return null;
+  }
+  /* 一个商品可带多个货物类型；普货与其余类型互斥（有非普货即不落普货） */
+  function cargoCodes(p){
+    if(!p) return [];
+    var arr = (p.cargos && p.cargos.length) ? p.cargos.slice() : (p.cargo ? [p.cargo] : []);
+    if(arr.indexOf("GENERAL") > -1 && arr.length > 1){
+      arr = arr.filter(function(c){ return c !== "GENERAL"; });
+    }
+    return arr;
+  }
+  function cargoLabel(p, sep){
+    var arr = cargoCodes(p);
+    if(!arr.length) return "未打标";
+    return arr.map(function(c){ var t = typeByCode(c); return t ? t.name : c; }).join(sep || "、");
+  }
+  var toastTimer = null;
+  function toast(msg, kind){
+    var el = $("toast");
+    el.textContent = msg;
+    el.className = "toast show" + (kind ? " " + kind : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.className = "toast" + (kind ? " " + kind : ""); }, 2400);
+  }
+
+  /* ============ 导航 ============ */
+  var NAV = {
+    desc:{
+      brand:"SztBuy", sub:"平台管理中心",
+      groups:[
+        {cap:"配置管理", open:true, items:[
+          {t:"采购账户管理"},{t:"支付配置"},{t:"第三方应用配置"},{t:"仓库管理"},
+          {t:"业务字典"},{t:"租户汇率"},
+          {t:"货物类型描述", on:true, link:"#desc", nw:"新"},
+          {t:"货物分类", link:"#cat", nw:"新"},
+          {t:"翻译服务配置"},{t:"商品禁运说明", mute:true, note:"本期不做"},
+          {t:"OSS 上传配置"},{t:"地址查询"}
+        ]},
+        {cap:"账户管理", open:false, items:[{t:"租户列表"},{t:"角色权限"}]},
+        {cap:"主题模板管理", open:false, items:[{t:"模板列表"}]}
+      ]
+    },
+    list:{
+      brand:"SztBuy", sub:"店长后台",
+      groups:[
+        {cap:"工作台", open:false, items:[{t:"数据概览"}]},
+        {cap:"订单中心", open:false, items:[{t:"订单列表"},{t:"预约与售后"}]},
+        {cap:"仓库作业", open:true, items:[
+          {t:"预录管理"},{t:"签收记录"},{t:"整箱质检"},
+          {t:"仓库商品", on:true, link:"#list", nw:"新"},
+          {t:"提包单管理"},{t:"包裹详情", link:"#pkg", nw:"新"},{t:"售后管理"}
+        ]},
+        {cap:"客户中心", open:false, items:[{t:"客户列表"},{t:"资金中心"}]},
+        {cap:"店铺设置", open:false, items:[{t:"站点 SEO"},{t:"店铺主题"}]}
+      ]
+    },
+    detail:{
+      brand:"SztBuy", sub:"店长后台",
+      groups:[
+        {cap:"工作台", open:false, items:[{t:"数据概览"}]},
+        {cap:"订单中心", open:false, items:[{t:"订单列表"},{t:"预约与售后"}]},
+        {cap:"仓库作业", open:true, items:[
+          {t:"预录管理"},{t:"签收记录"},{t:"整箱质检"},
+          {t:"仓库商品", on:true, link:"#list"},
+          {t:"提包单管理"},{t:"包裹详情", link:"#pkg", nw:"新"},{t:"售后管理"}
+        ]},
+        {cap:"客户中心", open:false, items:[{t:"客户列表"},{t:"资金中心"}]},
+        {cap:"店铺设置", open:false, items:[{t:"站点 SEO"},{t:"店铺主题"}]}
+      ]
+    }
+  };
+
+  NAV.pkg = JSON.parse(JSON.stringify(NAV.detail));
+  NAV.pkg.groups.forEach(function(g){
+    g.items.forEach(function(it){
+      it.on = false;
+      if(it.t === "包裹详情") it.on = true;
+    });
+  });
+
+  NAV.cat = JSON.parse(JSON.stringify(NAV.desc));
+  NAV.cat.groups.forEach(function(g){
+    g.items.forEach(function(it){
+      it.on = (it.t === "货物分类");
+    });
+  });
+
+  function renderNav(page){
+    var cfg = NAV[page];
+    $("brandName").textContent = cfg.brand;
+    $("brandSub").textContent = cfg.sub;
+    var html = "";
+    cfg.groups.forEach(function(g, gi){
+      html += '<div class="nav-group' + (g.open ? " open" : "") + '" data-g="' + gi + '">';
+      html += '<div class="nav-cap"><span>' + esc(g.cap) + '</span><span class="chev">›</span></div>';
+      html += '<div class="nav-items">';
+      g.items.forEach(function(it){
+        var cls = "nav-item" + (it.on ? " on" : "") + (it.mute ? " mute" : "");
+        var linkAttr = it.link ? ' data-link="' + it.link + '"' : "";
+        var nw = it.nw ? '<span class="nw">' + esc(it.nw) + '</span>' : (it.note ? '<span style="margin-left:auto;font-size:10px;color:#6f7f93;">' + esc(it.note) + '</span>' : "");
+        html += '<div class="' + cls + '"' + linkAttr + '>' + esc(it.t) + nw + '</div>';
+      });
+      html += '</div></div>';
+    });
+    $("nav").innerHTML = html;
+
+    Array.prototype.forEach.call($("nav").querySelectorAll(".nav-cap"), function(cap){
+      cap.addEventListener("click", function(){ cap.parentNode.classList.toggle("open"); });
+    });
+    Array.prototype.forEach.call($("nav").querySelectorAll(".nav-item[data-link]"), function(item){
+      item.addEventListener("click", function(){
+        location.hash = item.getAttribute("data-link");
+        document.body.classList.remove("nav-open");
+      });
+    });
+    Array.prototype.forEach.call($("nav").querySelectorAll(".nav-item:not([data-link])"), function(item){
+      if(item.classList.contains("mute")) return;
+      item.addEventListener("click", function(){ toast("该菜单不在本次原型范围内", "warn"); });
+    });
+  }
+
+  /* ============ 页面一：描述词配置 ============ */
+  var currentType = "BATTERY";
+
+  function renderTypeList(){
+    var html = "";
+    TYPES.forEach(function(t){
+      html += '<div class="type-row' + (t.code === currentType ? " on" : "") + '" data-code="' + t.code + '">' +
+        '<div style="min-width:0;">' +
+          '<div class="nm">' + esc(t.name) + '</div>' +
+        '</div>' +
+        '<div class="st">' + (t.configured ? '<span class="chip green"><span class="dot"></span>已配置</span>' : '<span class="chip amber"><span class="dot"></span>未配置</span>') + '</div>' +
+      '</div>';
+    });
+    $("typeList").innerHTML = html;
+    var n = TYPES.filter(function(t){ return t.configured; }).length;
+    $("typeCount").textContent = "共 " + TYPES.length + " 项 · 已配置 " + n;
+
+    Array.prototype.forEach.call($("typeList").querySelectorAll(".type-row"), function(row){
+      row.addEventListener("click", function(){
+        currentType = row.getAttribute("data-code");
+        renderTypeList();
+        fillForm();
+      });
+    });
+  }
+
+
+  function fillForm(){
+    var t = typeByCode(currentType);
+    if(!t) return;
+    $("fDef").value = t.def || "";
+    $("fExclude").value = t.exclude || "";
+    $("fThreshold").value = (t.threshold != null ? t.threshold : 0.9);
+    $("formTitle").textContent = t.name;
+    $("formBadges").innerHTML =
+      (t.configured ? '<span class="chip green"><span class="dot"></span>已配置</span>' : '<span class="chip amber"><span class="dot"></span>未配置</span>');
+    $("saveNote").textContent = t.configured ? "已保存的配置" : "该类型尚未配置判定标准";
+    clearErrors();
+  }
+
+  function markDirty(){
+    $("saveNote").textContent = "有未保存的修改";
+  }
+  function clearErrors(){
+    $("errDef").classList.remove("show");
+    $("fDef").classList.remove("err");
+    $("errThreshold").classList.remove("show");
+    $("fThreshold").classList.remove("err");
+  }
+
+  function bindDescEvents(){
+    ["fDef","fExclude","fThreshold"].forEach(function(id){
+      $(id).addEventListener("input", function(){
+        markDirty();
+      });
+    });
+
+
+    $("saveBtn").addEventListener("click", function(){
+      var t = typeByCode(currentType);
+      clearErrors();
+      var def = $("fDef").value.trim();
+      var th = parseFloat($("fThreshold").value);
+      var bad = false;
+      if(!def){ $("errDef").classList.add("show"); $("fDef").classList.add("err"); bad = true; }
+      if(isNaN(th) || th < 0 || th > 1){ $("errThreshold").classList.add("show"); $("fThreshold").classList.add("err"); bad = true; }
+      if(bad){ toast("请先补全必填项", "warn"); return; }
+
+      t.def = def;
+      t.exclude = $("fExclude").value.trim();
+      t.threshold = th;
+      t.configured = true;
+      renderTypeList();
+      fillForm();
+      $("saveNote").textContent = "已保存 · 对后续新入库商品生效";
+      toast("「" + t.name + "」判定标准已保存，后续入库打标按新标准执行", "ok");
+    });
+
+    $("resetBtn").addEventListener("click", function(){
+      fillForm();
+      toast("已还原为上次保存的内容");
+    });
+
+    $("addTypeBtn").addEventListener("click", function(){
+      toast("新增货物类型请在「业务字典 · 货物类型」维护，本页只负责判定标准与阈值", "warn");
+    });
+
+    /* 测试识别弹窗 */
+    var tm = $("testMask");
+    $("testBtn").addEventListener("click", function(){ tm.classList.add("open"); });
+    $("testClose").addEventListener("click", function(){ tm.classList.remove("open"); });
+    $("testCancel").addEventListener("click", function(){ tm.classList.remove("open"); });
+    tm.addEventListener("click", function(e){ if(e.target === tm) tm.classList.remove("open"); });
+    $("testRun").addEventListener("click", function(){
+      var v = $("testUrl").value.trim();
+      if(!v){ toast("请先粘贴商品链接", "warn"); $("testUrl").classList.add("err"); return; }
+      if(!/^https?:\/\//i.test(v)){ toast("链接格式不对，需以 http(s):// 开头", "warn"); $("testUrl").classList.add("err"); return; }
+      $("testUrl").classList.remove("err");
+      $("testResult").style.display = "block";
+      toast("已按当前描述词完成识别");
+    });
+    $("testUrl").addEventListener("input", function(){ this.classList.remove("err"); });
+
+  }
+
+  /* ============ 页面二：商品列表 ============ */
+  var activeTab = "all";
+  var pageNo = 1;
+  var PAGE_SIZE = 10;
+  var selected = {};
+
+  function initCargoFilter(){
+    var sel = $("fltCargo");
+    TYPES.forEach(function(t){
+      var o = document.createElement("option");
+      o.value = t.code;
+      o.textContent = t.name;
+      sel.appendChild(o);
+    });
+    var oe = document.createElement("option");
+    oe.value = "__empty__";
+    oe.textContent = "未打标（为空）";
+    sel.appendChild(oe);
+  }
+
+  function filtered(){
+    var code = $("fltCode").value.trim().toUpperCase();
+    var name = $("fltName").value.trim();
+    var cargo = $("fltCargo").value;
+    var order = $("fltOrder").value.trim().toUpperCase();
+    var tracking = $("fltTracking").value.trim();
+    var user = $("fltUser").value.trim().toLowerCase();
+    var wh = $("fltWh").value;
+    return PRODUCTS.filter(function(p){
+      if(activeTab !== "all" && p.tab !== activeTab) return false;
+      if(code && p.code.toUpperCase().indexOf(code) === -1) return false;
+      if(name && p.name.indexOf(name) === -1) return false;
+      if(cargo === "__empty__"){ if(cargoCodes(p).length) return false; }
+      else if(cargo && cargoCodes(p).indexOf(cargo) === -1) return false;
+      if(order && p.order.toUpperCase().indexOf(order) === -1) return false;
+      if(tracking && String(p.tracking).indexOf(tracking) === -1) return false;
+      if(user && (p.user.toLowerCase().indexOf(user) === -1 && String(p.userNo).toLowerCase().indexOf(user) === -1)) return false;
+      if(wh && p.wh !== wh) return false;
+      return true;
+    });
+  }
+
+  function cargoCell(p){
+    var arr = cargoCodes(p);
+    if(!arr.length) return '<span class="chip amber">未打标</span>';
+    return arr.map(function(c){
+      var t = typeByCode(c);
+      return '<span class="chip' + (c === "GENERAL" ? ' gray' : '') + '">' + esc(t ? t.name : c) + '</span>';
+    }).join(" ");
+  }
+
+  function renderTable(){
+    var rows = filtered();
+    var total = rows.length;
+    var maxPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if(pageNo > maxPage) pageNo = maxPage;
+    var start = (pageNo - 1) * PAGE_SIZE;
+    var pageRows = rows.slice(start, start + PAGE_SIZE);
+
+    var html = "";
+    pageRows.forEach(function(p){
+      var initial = p.name.replace(/[A-Za-z0-9【】\[\] ]/g, "").charAt(0) || p.name.charAt(0);
+      html += '<tr data-code="' + esc(p.code) + '">' +
+        '<td><input type="checkbox" class="row-check" data-code="' + esc(p.code) + '"' + (selected[p.code] ? " checked" : "") + ' aria-label="选择"></td>' +
+        '<td><span class="trunc" title="' + esc(p.code) + '">' + esc(p.code) + '</span></td>' +
+        '<td><span class="chip gray">' + esc(p.biz) + '</span></td>' +
+        '<td>' + esc(p.wh) + '</td>' +
+        '<td><div class="thumb">' + esc(initial) + '</div></td>' +
+        '<td><span class="pname" title="' + esc(p.name) + '">' + esc(p.name) + '</span></td>' +
+        '<td><span class="trunc" title="' + esc(p.spec) + '">' + esc(p.spec) + '</span></td>' +
+        '<td>' + cargoCell(p) + '</td>' +
+        '<td><span class="trunc" title="' + esc(p.order) + '">' + esc(p.order) + '</span></td>' +
+        '<td>' + p.qty + '</td>' +
+        '<td><span class="trunc">' + (p.pkg ? esc(p.pkg) : "—") + '</span></td>' +
+        '<td><span class="trunc">' + (p.tracking && p.tracking !== "—" ? esc(p.tracking) : "—") + '</span></td>' +
+        '<td><span class="trunc">' + esc(p.user) + '<span class="sub">' + esc(p.userNo) + '</span></span></td>' +
+        '<td><span class="chip ' + (p.status === "待入库" ? 'gray' : 'green') + '">' + esc(p.status) + '</span></td>' +
+        '<td>' + esc(p.time) + '</td>' +
+        '<td>' + esc(p.shelf) + '</td>' +
+        '<td><span class="link" data-detail="' + esc(p.code) + '">查看详情</span></td>' +
+      '</tr>';
+    });
+    $("tbBody").innerHTML = html;
+    $("emptyBox").classList.toggle("hide", total !== 0);
+    $("pgInfo").textContent = "共 " + total + " 条记录，当前第 " + pageNo + " / " + maxPage + " 页";
+    $("totalInfo").textContent = "共 " + total + " 条记录";
+    var selCount = Object.keys(selected).filter(function(k){ return selected[k]; }).length;
+    $("selInfo").textContent = "已选 " + selCount + " 条";
+
+    Array.prototype.forEach.call($("tbBody").querySelectorAll("[data-detail]"), function(el){
+      el.addEventListener("click", function(e){
+        e.stopPropagation();
+        openDetail(el.getAttribute("data-detail"));
+      });
+    });
+    Array.prototype.forEach.call($("tbBody").querySelectorAll(".row-check"), function(cb){
+      cb.addEventListener("change", function(){
+        selected[this.getAttribute("data-code")] = this.checked;
+        var selCount = Object.keys(selected).filter(function(k){ return selected[k]; }).length;
+        $("selInfo").textContent = "已选 " + selCount + " 条";
+      });
+    });
+    Array.prototype.forEach.call($("tbBody").querySelectorAll("tr"), function(tr){
+      tr.addEventListener("click", function(e){
+        if(e.target.tagName === "INPUT") return;
+        openDetail(tr.getAttribute("data-code"));
+      });
+    });
+
+    ["all","wait","qc","qcd","processing","outbound","out","overdue"].forEach(function(k){
+      var el = $("c-" + k);
+      if(!el) return;
+      var n = k === "all" ? PRODUCTS.length : PRODUCTS.filter(function(p){ return p.tab === k; }).length;
+      el.textContent = n;
+    });
+  }
+
+  function bindListEvents(){
+    Array.prototype.forEach.call($("tabs").querySelectorAll(".tab"), function(tab){
+      tab.addEventListener("click", function(){
+        Array.prototype.forEach.call($("tabs").querySelectorAll(".tab"), function(x){ x.classList.remove("on"); });
+        tab.classList.add("on");
+        activeTab = tab.getAttribute("data-tab");
+        pageNo = 1;
+        renderTable();
+      });
+    });
+    $("searchBtn").addEventListener("click", function(){ pageNo = 1; renderTable(); toast("已按条件筛选"); });
+    $("resetFilterBtn").addEventListener("click", function(){
+      ["fltCode","fltName","fltOrder","fltTracking","fltUser"].forEach(function(id){ $(id).value = ""; });
+      $("fltCargo").value = ""; $("fltWh").value = "";
+      pageNo = 1; renderTable();
+    });
+    ["fltCargo","fltWh"].forEach(function(id){
+      $(id).addEventListener("change", function(){ pageNo = 1; renderTable(); });
+    });
+    ["fltCode","fltName","fltOrder","fltTracking","fltUser"].forEach(function(id){
+      $(id).addEventListener("keydown", function(e){ if(e.key === "Enter"){ pageNo = 1; renderTable(); } });
+    });
+    $("moreBtn").addEventListener("click", function(){
+      $("morePanel").classList.toggle("open");
+    });
+    $("checkAll").addEventListener("change", function(){
+      var on = this.checked;
+      Array.prototype.forEach.call($("tbBody").querySelectorAll(".row-check"), function(cb){
+        cb.checked = on;
+        selected[cb.getAttribute("data-code")] = on;
+      });
+      var selCount = Object.keys(selected).filter(function(k){ return selected[k]; }).length;
+      $("selInfo").textContent = "已选 " + selCount + " 条";
+    });
+    $("pgPrev").addEventListener("click", function(){ if(pageNo > 1){ pageNo--; renderTable(); } else { toast("已是第一页"); } });
+    $("pgNext").addEventListener("click", function(){ pageNo++; renderTable(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pg]"), function(b){
+      b.addEventListener("click", function(){ pageNo = parseInt(b.getAttribute("data-pg"), 10); renderTable(); });
+    });
+  }
+
+  /* ============ 页面三：商品详情 ============ */
+  var currentProduct = PRODUCTS[0].code;
+
+  function findProduct(code){
+    for(var i=0;i<PRODUCTS.length;i++){ if(PRODUCTS[i].code === code) return PRODUCTS[i]; }
+    return null;
+  }
+
+  function kvRow(k, v, full){
+    return '<div class="kv-row' + (full ? " full" : "") + '"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>';
+  }
+
+  function openDetail(code){
+    currentProduct = code;
+    location.hash = "#detail";
+    renderDetail();
+  }
+
+  function renderDetail(){
+    var p = findProduct(currentProduct);
+    if(!p) return;
+    var t = typeByCode(p.cargo);   /* 仅用于兜底展示，类型展示以 cargoCodes(p) 为准 */
+
+    $("dtQcChip").textContent = p.qcProgress;
+    $("dtQcChip").className = "chip " + (p.qcProgress === "质检完成" ? "green" : "gray");
+    $("dtName").textContent = p.name;
+    $("dtSpec").textContent = p.spec;
+    var initial = p.name.replace(/[A-Za-z0-9【】\[\] ]/g, "").charAt(0) || p.name.charAt(0);
+    $("dtThumb").textContent = initial;
+
+    $("dtKv").innerHTML =
+      kvRow("商品编码", p.code) + kvRow("本地预占商品编码", p.localCode) +
+      kvRow("SKU ID", p.sku) + kvRow("集运商品编码", p.jItem) +
+      kvRow("来源单号（销售订单）", p.order) + kvRow("采购单号", p.buyOrder) +
+      kvRow("原订单数量", String(p.qty)) + kvRow("采购数量", String(p.buyQty)) +
+      kvRow("商品单价（订单币种）", p.price) + kvRow("买手", p.buyer) +
+      kvRow("用户", p.user) + kvRow("用户编号", p.userNo) +
+      kvRow("用户手机号", p.phone) + kvRow("商品分类", p.cat);
+
+    $("dtWhStatus").textContent = p.status;
+    $("dtWhStatus").className = "chip " + (p.status === "待入库" ? "gray" : "green");
+
+    $("dtWhKv").innerHTML =
+      kvRow("仓库", p.wh) + kvRow("仓库编码", p.whCode) +
+      kvRow("业务服务", p.serve) + kvRow("增值服务（完成 / 总数）", p.extra) +
+      kvRow("入库时间", p.time) + kvRow("仓储期限", p.shelf) +
+      kvRow("仓储截止时间", p.deadline) + kvRow("集运货物物流状态", p.logistics) +
+      kvRow("来源快递单号", p.tracking) + kvRow("当前关联包裹号", p.pkg) +
+      kvRow("提包时间", p.shelfTime) + kvRow("包裹出库时间", p.outTime) +
+      kvRow("关联退货工单", "暂未关联退货工单", true);
+
+    $("dtQcKv").innerHTML =
+      kvRow("质检单号", p.qcNo) + kvRow("集运质检单号", p.qcItemNo) +
+      kvRow("质检规则", p.qcRule) + kvRow("质检进度", p.qcProgress) +
+      kvRow("本包商品质检数量", p.qcQty) + kvRow("数据采集状态", p.collectState) +
+      kvRow("采集时间", p.collectTime) + kvRow("质检资料", p.qcDoc) +
+      kvRow("所属包裹实测重", p.weight) + kvRow("重量", p.weight) +
+      kvRow("所属包裹长 × 宽 × 高", p.dims) + kvRow("所属包裹体积", p.vol) +
+      kvRow("多到说明", p.multiNote, true);
+
+    // 货物类型
+    var tagMeta = TAG_TEXT[p.tag];
+    $("dtTagStatus").textContent = tagMeta.t;
+    $("dtTagStatus").className = "chip " + tagMeta.cls;
+    var codes = cargoCodes(p);
+    $("dtCargoName").innerHTML = codes.length
+      ? codes.map(function(c){
+          var tt = typeByCode(c);
+          return '<span class="chip' + (c === "GENERAL" ? ' gray' : '') + '" style="margin-right:4px;">' + esc(tt ? tt.name : c) + '</span>';
+        }).join("")
+      : '<span style="color:var(--ink-3);">—</span>';
+
+    $("dtCargoMeta").innerHTML = p.tag === "done"
+      ? '置信度 ' + esc(p.conf) + '　·　<span style="color:#0b7a45;">可提交包裹</span>'
+      : (p.tag === "running"
+          ? '<span style="color:#b45309;">打标中，暂不可提交包裹</span>'
+          : '<span style="color:#b91c1c;">未达阈值，不可提交包裹，待运营人工打标</span>');
+
+
+    // 变更记录
+    var hist = [];
+    if(p.source === "reuse"){
+      hist.push({t:"同款复用：命中第三方 SKU 编码 " + p.sku + " 的历史标签，未调用 AI", time:p.time === "—" ? "入库时" : p.time, now:true});
+    } else if(p.source === "manual"){
+      hist.push({t:"人工指定为「" + cargoLabel(p) + "」", time:p.time === "—" ? "—" : p.time, now:true});
+    } else if(p.tag === "running"){
+      hist.push({t:"AI 打标中（发货触发，SLA 30 秒）", time:"刚刚", now:true});
+    } else if(p.tag === "fail"){
+      hist.push({t:"AI 打标：12 个类型均未达阈值 " + (typeByCode("GENERAL") ? typeByCode("GENERAL").threshold : 0.9) + "，最高 " + p.conf + "，状态为「未打标」，转运营人工打标", time:p.time === "—" ? "发货时" : p.time, now:true});
+    } else {
+      hist.push({t:"AI 打标：判定为「" + cargoLabel(p) + "」，置信度 " + p.conf, time:p.time === "—" ? "发货时" : p.time, now:true});
+    }
+    hist.push({t:"商品发货（物流揽收），触发打标任务", time:p.time === "—" ? "发货时" : p.time});
+    var hh = "";
+    hist.forEach(function(h){
+      hh += '<li class="' + (h.now ? "now" : "") + '">' + esc(h.t) + '<div class="t">' + esc(h.time) + '</div></li>';
+    });
+    $("dtHist").innerHTML = hh;
+
+    $("editCargoBtn").textContent = p.tag === "done" ? "修改货物类型" : "人工配置货物类型";
+  }
+
+  /* ============ 弹窗：修改货物类型（多标签 + 普货互斥） ============ */
+  var pickedCargos = [];
+
+  function openCargoModal(){
+    var p = findProduct(currentProduct);
+    pickedCargos = cargoCodes(p);
+    $("cargoRemark").value = "";
+    $("errCargo").classList.remove("show");
+    renderRadios();
+    $("cargoMask").classList.add("open");
+  }
+
+  function renderRadios(){
+    var html = "";
+    TYPES.forEach(function(t){
+      var on = pickedCargos.indexOf(t.code) > -1;
+      var dis = !on && pickedCargos.length > 0 && (
+        (t.code === "GENERAL" && pickedCargos.some(function(c){ return c !== "GENERAL"; })) ||
+        (t.code !== "GENERAL" && pickedCargos.indexOf("GENERAL") > -1)
+      );
+      html += '<label class="radio-item' + (on ? " on" : "") + (dis ? " dis" : "") + '" data-code="' + t.code + '">' +
+        '<input type="checkbox" value="' + t.code + '"' + (on ? " checked" : "") + '>' +
+        '<span class="rt">' + esc(t.name) + '</span>' +
+        (t.code === "GENERAL" ? '<span class="mut">与其余类型互斥</span>' : '') +
+      '</label>';
+    });
+    $("cargoRadios").innerHTML = html;
+
+    Array.prototype.forEach.call($("cargoRadios").querySelectorAll(".radio-item"), function(item){
+      item.addEventListener("click", function(){
+        var code = item.getAttribute("data-code");
+        var i = pickedCargos.indexOf(code);
+        if(i > -1){
+          pickedCargos.splice(i, 1);
+        } else {
+          if(code === "GENERAL"){
+            pickedCargos = ["GENERAL"];      /* 选普货 → 清空其余 */
+          } else {
+            pickedCargos = pickedCargos.filter(function(c){ return c !== "GENERAL"; });  /* 选非普货 → 去掉普货 */
+            pickedCargos.push(code);
+          }
+        }
+        $("errCargo").classList.remove("show");
+        renderRadios();
+      });
+    });
+  }
+
+  function closeCargoModal(){
+    $("cargoMask").classList.remove("open");
+  }
+
+  function saveCargo(){
+    if(!pickedCargos.length){
+      $("errCargo").classList.add("show");
+      toast("请至少选择一个货物类型后再保存", "warn");
+      return;
+    }
+    var p = findProduct(currentProduct);
+    var arr = pickedCargos.slice();
+    p.cargos = arr;
+    p.cargo = (arr.indexOf("GENERAL") > -1) ? "GENERAL" : arr[0];
+    p.tag = "done";
+    p.source = "manual";
+    p.locked = true;
+    p.conf = "人工";
+    var now = new Date();
+    var stamp = now.getFullYear() + "-" +
+      String(now.getMonth() + 1).padStart(2, "0") + "-" +
+      String(now.getDate()).padStart(2, "0") + " " +
+      String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+    var remark = $("cargoRemark").value.trim();
+    var names = arr.map(function(c){ var tt = typeByCode(c); return tt ? tt.name : c; }).join("、");
+    p.reason = "运营人工将货物类型修改为「" + names + "」" + (remark ? "，说明：" + remark : "") + "；修改人 admin，时间 " + stamp + "。人工确认后为终态，不再触发 AI 判定，也不会被同款复用或后续 AI 结果覆盖。" ;
+    closeCargoModal();
+    renderDetail();
+    renderTable();
+    toast("货物类型已保存为「" + names + "」，人工确认为终态、不再走 AI 判定", "ok");
+  }
+
+  /* ============ 用户端运费估算：商品分类 → 商品类型 ============ */
+  var CALC_CATS = [
+    {n:"玩具 / 模型", types:[
+      {n:"拼装模型（无电池、无磁性）", code:"GENERAL"},
+      {n:"拼装模型（含电池 / 发光件）", code:"BATTERY"},
+      {n:"成品手办摆件", code:"GENERAL"},
+      {n:"正版品牌手办（带商标包装）", code:"BRAND"}
+    ]},
+    {n:"数码 / 电子", types:[
+      {n:"数据线、转接头", code:"GENERAL"},
+      {n:"蓝牙耳机 / 音箱（内置电池、带磁）", code:"BATTERY"},
+      {n:"移动电源 / 纯电池", code:"BATTERY"}
+    ]},
+    {n:"服饰 / 鞋包", types:[
+      {n:"普通衣物、鞋子、箱包", code:"GENERAL"},
+      {n:"品牌服饰 / 品牌箱包", code:"BRAND"},
+      {n:"带电池服饰（发光鞋、电热衣等）", code:"BATTERY"}
+    ]},
+    {n:"美妆 / 个护", types:[
+      {n:"膏体（面霜、药膏、发蜡）", code:"PASTE"},
+      {n:"10ML 以下液体（小样、精油）", code:"LIQUID_0_10"},
+      {n:"10-50ML 液体（精华、眼霜）", code:"LIQUID_10_50"},
+      {n:"50-500ML 液体（化妆水、洗发水）", code:"LIQUID_50_500"},
+      {n:"干粉类（散粉、粉饼）", code:"POWDER"},
+      {n:"香水 / 气雾剂（含酒精）", code:"RESTRICTED_GOODS"}
+    ]},
+    {n:"食品", types:[
+      {n:"常温零食、调味料", code:"POWDER"},
+      {n:"肉类食品（肉干、腊肠）", code:"MEAT"},
+      {n:"中草药 / 药材", code:"HERBAL"}
+    ]},
+    {n:"日用 / 家居", types:[
+      {n:"家居用品、收纳、文具", code:"GENERAL"},
+      {n:"洗衣粉、清洁粉", code:"POWDER"}
+    ]}
+  ];
+
+  var CALC_LINES = [
+    {nm:"United States of America 海运普货专线 · 深圳仓", fee:"¥ 96.50", days:"25-30 天", mode:"海运", support:["GENERAL","POWDER","PASTE"]},
+    {nm:"United States of America 海运内电专线 · 深圳仓", fee:"¥ 138.00", days:"28-35 天", mode:"海运", support:["BATTERY","LIQUID_0_10","LIQUID_10_50"]},
+    {nm:"United States of America 空运普货特惠 · 深圳仓", fee:"¥ 205.00", days:"7-10 天", mode:"空运", support:["GENERAL","BRAND"]},
+    {nm:"United States of America 敏感品专线 · 深圳仓", fee:"¥ 168.00", days:"20-25 天", mode:"海运", support:["RESTRICTED_GOODS","LIQUID_50_500","PASTE"]},
+    {nm:"United States of America 肉类食品专线 · 深圳仓", fee:"¥ 152.00", days:"18-24 天", mode:"海运", support:["MEAT","HERBAL"]}
+  ];
+
+  var pickCat = 0, pickType = 1, picked = {cat:0, idx:1};  /* 默认演示：玩具/模型 → 拼装模型（含电池 / 发光件） */
+
+  function typeNameByCode(code){
+    var t = TYPES.filter(function(x){ return x.code === code; })[0];
+    return t ? t.name : code;
+  }
+
+  function renderPicker(){
+    var ch = "";
+    CALC_CATS.forEach(function(c, i){
+      ch += '<div class="' + (i === pickCat ? "on" : "") + '" data-ci="' + i + '">' + esc(c.n) + '</div>';
+    });
+    $("pickerCats").innerHTML = ch;
+    var th = "";
+    CALC_CATS[pickCat].types.forEach(function(t, i){
+      var on = picked && picked.cat === pickCat && picked.idx === i;
+      th += '<div class="' + (on ? "on" : "") + '" data-ti="' + i + '">' + esc(t.n) + '</div>';
+    });
+    $("pickerTypes").innerHTML = th;
+
+    if(picked){
+      $("pickerText").innerHTML = '<span class="catnm">' + esc(CALC_CATS[picked.cat].n) + '</span>' +
+        '<span class="val"><b>' + esc(CALC_CATS[picked.cat].types[picked.idx].n) + '</b></span>';
+    } else {
+      $("pickerText").innerHTML = '<span class="req-hint" style="color:#dc2626;">*</span> 请选择货物分类 / 货物类型（必填）';
+    }
+  }
+
+  function renderCalc(){
+    var t = picked ? CALC_CATS[picked.cat].types[picked.idx] : null;
+    var html = "";
+
+    if(!t){
+      $("calcResults").innerHTML = '<div class="empty" style="padding:46px 16px;line-height:1.9;">' +
+        '<div style="font-size:14px;color:#52606f;font-weight:600;margin-bottom:6px;">请先选择货物类型（必填）</div>' +
+        '<div>货物的可寄范围由货物类型决定，选定类型后才会计算各线路是否可承运。</div>' +
+        '</div>';
+      return;
+    }
+
+    CALC_LINES.slice().sort(function(a, b){
+      var ao = (t && a.support.indexOf(t.code) > -1) ? 0 : 1;
+      var bo = (t && b.support.indexOf(t.code) > -1) ? 0 : 1;
+      return ao - bo;
+    }).forEach(function(l){
+      var ok = t && l.support.indexOf(t.code) > -1;
+      html += '<div class="line' + (ok ? "" : " disabled") + '">' +
+        '<div class="line-hd">' +
+          '<div>' +
+            '<div class="nm">' + esc(l.nm) + (ok ? "" : '<span class="off">暂不可用</span>') + '</div>' +
+            '<div class="line-meta">' +
+              '<div><div class="lb">运输费用</div><div class="vl' + (ok ? " big" : " mut") + '">' + (ok ? esc(l.fee) : "—") + '</div></div>' +
+              '<div><div class="lb">运输时间</div><div class="vl">' + esc(l.days) + '</div></div>' +
+              '<div><div class="lb">运输方式</div><div class="vl">' + esc(l.mode) + '</div></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="line-act"><button' + (ok ? "" : " disabled") + '>查看详情</button></div>' +
+        '</div>' +
+        (ok ? "" : '<div class="line-bar"><span class="ai">!</span><span>这个包裹里有本线路禁止的物品：<b>' + esc(typeNameByCode(t.code)) + '</b></span></div>') +
+      '</div>';
+    });
+
+    $("calcResults").innerHTML = html;
+  }
+
+  function bindCalc(){
+    renderPicker();
+    renderCalc();
+
+    $("pickerBox").addEventListener("click", function(){
+      $("pickerPanel").classList.toggle("open");
+      $("pickerBox").classList.toggle("open");
+    });
+    $("pickerCats").addEventListener("click", function(e){
+      var d = e.target.closest("[data-ci]");
+      if(!d) return;
+      pickCat = parseInt(d.getAttribute("data-ci"), 10);
+      pickType = 0;
+      picked = null;            /* 只切分类不算已选，必须点具体货物类型 */
+      renderPicker(); renderCalc();
+    });
+    $("pickerTypes").addEventListener("click", function(e){
+      var d = e.target.closest("[data-ti]");
+      if(!d) return;
+      picked = {cat:pickCat, idx:parseInt(d.getAttribute("data-ti"), 10)};
+      $("pickerPanel").classList.remove("open");
+      $("pickerBox").classList.remove("open");
+      renderPicker(); renderCalc();
+    });
+    document.addEventListener("click", function(e){
+      if(!$("picker").contains(e.target)){
+        $("pickerPanel").classList.remove("open");
+        $("pickerBox").classList.remove("open");
+      }
+    });
+    $("calcGo").addEventListener("click", function(){
+      if(!picked){
+        $("pickerPanel").classList.add("open");
+        $("pickerBox").classList.add("open");
+        toast("货物类型为必填项，请选择具体货物类型", "warn");
+        return;
+      }
+      renderCalc();
+      toast("已按「" + CALC_CATS[picked.cat].types[picked.idx].n + "」重新计算线路");
+    });
+    $("calcReset").addEventListener("click", function(){
+      picked = null; pickCat = 0; pickType = 0;
+      renderPicker(); renderCalc();
+    });
+    $("calcBack").addEventListener("click", function(){ location.hash = "#pkg"; });
+  }
+
+  /* ============ 页面九：货物分类配置 ============ */
+  var CATS = [
+    {code:"TOY", n:"玩具 / 模型", en:"Toys & Model Kits", order:1, on:1, upd:"2026-12-29 14:20", types:["GENERAL","BATTERY","BRAND"]},
+    {code:"DIGI", n:"数码 / 电子", en:"Electronics", order:2, on:1, upd:"2026-12-29 14:22", types:["GENERAL","BATTERY","BRAND"]},
+    {code:"WEAR", n:"服饰 / 鞋包", en:"Apparel & Bags", order:3, on:1, upd:"2026-12-28 10:05", types:["GENERAL","BRAND","BATTERY"]},
+    {code:"BEAUTY", n:"美妆 / 个护", en:"Beauty & Care", order:4, on:1, upd:"2026-12-28 10:11", types:["PASTE","LIQUID_0_10","LIQUID_10_50","LIQUID_50_500","POWDER","RESTRICTED_GOODS"]},
+    {code:"FOODCAT", n:"食品", en:"Food", order:5, on:1, upd:"2026-12-27 16:40", types:["POWDER","MEAT","HERBAL"]},
+    {code:"HOME", n:"日用 / 家居", en:"Home & Living", order:6, on:1, upd:"2026-12-27 16:41", types:["GENERAL","POWDER","PROHIBITED"]}
+  ];
+  var editingCat = null;   /* null = 新增；否则为分类 code */
+  var catPickSet = [];     /* 弹窗内已勾选的类型 code，顺序即展示顺序 */
+
+  function catRefCount(code){
+    var n = 0;
+    CATS.forEach(function(c){ if(c.types.indexOf(code) > -1) n++; });
+    return n;
+  }
+
+  function renderCatTable(){
+    var body = $("catBody");
+    if(!body) return;
+    var html = "";
+    CATS.slice().sort(function(a, b){ return a.order - b.order; }).forEach(function(c, idx){
+      var tags = c.types.map(function(code){
+        var reuse = catRefCount(code) > 1;
+        return '<span class="' + (reuse ? "reuse" : "") + '" title="' + (reuse ? "同时被其他分类引用" : "") + '">' + esc(typeNameByCode(code)) + '</span>';
+      }).join("");
+      if(!c.types.length) tags = '<span class="none">未关联类型</span>';
+      html += '<tr draggable="true" data-row="' + esc(c.code) + '">' +
+        '<td><span class="drag-h" title="拖动调整顺序">⠿</span></td>' +
+        '<td><b style="font-weight:600;">' + esc(c.n) + '</b><span class="sub">' + esc(c.code) + '</span></td>' +
+        '<td style="color:var(--ink-2);">' + esc(c.en || "—") + '</td>' +
+        '<td><div class="cat-tags">' + tags + '</div></td>' +
+        '<td>' + c.types.length + '</td>' +
+        '<td>' + (idx + 1) + '</td>' +
+        '<td>' + (c.on ? '<span class="chip green">启用</span>' : '<span class="chip gray">停用</span>') +
+          '<span class="sub">' + esc(c.upd) + '</span></td>' +
+        '<td><button class="btn sm" data-edit="' + esc(c.code) + '">编辑</button> ' +
+          '<button class="btn sm" data-toggle="' + esc(c.code) + '">' + (c.on ? "停用" : "启用") + '</button></td>' +
+        '</tr>';
+    });
+    body.innerHTML = html;
+    $("catCount").textContent = "共 " + CATS.length + " 个分类 · " + CATS.reduce(function(s, c){ return s + c.types.length; }, 0) + " 条类型映射";
+  }
+
+  function renderCatPicks(){
+    var html = "";
+    TYPES.forEach(function(t){
+      var on = catPickSet.indexOf(t.code) > -1;
+      var refs = catRefCount(t.code) - ((editingCat) ? (CATS.filter(function(c){ return c.code === editingCat; })[0].types.indexOf(t.code) > -1 ? 1 : 0) : 0);
+      var note = refs > 0 ? ('已被 ' + refs + ' 个分类引用') : (t.configured ? "已配置判定标准" : "未配置判定标准");
+      html += '<div class="pick' + (on ? " on" : "") + '" data-code="' + esc(t.code) + '">' +
+        '<span class="bx"></span>' +
+        '<div><div class="t">' + esc(t.name) + '</div><div class="d">' + esc(t.code) + ' · ' + note + '</div></div>' +
+        '</div>';
+    });
+    $("catPicks").innerHTML = html;
+  }
+
+  function renderCatOrder(){
+    var box = $("catOrder");
+    if(!box) return;
+    if(!catPickSet.length){
+      box.innerHTML = '<span class="ph">尚未选择货物类型，勾选后会按勾选顺序列出，可拖动调整。</span>';
+      return;
+    }
+    box.innerHTML = catPickSet.map(function(code, i){
+      return '<span class="si" draggable="true" data-code="' + esc(code) + '"><span class="n">' + (i + 1) + '</span>' + esc(typeNameByCode(code)) + '</span>';
+    }).join("");
+  }
+
+  function openCatModal(code){
+    editingCat = code || null;
+    var c = code ? CATS.filter(function(x){ return x.code === code; })[0] : null;
+    $("catModalTitle").textContent = c ? "编辑货物分类" : "新增货物分类";
+    $("cName").value = c ? c.n : "";
+    $("cEn").value = c ? c.en : "";
+    $("cStatus").value = c ? String(c.on) : "1";
+    catPickSet = c ? c.types.slice() : [];
+    $("errCName").classList.remove("show");
+    $("errCPick").classList.remove("show");
+    renderCatPicks();
+    renderCatOrder();
+    $("catMask").classList.add("open");
+  }
+
+  function closeCatModal(){ $("catMask").classList.remove("open"); }
+
+  function saveCat(){
+    var name = $("cName").value.trim();
+    var ok = true;
+    if(!name){ $("errCName").classList.add("show"); ok = false; }
+    if(!catPickSet.length){ $("errCPick").classList.add("show"); ok = false; }
+    if(!ok) return;
+
+    var on = $("cStatus").value === "1" ? 1 : 0;
+    var en = $("cEn").value.trim();
+    if(editingCat){
+      CATS.forEach(function(c){
+        if(c.code !== editingCat) return;
+        c.n = name; c.en = en; c.on = on;
+        c.types = catPickSet.slice();
+        c.upd = "2026-12-31 11:20";
+      });
+      toast("已保存分类「" + name + "」");
+    } else {
+      CATS.push({
+        code:"CAT" + (CATS.length + 1), n:name, en:en, order:CATS.length + 1, on:on,
+        upd:"2026-12-31 11:20", types:catPickSet.slice()
+      });
+      toast("已新增分类「" + name + "」，可拖拽调整位置");
+    }
+    normalizeCatOrder();
+    closeCatModal();
+    renderCatTable();
+  }
+
+  function normalizeCatOrder(){
+    CATS.slice().sort(function(a, b){ return a.order - b.order; }).forEach(function(c, i){
+      c.order = i + 1;
+    });
+  }
+
+  function bindCat(){
+    renderCatTable();
+    if(!$("catBody")) return;
+
+    $("catAddBtn").addEventListener("click", function(){ openCatModal(null); });
+    $("catClose").addEventListener("click", closeCatModal);
+    $("catCancel").addEventListener("click", closeCatModal);
+    $("catSave").addEventListener("click", saveCat);
+    $("catMask").addEventListener("click", function(e){ if(e.target === $("catMask")) closeCatModal(); });
+
+    $("catPicks").addEventListener("click", function(e){
+      var d = e.target.closest ? e.target.closest(".pick") : null;
+      if(!d) return;
+      var code = d.getAttribute("data-code");
+      var i = catPickSet.indexOf(code);
+      if(i > -1) catPickSet.splice(i, 1);
+      else catPickSet.push(code);
+      d.classList.toggle("on", catPickSet.indexOf(code) > -1);
+      renderCatOrder();
+    });
+
+    /* —— 已选类型：拖拽调整用户端顺序 —— */
+    var orderBox = $("catOrder");
+    var dragCode = null;
+    orderBox.addEventListener("dragstart", function(e){
+      var chip = e.target.closest ? e.target.closest(".si") : null;
+      if(!chip){ return; }
+      dragCode = chip.getAttribute("data-code");
+      chip.classList.add("dragging");
+      if(e.dataTransfer){ e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragCode); }
+    });
+    orderBox.addEventListener("dragend", function(){
+      Array.prototype.forEach.call(orderBox.querySelectorAll(".si"), function(c){
+        c.classList.remove("dragging", "drag-over");
+      });
+      dragCode = null;
+    });
+    orderBox.addEventListener("dragover", function(e){
+      var chip = e.target.closest ? e.target.closest(".si") : null;
+      if(!chip || !dragCode) return;
+      e.preventDefault();
+      Array.prototype.forEach.call(orderBox.querySelectorAll(".si"), function(c){ c.classList.remove("drag-over"); });
+      chip.classList.add("drag-over");
+    });
+    orderBox.addEventListener("drop", function(e){
+      var chip = e.target.closest ? e.target.closest(".si") : null;
+      if(!chip || !dragCode) return;
+      e.preventDefault();
+      var from = catPickSet.indexOf(dragCode);
+      var to = catPickSet.indexOf(chip.getAttribute("data-code"));
+      if(from < 0 || to < 0 || from === to) return;
+      catPickSet.splice(to, 0, catPickSet.splice(from, 1)[0]);
+      renderCatOrder();
+    });
+
+    /* —— 分类列表：拖拽行调整分类顺序 —— */
+    var rowCode = null;
+    $("catBody").addEventListener("dragstart", function(e){
+      var tr = e.target.closest ? e.target.closest("tr[data-row]") : null;
+      if(!tr) return;
+      rowCode = tr.getAttribute("data-row");
+      tr.classList.add("dragging");
+      if(e.dataTransfer){ e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", rowCode); }
+    });
+    $("catBody").addEventListener("dragend", function(){
+      Array.prototype.forEach.call($("catBody").querySelectorAll("tr"), function(tr){
+        tr.classList.remove("dragging", "drag-over");
+      });
+      rowCode = null;
+    });
+    $("catBody").addEventListener("dragover", function(e){
+      var tr = e.target.closest ? e.target.closest("tr[data-row]") : null;
+      if(!tr || !rowCode) return;
+      e.preventDefault();
+      Array.prototype.forEach.call($("catBody").querySelectorAll("tr"), function(t){ t.classList.remove("drag-over"); });
+      tr.classList.add("drag-over");
+    });
+    $("catBody").addEventListener("drop", function(e){
+      var tr = e.target.closest ? e.target.closest("tr[data-row]") : null;
+      if(!tr || !rowCode) return;
+      e.preventDefault();
+      var target = tr.getAttribute("data-row");
+      if(target === rowCode) return;
+      var sorted = CATS.slice().sort(function(a, b){ return a.order - b.order; });
+      var from = -1, to = -1;
+      sorted.forEach(function(c, i){
+        if(c.code === rowCode) from = i;
+        if(c.code === target) to = i;
+      });
+      if(from < 0 || to < 0) return;
+      sorted.splice(to, 0, sorted.splice(from, 1)[0]);
+      sorted.forEach(function(c, i){ c.order = i + 1; });
+      rowCode = null;
+      renderCatTable();
+      toast("已调整分类顺序，用户端按此顺序展示");
+    });
+
+    $("catBody").addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("button") : null;
+      if(!b) return;
+      var ed = b.getAttribute("data-edit");
+      if(ed){ openCatModal(ed); return; }
+      var tg = b.getAttribute("data-toggle");
+      if(tg){
+        CATS.forEach(function(c){
+          if(c.code !== tg) return;
+          c.on = c.on ? 0 : 1;
+          c.upd = "2026-12-31 11:20";
+          toast("已" + (c.on ? "启用" : "停用") + "分类「" + c.n + "」" + (c.on ? "" : "，用户端将不再展示"));
+        });
+        renderCatTable();
+      }
+    });
+
+    $("catBackDesc").addEventListener("click", function(){ location.hash = "#desc"; });
+    $("catJumpCalc").addEventListener("click", function(){ location.hash = "#calc"; });
+  }
+
+  /* ============ 路由 ============ */
+  function route(){
+    var h = (location.hash || "#desc").replace("#", "");
+    if(h !== "list" && h !== "detail" && h !== "pkg" && h !== "calc" && h !== "lines" && h !== "mcalc" && h !== "mlines" && h !== "cat") h = "desc";
+    document.body.setAttribute("data-page", h);
+
+    $("view-desc").classList.toggle("hide", h !== "desc");
+    $("view-list").classList.toggle("hide", h !== "list");
+    $("view-detail").classList.toggle("hide", h !== "detail");
+    $("view-pkg").classList.toggle("hide", h !== "pkg");
+    $("view-calc").classList.toggle("hide", h !== "calc");
+    $("view-lines").classList.toggle("hide", h !== "lines");
+    $("view-mcalc").classList.toggle("hide", h !== "mcalc");
+    $("view-mlines").classList.toggle("hide", h !== "mlines");
+    $("view-cat").classList.toggle("hide", h !== "cat");
+
+    var crumb = "";
+    if(h === "desc"){
+      crumb = '<span>配置管理</span><span class="sep">/</span><b>货物类型描述</b>';
+      renderNav("desc");
+    } else if(h === "cat"){
+      crumb = '<span>配置管理</span><span class="sep">/</span><b>货物分类</b>';
+      renderNav("cat");
+    } else if(h === "pkg"){
+      crumb = '<span>转运</span><span class="sep">/</span><b>包裹详情</b>';
+      renderNav("pkg");
+    } else if(h === "calc"){
+      crumb = '<span>转运</span><span class="sep">/</span><b>运费估算</b>';
+      renderNav("pkg");
+    } else if(h === "lines"){
+      crumb = '<span>转运</span><span class="sep">/</span><b>提交包裹 · 选择物流线路</b>';
+      renderNav("pkg");
+    } else if(h === "mcalc"){
+      crumb = '<span>转运</span><span class="sep">/</span><b>运费估算（移动端）</b>';
+      renderNav("pkg");
+    } else if(h === "mlines"){
+      crumb = '<span>转运</span><span class="sep">/</span><b>选择物流线路（移动端）</b>';
+      renderNav("pkg");
+    } else if(h === "list"){
+      crumb = '<span>仓库作业</span><span class="sep">/</span><b>仓库商品</b>';
+      renderNav("list");
+      renderTable();
+    } else {
+      crumb = '<span>仓库作业</span><span class="sep">/</span><span style="cursor:pointer;" id="crumbBack">仓库商品</span><span class="sep">/</span><b>仓库商品详情</b>';
+      renderNav("detail");
+      renderDetail();
+    }
+    $("crumb").innerHTML = crumb;
+    var cb = $("crumbBack");
+    if(cb) cb.addEventListener("click", function(){ location.hash = "#list"; });
+    Array.prototype.forEach.call($("endSwitch").querySelectorAll("button"), function(b){
+      var end = b.getAttribute("data-end");
+      var on = (end === "desc") ? (h === "desc") : (h !== "desc");
+      b.classList.toggle("on", on);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /* ============ 移动端：选择物流线路（选中态 + 底部条） ============ */
+  function bindMLines(){
+    var list = $("mlList");
+    if(!list) return;
+    var price = $("mlPrice"), cta = $("mlConfirm");
+    list.addEventListener("click", function(e){
+      var card = e.target.closest ? e.target.closest(".ml-card") : null;
+      if(!card) return;
+      if(e.target.classList.contains("ml-detail")){
+        toast("查看线路详情：尺寸 / 重量 / 禁寄品类限制");
+        return;
+      }
+      if(card.classList.contains("off")){
+        toast("该线路当前不可寄，请选择其他线路", "warn");
+        return;
+      }
+      Array.prototype.forEach.call(list.querySelectorAll(".ml-card"), function(c){
+        c.classList.remove("pick");
+      });
+      card.classList.add("pick");
+      price.textContent = card.getAttribute("data-pr");
+      cta.classList.add("on");
+    });
+    cta.addEventListener("click", function(){
+      if(!cta.classList.contains("on")){
+        toast("请先选择一条可用线路", "warn");
+        return;
+      }
+      toast("已选择线路，进入提交包裹");
+    });
+  }
+
+  /* ============ 初始化 ============ */
+  function init(){
+    initCargoFilter();
+    renderTypeList();
+    fillForm();
+    bindDescEvents();
+    bindListEvents();
+    renderTable();
+
+    $("backBtn").addEventListener("click", function(){ location.hash = "#list"; });
+    $("editCargoBtn").addEventListener("click", openCargoModal);
+    $("cargoClose").addEventListener("click", closeCargoModal);
+    $("cargoCancel").addEventListener("click", closeCargoModal);
+    $("cargoSave").addEventListener("click", saveCargo);
+    $("cargoMask").addEventListener("click", function(e){ if(e.target === $("cargoMask")) closeCargoModal(); });
+
+    $("menuBtn").addEventListener("click", function(){ document.body.classList.toggle("nav-open"); });
+    $("navMask").addEventListener("click", function(){ document.body.classList.remove("nav-open"); });
+
+    Array.prototype.forEach.call($("endSwitch").querySelectorAll("button"), function(b){
+      b.addEventListener("click", function(){
+        var end = b.getAttribute("data-end");
+        location.hash = (end === "desc") ? "#desc" : "#list";
+        document.body.classList.remove("nav-open");
+      });
+    });
+
+    $("jumpList").addEventListener("click", function(){ location.hash = "#list"; });
+    $("jumpPkg").addEventListener("click", function(){ location.hash = "#pkg"; });
+    $("jumpCalc").addEventListener("click", function(){ location.hash = "#calc"; });
+    $("jumpLines").addEventListener("click", function(){ location.hash = "#lines"; });
+    $("linesBack").addEventListener("click", function(){ location.hash = "#pkg"; });
+    $("jumpMcalc").addEventListener("click", function(){ location.hash = "#mcalc"; });
+    $("mcalcBack").addEventListener("click", function(){ location.hash = "#calc"; });
+    var jm = $("jumpMlines");
+    if(jm) jm.addEventListener("click", function(){ location.hash = "#mlines"; });
+    var mb = $("mlinesBack");
+    if(mb) mb.addEventListener("click", function(){ location.hash = "#mcalc"; });
+    var mc = $("mcalcBtn");
+    if(mc) mc.addEventListener("click", function(){ location.hash = "#mlines"; });
+    var jc = $("jumpCat");
+    if(jc) jc.addEventListener("click", function(){ location.hash = "#cat"; });
+    bindCalc();
+    bindMLines();
+    bindCat();
+    $("pkgBack").addEventListener("click", function(){ location.hash = "#list"; });
+    $("jumpDetail").addEventListener("click", function(){
+      openDetail(PRODUCTS[0].code);
+    });
+
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape"){
+        if($("cargoMask").classList.contains("open")) closeCargoModal();
+        document.body.classList.remove("nav-open");
+      }
+    });
+
+    window.addEventListener("hashchange", route);
+    route();
+
+    if(location.search.indexOf("modal=1") !== -1){
+      setTimeout(openCargoModal, 60);
+    }
+    if(location.search.indexOf("catnew=1") !== -1){
+      setTimeout(function(){ openCatModal(null); }, 60);
+    }
+    var mCode = location.search.match(/[?&]code=([^&]+)/);
+    if(mCode){
+      var target = decodeURIComponent(mCode[1]);
+      if(PRODUCTS.some(function(x){ return x.code === target; })){
+        currentProduct = target;
+        if(location.hash !== "#detail") location.hash = "#detail";
+        else renderDetail();
+      }
+    }
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
