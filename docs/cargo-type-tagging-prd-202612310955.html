@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>货物类型 AI 打标与线路过滤 · 需求文档 v1.0</title>
+<style>
+  :root{ --ink:#1f2937; --ink2:#4b5563; --line:#e5e7eb; --brand:#2563eb; --bg:#fff; }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:#f6f7f9;color:var(--ink);font-size:15px;line-height:1.75;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .doc-header{
+    position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:12px;padding:12px 20px;
+  }
+  .doc-header h1{flex:1;min-width:0;margin:0;font-size:16px;font-weight:600;line-height:1.4;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .brand{
+    flex:0 0 auto;font-size:12px;color:var(--brand);background:#eff4ff;border:1px solid #dbe4ff;
+    border-radius:4px;padding:2px 8px;letter-spacing:.5px;
+  }
+  .acts{flex:0 0 auto;display:flex;gap:8px;}
+  .btn{
+    height:30px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:#fff;
+    color:var(--ink2);font-size:13px;cursor:pointer;font-family:inherit;
+  }
+  .btn:hover{background:#f3f4f6;color:var(--ink);}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .btn.primary:hover{background:#1d4ed8;}
+
+  .doc-body{max-width:860px;margin:24px auto 48px;padding:0 16px;}
+  .doc-content{
+    background:#fff;border:1px solid var(--line);border-radius:10px;padding:32px 36px;
+    box-shadow:0 1px 3px rgba(15,23,42,.04);min-height:60vh;
+  }
+  .doc-content:focus{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+  .doc-content h2{font-size:19px;margin:32px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line);}
+  .doc-content h3{font-size:16px;margin:24px 0 8px;}
+  .doc-content h2:first-child,.doc-content h3:first-child{margin-top:0;}
+  .doc-content p{margin:10px 0;}
+  .doc-content ul,.doc-content ol{margin:10px 0;padding-left:22px;}
+  .doc-content li{margin:4px 0;}
+  .doc-content table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;}
+  .doc-content th,.doc-content td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;}
+  .doc-content th{background:#f8fafc;font-weight:600;}
+  .doc-content code{background:#f3f4f6;border-radius:3px;padding:1px 5px;font-size:13px;}
+  .doc-content pre{background:#f8fafc;border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;}
+  .doc-content blockquote{margin:14px 0;padding:8px 14px;border-left:3px solid #dbe4ff;background:#f8faff;color:var(--ink2);}
+  .doc-content img{max-width:100%;height:auto;border-radius:6px;margin:10px 0;display:block;}
+
+  .doc-footer{
+    text-align:center;color:#9ca3af;font-size:12px;padding:24px 16px 40px;
+  }
+  @media (max-width:640px){
+    .doc-header{padding:10px 12px;gap:8px;flex-wrap:wrap;}
+    .doc-header h1{font-size:15px;flex:1 1 100%;white-space:normal;}
+    .doc-content{padding:20px 16px;}
+    .doc-body{margin:14px auto 32px;padding:0 10px;}
+  }
+</style>
+</head>
+<body>
+<header class="doc-header">
+  <h1>货物类型 AI 打标与线路过滤 · 需求文档 v1.0</h1>
+  <span class="brand">POKO SaaS</span>
+  <div class="acts">
+    <button class="btn" id="btnEdit" type="button">编辑</button>
+    <button class="btn" id="btnImage" type="button">插入图片</button>
+    <button class="btn primary" id="btnExport" type="button">保存/导出</button>
+  </div>
+</header>
+
+<div class="doc-body">
+  <article class="doc-content" id="docContent">
+    
+<h2>需求一句话</h2>
+<p>商品发货（物流揽收）时由 AI 依据商品主图、规格图片、标题与规格参数、淘宝商品属性、商品分类自动打出货物类型（12 类），打标结果直接决定包裹能否提交、能走哪些物流线路。运营只在 AI 判错或完全未打标时介入。</p>
+
+<h2>本期范围</h2>
+<table>
+<tr><th style="width:150px">范围</th><th>内容</th></tr>
+<tr><td>做</td><td>判定标准与置信度阈值配置、货物分类映射、揽收触发自动打标、打标三态展示、人工打标与改判、包裹提交拦截、按类型过滤线路（网页版与移动端）</td></tr>
+<tr><td>不做</td><td>漏判修正归档、低置信质检照片二次归类、描述词版本管理、入库前预标、下单环节提示、商品禁运说明页、判定关键词与正反示例维护</td></tr>
+</table>
+
+<h2>核心规则</h2>
+<table>
+<tr><th style="width:80px">编号</th><th style="width:200px">规则</th><th>判定口径</th></tr>
+<tr><td>R-01</td><td>打标节点唯一</td><td>仅在商品发货（物流揽收）时触发；下单、入库不触发、不提示</td></tr>
+<tr><td>R-02</td><td>判定只做一次</td><td>命中即落标；其余类型未命中或置信度不足不影响已落标类型，不触发复核</td></tr>
+<tr><td>R-03</td><td>阈值落标</td><td>命中该类型且置信度 ≥ 该类型阈值（默认 0.9，按类型独立配置）</td></tr>
+<tr><td>R-04</td><td>普货互斥</td><td>命中任一非普货类型时，普货不落标</td></tr>
+<tr><td>R-05</td><td>同款复用</td><td>复用键为第三方 SKU 编码，已有结果直接复用，不重复判定</td></tr>
+<tr><td>R-06</td><td>尺寸重量不参与判型</td><td>尺寸与重量只用于线路围长（≤274cm）与限重校验，不进判定输入</td></tr>
+<tr><td>R-09</td><td>线路可用判定</td><td>线路可寄送类型覆盖包裹内全部商品已落标类型才可用；包裹含未打标商品时全部线路不可用</td></tr>
+<tr><td>R-10</td><td>包裹提交拦截</td><td>存在未打标或打标中商品时，提交按钮置灰并给出对应提示</td></tr>
+</table>
+
+<h2>打标状态</h2>
+<table>
+<tr><th style="width:120px">状态</th><th>含义</th><th style="width:220px">可否提交包裹</th></tr>
+<tr><td>未打标</td><td>全部类型未命中，或命中但全部低于阈值</td><td>不可，待运营人工打标</td></tr>
+<tr><td>打标中</td><td>已触发判定，结果未返回；超过 30 秒自动重试 1 次</td><td>暂不可</td></tr>
+<tr><td>已打标</td><td>至少一个类型落标</td><td>可以，按落标类型过滤线路</td></tr>
+</table>
+
+<h2>功能与页面</h2>
+<table>
+<tr><th style="width:80px">编号</th><th style="width:220px">功能</th><th>要点</th></tr>
+<tr><td>FR-01</td><td>货物类型描述配置</td><td>按类型维护判定标准（必须满足 / 必须排除）与置信度阈值，仅此两项</td></tr>
+<tr><td>FR-02</td><td>货物分类配置</td><td>分类与可落类型的对应关系，缩小判定范围</td></tr>
+<tr><td>FR-03</td><td>揽收自动打标</td><td>五类输入、按类型判定、阈值落标、同款复用、超时重试</td></tr>
+<tr><td>FR-04</td><td>仓库商品列表与详情</td><td>类型与打标状态展示、人工打标与改判、变更记录；不展示来源标签与顶部提示条</td></tr>
+<tr><td>FR-05</td><td>包裹详情与提交拦截</td><td>类型汇总、逐件状态、提交前置校验</td></tr>
+<tr><td>FR-06</td><td>运费估算与线路选择</td><td>可用与暂不可用线路并列展示，不可用线路标注具体原因；PC 与移动同口径</td></tr>
+</table>
+
+<h2>验收要点</h2>
+<ul>
+<li>置信度 0.93 且阈值 0.9 时落标；0.86 时不落标；同一商品可同时落多个类型。</li>
+<li>12 个类型均未达阈值时状态为「未打标」，类型位置显示「—」，包裹不可提交。</li>
+<li>相同第三方 SKU 编码的第二件商品直接复用结果，判定服务不产生新请求。</li>
+<li>包裹含内电商品时，不可寄送内电的线路标记为不可用并给出原因。</li>
+<li>改判后原运费估算结果作废，重新估算得到与新类型一致的线路。</li>
+</ul>
+
+<h2>完整 PRD</h2>
+<p>飞书云文档：<a href="https://my.feishu.cn/docx/R31Udn6qeocDlzxQiuDcuE7O6Rf">货物类型 AI 打标与线路过滤 PRD（第一期）</a></p>
+<p>原型：<a href="cargo-type-tagging-202612310955.html">货物类型描述与打标原型（9 个视图）</a></p>
+
+  </article>
+</div>
+
+<footer class="doc-footer">POKO 文档 · Powered by GitHub Pages</footer>
+
+<input type="file" id="fileInput" accept="image/*" style="display:none;">
+<script>
+(function(){
+  "use strict";
+  var content = document.getElementById("docContent");
+  var btnEdit = document.getElementById("btnEdit");
+  var btnImage = document.getElementById("btnImage");
+  var btnExport = document.getElementById("btnExport");
+  var fileInput = document.getElementById("fileInput");
+  var editing = false;
+  var lastRange = null;
+
+  function setEditing(on){
+    editing = on;
+    content.setAttribute("contenteditable", on ? "true" : "false");
+    btnEdit.textContent = on ? "完成" : "编辑";
+    if(!on) content.blur();
+  }
+
+  btnEdit.addEventListener("click", function(){ setEditing(!editing); });
+
+  // 记录光标位置，插入图片时使用
+  content.addEventListener("mouseup", saveRange);
+  content.addEventListener("keyup", saveRange);
+  function saveRange(){
+    var sel = window.getSelection();
+    if(sel && sel.rangeCount && content.contains(sel.anchorNode)){
+      lastRange = sel.getRangeAt(0);
+    }
+  }
+
+  btnImage.addEventListener("click", function(){
+    if(!editing){
+      alert("请先点击「编辑」，再插入图片。");
+      return;
+    }
+    fileInput.click();
+  });
+
+  fileInput.addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    if(!f) return;
+    if(f.size > 2 * 1024 * 1024){
+      if(!confirm("图片超过 2MB，转成内嵌数据后文档会变大，仍要继续吗？")){ this.value = ""; return; }
+    }
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var img = document.createElement("img");
+      img.src = e.target.result;
+      img.alt = f.name;
+      if(lastRange && content.contains(lastRange.startContainer)){
+        lastRange.deleteContents();
+        lastRange.insertNode(img);
+      }else{
+        content.appendChild(img);
+      }
+      fileInput.value = "";
+    };
+    reader.readAsDataURL(f);
+  });
+
+  btnExport.addEventListener("click", function(){
+    if(editing) setEditing(false);
+    var clone = document.documentElement.cloneNode(true);
+    var clonedContent = clone.querySelector("#docContent");
+    if(clonedContent){
+      clonedContent.removeAttribute("contenteditable");
+      if(!clonedContent.innerHTML.trim()){
+        clonedContent.innerHTML = "<p>（空）</p>";
+      }
+    }
+    var html = "<!DOCTYPE html>\n" + clone.outerHTML;
+    var title = (document.title || "document").replace(/[\\/:*?"<>|]/g, "-");
+    var d = new Date();
+    var pad = function(n){ return n < 10 ? "0" + n : "" + n; };
+    var stamp = "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes());
+
+    var blob = new Blob([html], { type:"text/html;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = title + "-" + stamp + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  });
+})();
+</script>
+</body>
+</html>
